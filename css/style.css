@@ -1513,6 +1513,11 @@ h1, h2, h3 {
 }
 
 .consignment-nav-item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 8px 12px;
   min-height: 48px;
   color: var(--text-muted);
 }
@@ -1523,7 +1528,8 @@ h1, h2, h3 {
 }
 
 .consignment-nav-item .coming-soon-badge {
-  margin-left: auto;
+  grid-column: 2;
+  justify-self: start;
 }
 
 .coming-soon-badge,

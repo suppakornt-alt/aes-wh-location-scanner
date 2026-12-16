@@ -188,12 +188,12 @@ The left sidebar is fixed on desktop and becomes a collapsible drawer with a
 scrim on mobile. The workflow group itself can also collapse. Its staged views
 follow the agreed order:
 
-1. `ABR`
-2. `ใบจัดสินค้า`
+1. `จัดการใบยืม`
+2. `สร้างใบจัดสินค้า`
 3. `ลงทะเบียนสินค้า`
-4. `ตรวจ QC`
-5. `ออกจากคลัง`
-6. `สถานะส่งข้อมูล`
+4. `ตรวจสอบคุณภาพสินค้า`
+5. `ดำเนินการขนส่ง`
+6. `ยืนยันสถานะข้อมูล`
 
 Each stage has its own navigable page view. Until a stage's data and actions
 are implemented, both its menu entry and content show a gray `เร็ว ๆ นี้`

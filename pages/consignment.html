@@ -54,12 +54,12 @@
 
       <!-- Every stage has its own view; business actions will be enabled one stage at a time. -->
       <nav class="sb-nav consignment-workflow-nav" id="workflow-nav">
-        <button type="button" class="nav-item consignment-nav-item active" data-view="abr" aria-current="page"><svg class="ic"><use href="#i-document"/></svg><span>ABR</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
-        <button type="button" class="nav-item consignment-nav-item" data-view="picking-paper"><svg class="ic"><use href="#i-print"/></svg><span>ใบจัดสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
+        <button type="button" class="nav-item consignment-nav-item active" data-view="abr" aria-current="page"><svg class="ic"><use href="#i-document"/></svg><span>จัดการใบยืม</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
+        <button type="button" class="nav-item consignment-nav-item" data-view="picking-paper"><svg class="ic"><use href="#i-print"/></svg><span>สร้างใบจัดสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="registration"><svg class="ic"><use href="#i-scan"/></svg><span>ลงทะเบียนสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
-        <button type="button" class="nav-item consignment-nav-item" data-view="qc"><svg class="ic"><use href="#i-check"/></svg><span>ตรวจ QC</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
-        <button type="button" class="nav-item consignment-nav-item" data-view="departure"><svg class="ic"><use href="#i-truck"/></svg><span>ออกจากคลัง</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
-        <button type="button" class="nav-item consignment-nav-item" data-view="publication"><svg class="ic"><use href="#i-cloud"/></svg><span>สถานะส่งข้อมูล</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
+        <button type="button" class="nav-item consignment-nav-item" data-view="qc"><svg class="ic"><use href="#i-check"/></svg><span>ตรวจสอบคุณภาพสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
+        <button type="button" class="nav-item consignment-nav-item" data-view="departure"><svg class="ic"><use href="#i-truck"/></svg><span>ดำเนินการขนส่ง</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
+        <button type="button" class="nav-item consignment-nav-item" data-view="publication"><svg class="ic"><use href="#i-cloud"/></svg><span>ยืนยันสถานะข้อมูล</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
       </nav>
     </div>
 
@@ -72,27 +72,27 @@
   <div id="main">
     <header id="topbar">
       <button type="button" class="icon-btn menu-btn" id="btn-open-sidebar" aria-label="เปิดเมนู"><svg class="ic"><use href="#i-menu"/></svg></button>
-      <h1 id="page-title">ABR</h1>
+      <h1 id="page-title">จัดการใบยืม</h1>
     </header>
 
     <div id="views" class="consignment-views">
-      <section id="view-abr" class="app-view scroll-view" data-title="ABR">
+      <section id="view-abr" class="app-view scroll-view" data-title="จัดการใบยืม">
         <div class="page-wrap consignment-page-wrap">
           <div class="consignment-placeholder">
             <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-document"/></svg></span>
             <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>จัดการ ABR</h2>
+            <h2>จัดการใบยืม</h2>
             <p>ส่วนสำหรับเปิดรายการ VMI ที่พร้อมใช้งาน สร้าง ABR และตรวจสอบรายละเอียดสินค้าจะเริ่มพัฒนาในขั้นตอนถัดไป</p>
           </div>
         </div>
       </section>
 
-      <section id="view-picking-paper" class="app-view scroll-view" data-title="ใบจัดสินค้า" hidden>
+      <section id="view-picking-paper" class="app-view scroll-view" data-title="สร้างใบจัดสินค้า" hidden>
         <div class="page-wrap consignment-page-wrap">
           <div class="consignment-placeholder">
             <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-print"/></svg></span>
             <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>ใบจัดสินค้า</h2>
+            <h2>สร้างใบจัดสินค้า</h2>
             <p>ส่วนสำหรับตรวจรายการสินค้าและพิมพ์ใบจัดสินค้าพร้อมบาร์โค้ด ABR จะพัฒนาหลังจากส่วน ABR พร้อมใช้งาน</p>
           </div>
         </div>
@@ -109,34 +109,34 @@
         </div>
       </section>
 
-      <section id="view-qc" class="app-view scroll-view" data-title="ตรวจ QC" hidden>
+      <section id="view-qc" class="app-view scroll-view" data-title="ตรวจสอบคุณภาพสินค้า" hidden>
         <div class="page-wrap consignment-page-wrap">
           <div class="consignment-placeholder">
             <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-check"/></svg></span>
             <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>ตรวจ QC</h2>
+            <h2>ตรวจสอบคุณภาพสินค้า</h2>
             <p>ส่วน QC จะเริ่มหลังจากยืนยันรายการตรวจสำหรับยางและกระทะล้อ รวมถึงคอลัมน์ที่ต้องบันทึกครบถ้วนแล้ว</p>
           </div>
         </div>
       </section>
 
-      <section id="view-departure" class="app-view scroll-view" data-title="ออกจากคลัง" hidden>
+      <section id="view-departure" class="app-view scroll-view" data-title="ดำเนินการขนส่ง" hidden>
         <div class="page-wrap consignment-page-wrap">
           <div class="consignment-placeholder">
             <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-truck"/></svg></span>
             <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>ออกจากคลัง</h2>
+            <h2>ดำเนินการขนส่ง</h2>
             <p>ส่วนสำหรับตรวจความครบถ้วน พิมพ์เอกสารส่งสินค้า และยืนยันรถออกจากคลังจะเปิดใช้เมื่อขั้นตอนก่อนหน้าพร้อมแล้ว</p>
           </div>
         </div>
       </section>
 
-      <section id="view-publication" class="app-view scroll-view" data-title="สถานะส่งข้อมูล" hidden>
+      <section id="view-publication" class="app-view scroll-view" data-title="ยืนยันสถานะข้อมูล" hidden>
         <div class="page-wrap consignment-page-wrap">
           <div class="consignment-placeholder">
             <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-cloud"/></svg></span>
             <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>สถานะส่งข้อมูล</h2>
+            <h2>ยืนยันสถานะข้อมูล</h2>
             <p>ส่วนสำหรับติดตามการส่งข้อมูล ABR ที่ออกจากคลังไปยัง Supabase และการลองส่งใหม่จะพัฒนาเป็นขั้นตอนสุดท้าย</p>
           </div>
         </div>

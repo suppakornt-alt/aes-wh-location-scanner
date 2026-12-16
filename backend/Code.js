@@ -201,6 +201,12 @@ function doPost(e) {
         result = voidVmiAbr(payload);
         break;
 
+      // The print preview reads a single saved ABR and source snapshots;
+      // it never changes stock, QT records, or ABR status.
+      case 'getVmiPickingPaper':
+        result = getVmiPickingPaper(payload);
+        break;
+
       default:
         result = {
           success: false,

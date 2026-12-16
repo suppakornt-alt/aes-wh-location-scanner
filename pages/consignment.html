@@ -55,7 +55,7 @@
       <!-- Every stage has its own view; business actions will be enabled one stage at a time. -->
       <nav class="sb-nav consignment-workflow-nav" id="workflow-nav">
         <button type="button" class="nav-item consignment-nav-item active" data-view="abr" aria-current="page"><svg class="ic"><use href="#i-document"/></svg><span>จัดการใบยืม</span></button>
-        <button type="button" class="nav-item consignment-nav-item" data-view="picking-paper"><svg class="ic"><use href="#i-print"/></svg><span>สร้างใบจัดสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
+        <button type="button" class="nav-item consignment-nav-item" data-view="picking-paper"><svg class="ic"><use href="#i-print"/></svg><span>สร้างใบจัดสินค้า</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="registration"><svg class="ic"><use href="#i-scan"/></svg><span>ลงทะเบียนสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="qc"><svg class="ic"><use href="#i-check"/></svg><span>ตรวจสอบคุณภาพสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="departure"><svg class="ic"><use href="#i-truck"/></svg><span>ดำเนินการขนส่ง</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
@@ -109,13 +109,9 @@
       </section>
 
       <section id="view-picking-paper" class="app-view scroll-view" data-title="สร้างใบจัดสินค้า" hidden>
-        <div class="page-wrap consignment-page-wrap">
-          <div class="consignment-placeholder">
-            <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-print"/></svg></span>
-            <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>สร้างใบจัดสินค้า</h2>
-            <p>ส่วนสำหรับตรวจรายการสินค้าและพิมพ์ใบจัดสินค้าพร้อมบาร์โค้ด ABR จะพัฒนาหลังจากส่วน ABR พร้อมใช้งาน</p>
-          </div>
+        <div class="page-wrap consignment-abr-wrap">
+          <div class="consignment-abr-heading"><div><h2>สร้างใบจัดสินค้า</h2><p>เลือก ABR เพื่อเปิดตัวอย่าง A4 แนวตั้งในหน้าแยก</p></div></div>
+          <div id="picking-available" class="consignment-abr-list"></div>
         </div>
       </section>
 

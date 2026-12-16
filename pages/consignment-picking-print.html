@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ใบสั่งจัดสินค้า · AES Warehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/barcodes/JsBarcode.code128.min.js"></script>
+</head>
+<body class="picking-print-body">
+  <main class="picking-print-wrap">
+    <div class="picking-print-toolbar">
+      <a href="consignment.html" class="btn btn-ghost">กลับไประบบฝากขาย</a>
+      <span id="picking-message" role="status">กำลังโหลดใบจัดสินค้า...</span>
+    </div>
+    <article id="picking-sheet" class="picking-sheet" hidden>
+      <header class="picking-sheet-head">
+        <div><h1>ใบสั่งจัดสินค้า</h1></div>
+        <div class="picking-barcode-block">
+          <svg id="picking-barcode" role="img" aria-label="บาร์โค้ด ABR"></svg>
+          <strong id="picking-abr-top"></strong>
+        </div>
+      </header>
+      <dl class="picking-meta">
+        <div><dt>รหัสลูกค้า</dt><dd id="picking-customer-code"></dd></div>
+        <div><dt>ชื่อลูกค้า</dt><dd id="picking-customer-name"></dd></div>
+        <div><dt>ที่อยู่</dt><dd id="picking-customer-address"></dd></div>
+        <div><dt>เลขที่ ABR</dt><dd id="picking-abr"></dd></div>
+        <div><dt>วันที่สั่ง</dt><dd id="picking-order-date"></dd></div>
+      </dl>
+      <table class="picking-products">
+        <thead><tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>Lot</th><th>คงเหลือ Lot</th><th>หน่วย</th><th>จำนวนสั่ง</th></tr></thead>
+        <tbody id="picking-products-body"></tbody>
+      </table>
+      <section class="picking-note"><h2>หมายเหตุ</h2><p id="picking-note"></p></section>
+      <section class="picking-signatures" aria-label="ช่องลงชื่อ">
+        <div><div class="picking-sign-line"></div><strong>ผู้พิมพ์</strong><span id="picking-printer"></span><span>วันที่ ____ / ____ / ______</span></div>
+        <div><div class="picking-sign-line"></div><strong>ผู้จัด</strong><span>ชื่อ ____________________</span><span>วันที่ ____ / ____ / ______</span></div>
+        <div><div class="picking-sign-line"></div><strong>บัญชี</strong><span>ชื่อ ____________________</span><span>วันที่ ____ / ____ / ______</span></div>
+      </section>
+    </article>
+    <div class="picking-print-actions">
+      <button id="picking-print-button" class="btn btn-primary" type="button" disabled>พิมพ์ใบจัดสินค้า</button>
+    </div>
+  </main>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/consignment-print.js"></script>
+</body>
+</html>

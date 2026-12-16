@@ -27,6 +27,16 @@
   complete and the button could be clicked again. The button now locks before
   confirmation, concurrent clicks for the same ABR are ignored, and a failed
   or uncertain response reloads the list and shows an error.
+- Resolved the live ABR cancellation failure: the browser showed `Unknown
+  Action` while Apps Script `doPost` executions were marked `Completed`.
+  The deployed web-app version was stale; after the owner updated the existing
+  deployment, cancellation worked. No Sheet repair or code change was needed
+  for this deployment issue.
+- Built a separate portrait A4 picking-paper preview based on the owner's
+  landscape company form. It uses verified customer fields, the saved ABR,
+  read-only QT lines, up to three oldest positive Lots from the original stock
+  workbook, ABR-wide note, and three signature zones. Print remains blocked
+  when the barcode cannot be rendered.
 
 ## Decisions
 
@@ -59,6 +69,8 @@
 - `docs/DECISIONS.md`
 - `docs/TEST_PLAN.md`
 - `docs/BUSINESS_RULES.md`
+- `pages/consignment-picking-print.html`
+- `js/consignment-print.js`
 
 ## Verification
 
@@ -66,6 +78,10 @@
   were edited or deployment performed by this work.
 - JavaScript syntax checks passed for frontend and backend modules.
 - `git diff --check` passed.
+- The owner confirmed that ABR cancellation worked after updating the Apps
+  Script web-app deployment. Other VMI release scenarios remain unverified.
+- Picking-paper visual layout, barcode scanning, and live stock workbook access
+  have not yet been tested; the owner will review this first prototype.
 
 ## Blockers and known risks
 
@@ -78,11 +94,10 @@
   atomic across projects; the cross-project guard needs a later design.
 - The early cancel path blocks ABRs with scans; later cancellation must handle
   scan, photo, and QC states in one reviewed workflow.
-- The exact live cancellation failure has not been observed in a browser or
-  Apps Script execution log. Confirm the deployed web-app version contains
-  `voidVmiAbr` and capture the shown error if a live retry still fails.
 - The owner-provided example begins `ARB`, which conflicts with the confirmed
   `ABR` prefix. Verify the real ERP document before correcting any saved row.
+- `วันที่สั่ง` currently uses ABR creation date. The owner should confirm this
+  date mapping before the picking paper is used operationally.
 
 ## Next steps
 

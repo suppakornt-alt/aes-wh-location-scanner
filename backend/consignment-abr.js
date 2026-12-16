@@ -9,7 +9,8 @@ const VMI_ABR_SHEETS = Object.freeze({
 });
 
 const VMI_BASE_HEADERS = ['vmi_base_id', 'mou_code', 'quotation_number_snapshot',
-  'quotation_date_snapshot', 'customer_name_snapshot', 'status', 'quotation_version_token'];
+  'quotation_date_snapshot', 'customer_id', 'customer_name_snapshot',
+  'customer_address_snapshot', 'status', 'quotation_version_token'];
 const VMI_LINE_HEADERS = ['vmi_base_item_id', 'vmi_base_id', 'line_number',
   'product_code', 'product_name_snapshot', 'product_type_snapshot', 'unit', 'target_quantity'];
 const VMI_ABR_HEADERS = ['wh_abr_id', 'vmi_base_id', 'abr_num', 'replaces_wh_abr_id',
@@ -67,6 +68,23 @@ function vmiDate(value, zone) {
   return value instanceof Date
     ? Utilities.formatDate(value, zone, 'yyyy-MM-dd')
     : String(value ?? '').trim();
+}
+
+function vmiStockDateKey(value) {
+  if (value instanceof Date) {
+    const time = value.getTime();
+    return Number.isFinite(time) ? time : Infinity;
+  }
+  const text = String(value ?? '').trim();
+  const dayFirst = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
+  if (dayFirst) {
+    const date = new Date(Number(dayFirst[3]), Number(dayFirst[2]) - 1, Number(dayFirst[1]));
+    return date.getFullYear() === Number(dayFirst[3])
+      && date.getMonth() === Number(dayFirst[2]) - 1
+      && date.getDate() === Number(dayFirst[1]) ? date.getTime() : Infinity;
+  }
+  const parsed = Date.parse(text);
+  return Number.isFinite(parsed) ? parsed : Infinity;
 }
 
 function vmiBaseSummary(table, row, zone) {
@@ -287,4 +305,80 @@ function ensureVmiAbrCreatedEvent(history, abrId, baseId, requestId, now, actor)
     from_status: '', to_status: 'CREATED', request_id: requestId,
     occurred_at: now, occurred_by: actor };
   history.sheet.getRange(history.sheet.getLastRow() + 1, 1, 1, history.width).setValues([vmiRow(history, event)]);
+}
+
+// Build a read-only picking-paper snapshot from the saved ABR, frozen QT
+// lines, and current positive Lots in the original stock workbook. Lot hints
+// are informational; they are neither reserved nor written to VMI Sheets.
+function getVmiPickingPaper(payload) {
+  const abrId = String(payload.abrId || '').trim();
+  if (!abrId) return { success: false, message: 'กรุณาเลือกใบยืม' };
+  const ss = openVmiStaging();
+  const abrs = readVmiTable(ss, VMI_ABR_SHEETS.ABR, VMI_ABR_HEADERS);
+  const matches = abrs.rows.filter(row => vmiText(abrs, row, 'wh_abr_id') === abrId);
+  if (matches.length !== 1 || vmiText(abrs, matches[0], 'status') === 'VOID') {
+    return { success: false, message: 'ใบยืมนี้ไม่พร้อมพิมพ์ กรุณาโหลดรายการใหม่' };
+  }
+  const abr = matches[0];
+  const baseId = vmiText(abrs, abr, 'vmi_base_id');
+  const bases = readVmiTable(ss, VMI_ABR_SHEETS.BASE, VMI_BASE_HEADERS);
+  const baseMatches = bases.rows.filter(row => vmiText(bases, row, 'vmi_base_id') === baseId);
+  if (baseMatches.length !== 1 || vmiText(bases, baseMatches[0], 'status') !== 'FROZEN') {
+    return { success: false, message: 'ต้นทาง VMI ไม่พร้อมใช้งาน ห้ามพิมพ์ใบจัดสินค้า' };
+  }
+  const base = baseMatches[0];
+  const lines = readVmiTable(ss, VMI_ABR_SHEETS.LINES, VMI_LINE_HEADERS);
+  const products = lines.rows.filter(row => vmiText(lines, row, 'vmi_base_id') === baseId);
+  if (!products.length) return { success: false, message: 'ไม่พบรายการสินค้าในเอกสาร VMI' };
+
+  const stockId = PropertiesService.getScriptProperties()
+    .getProperty('VMI_STOCK_BY_LOT_SPREADSHEET_ID');
+  if (!stockId) throw new Error('ยังไม่ได้ตั้งค่า VMI_STOCK_BY_LOT_SPREADSHEET_ID');
+  const stock = readVmiTable(SpreadsheetApp.openById(stockId), 'STOCK : By Lot',
+    ['Product Code', 'Lot No.', 'Created Date', 'Remaining']);
+  const wanted = new Set(products.map(row => vmiText(lines, row, 'product_code')));
+  const lotGroups = new Map();
+  stock.rows.forEach(row => {
+    const code = vmiText(stock, row, 'Product Code');
+    const lot = vmiText(stock, row, 'Lot No.');
+    if (!wanted.has(code) || !lot) return;
+    const amount = Number(String(vmiCell(stock, row, 'Remaining')).replace(/,/g, ''));
+    if (!Number.isFinite(amount)) return;
+    const key = JSON.stringify([code, lot]);
+    const sortDate = vmiStockDateKey(vmiCell(stock, row, 'Created Date'));
+    const group = lotGroups.get(key) || { code, lot, amount: 0, sortDate: Infinity };
+    group.amount += amount;
+    group.sortDate = Math.min(group.sortDate,
+      Number.isFinite(sortDate) ? sortDate : Infinity);
+    lotGroups.set(key, group);
+  });
+  const lotsByCode = new Map();
+  lotGroups.forEach(group => {
+    if (!(group.amount > 0)) return;
+    if (!lotsByCode.has(group.code)) lotsByCode.set(group.code, []);
+    lotsByCode.get(group.code).push(group);
+  });
+  lotsByCode.forEach(groups => groups.sort((a, b) => a.sortDate - b.sortDate
+    || a.lot.localeCompare(b.lot)));
+
+  const zone = ss.getSpreadsheetTimeZone();
+  return { success: true, data: {
+    abrNum: vmiText(abrs, abr, 'abr_num'),
+    orderDate: vmiDate(vmiCell(abrs, abr, 'created_at'), zone),
+    customerCode: vmiText(bases, base, 'customer_id'),
+    customerName: vmiText(bases, base, 'customer_name_snapshot'),
+    customerAddress: vmiText(bases, base, 'customer_address_snapshot'),
+    note: vmiText(abrs, abr, 'picking_note_snapshot'),
+    products: products.map(row => {
+      const code = vmiText(lines, row, 'product_code');
+      return {
+        code,
+        name: vmiText(lines, row, 'product_name_snapshot'),
+        unit: vmiText(lines, row, 'unit'),
+        quantity: vmiCell(lines, row, 'target_quantity'),
+        lots: (lotsByCode.get(code) || []).slice(0, 3)
+          .map(group => ({ lot: group.lot, amount: group.amount }))
+      };
+    })
+  } };
 }

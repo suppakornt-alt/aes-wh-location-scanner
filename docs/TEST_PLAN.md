@@ -139,6 +139,17 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-ABR-016 | Tap cancel twice or tap while the confirmation/request is open | Only one dialog/request starts for that ABR; button stays disabled until resolved | NOT_RUN |
 | VMI-ABR-017 | Cancel request fails or response is lost after Sheet write | Error is visible and list reloads before another cancellation is offered | NOT_RUN |
 
+## VMI picking paper
+
+| ID | Scenario | Expected result | Status |
+| --- | --- | --- | --- |
+| VMI-PRINT-001 | Open a saved ABR in the picking section | Separate A4 portrait preview loads with source customer fields and ABR creation date | NOT_RUN |
+| VMI-PRINT-002 | Inspect the product table | Only selected QT lines appear with code, name, unit, and target quantity | NOT_RUN |
+| VMI-PRINT-003 | Repeated rows for one SKU/Lot in original Stock By Lot | Remaining is summed; up to three positive Lots ordered oldest first | NOT_RUN |
+| VMI-PRINT-004 | Base is `INACTIVE` or ABR is `VOID` | Preview and Print are blocked | NOT_RUN |
+| VMI-PRINT-005 | Barcode dependency fails to load | Print remains disabled and the problem is shown | NOT_RUN |
+| VMI-PRINT-006 | Print from Android Chrome and desktop | A4 portrait output has readable Code 128, customer data, note, and signature zones; button is not printed | NOT_RUN |
+
 ## Office warehouse picking allocation
 
 These scenarios cover the `ออฟฟิศโกดัง` workflow described in

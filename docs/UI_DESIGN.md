@@ -204,6 +204,12 @@ An existing `CREATED` ABR shows `ยกเลิกใบยืม`. The officer
 a reason. The ABR remains visible as `VOID`; a still-frozen VMI base returns to
 the available list for a replacement ABR. The browser never deletes a row.
 
+`สร้างใบจัดสินค้า` lists printable ABRs and opens a separate A4 portrait
+preview page. The sheet is monochrome with a top-right Code 128 ABR barcode,
+customer details, six product/Lot columns, note, and printer/preparer/accounting
+signature areas. The Print button appears below the preview and disappears in
+print output. The next print-layout iteration follows owner review.
+
 ## Device and accessibility rules
 
 - Primary device target: Android Chrome.

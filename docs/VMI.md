@@ -65,6 +65,20 @@ and ABR creation are implemented locally. The other five views are placeholders.
   selected product quantities. For each product, show up to three informational
   Lots from the original `STOCK : By Lot`, ordered by `Created Date` ascending.
   These Lots do not reserve or mandate what the front man takes.
+- The first picking-paper prototype is a separate authenticated HTML page in
+  A4 portrait, black and white. Its title is `ใบสั่งจัดสินค้า`; the upper-right
+  corner has the exact ABR code and Code 128 barcode. Under the title are
+  customer code/name/address, the human-readable ABR code, and `วันที่สั่ง`
+  (order date). For this prototype, order date is the WH ABR `created_at` date;
+  confirm this mapping with the owner before operational printing.
+- The table contains product code, product name, up to three Lot numbers,
+  summed positive `Remaining` for each Lot, unit, and ordered quantity. Repeat
+  source rows for the same SKU/Lot are summed; Lots are ordered by oldest
+  `Created Date`, then Lot number. Missing positive Lots show `-` rather than
+  implying a reservation. The ABR-wide picking note follows the table.
+  Signature zones follow for `ผู้พิมพ์` (verified email of the user who opens
+  the print page), `ผู้จัด`, and `บัญชี`, with signature/date space. The Print
+  button sits below the A4 preview and is omitted from paper output.
 - One front man scans ABR, Lot, and physical serial number; verifies the
   sidewall name; and saves each item with four required photos and up to two
   optional photos in company-controlled Drive. One product line may be filled

@@ -1694,6 +1694,82 @@ h1, h2, h3 {
   }
 }
 
+/* Separate A4 picking paper: monochrome on screen and portrait in print. */
+.picking-print-body {
+  height: auto;
+  overflow: auto;
+  background: #e6e6e6;
+  color: #111;
+}
+.picking-print-wrap { padding: 18px 12px 32px; }
+.picking-print-toolbar,
+.picking-print-actions {
+  width: min(100%, 190mm);
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.picking-print-toolbar { color: #333; }
+.picking-print-actions { margin-top: 14px; justify-content: center; }
+.picking-print-actions .btn-primary { background: #111; color: #fff; }
+.picking-print-actions .btn-primary:hover { background: #333; }
+.picking-sheet {
+  width: 190mm;
+  min-height: 277mm;
+  margin: 0 auto;
+  padding: 9mm;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 2px 15px #0002;
+  font-size: 11pt;
+}
+.picking-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10mm; }
+.picking-sheet-head h1 { font-size: 19pt; font-weight: 600; }
+.picking-barcode-block { min-width: 48mm; max-width: 65mm; text-align: center; }
+.picking-barcode-block svg { max-width: 100%; height: 16mm; }
+.picking-barcode-block strong { display: block; font-size: 11pt; overflow-wrap: anywhere; }
+.picking-meta { display: grid; gap: 2mm; margin: 8mm 0 7mm; }
+.picking-meta > div { display: grid; grid-template-columns: 27mm 1fr; gap: 4mm; }
+.picking-meta dt { font-weight: 500; }
+.picking-meta dd { margin: 0; overflow-wrap: anywhere; }
+.picking-products { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9pt; }
+.picking-products th,
+.picking-products td { padding: 2mm 1.2mm; border-bottom: 1px solid #444; vertical-align: top; overflow-wrap: anywhere; }
+.picking-products thead th { border-top: 2px solid #111; border-bottom: 2px solid #111; text-align: left; font-weight: 600; }
+.picking-products th:nth-child(1) { width: 16%; }
+.picking-products th:nth-child(2) { width: 32%; }
+.picking-products th:nth-child(3) { width: 16%; }
+.picking-products th:nth-child(4) { width: 13%; }
+.picking-products th:nth-child(5) { width: 10%; }
+.picking-products th:nth-child(6) { width: 13%; }
+.picking-products th:nth-child(4),
+.picking-products th:nth-child(6),
+.picking-products td:nth-child(4),
+.picking-products td:nth-child(6) { text-align: right; }
+.picking-products tr.picking-product-first:not(:first-child) td { border-top: 1.5px solid #111; }
+.picking-note { margin-top: 8mm; min-height: 20mm; break-inside: avoid; }
+.picking-note h2 { font-size: 11pt; }
+.picking-note p { margin: 2mm 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.picking-signatures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; margin-top: 14mm; text-align: center; break-inside: avoid; font-size: 9pt; }
+.picking-signatures > div { display: grid; gap: 1mm; }
+.picking-signatures span { overflow-wrap: anywhere; }
+.picking-sign-line { border-bottom: 1px solid #111; height: 8mm; }
+@media screen and (max-width: 760px) {
+  .picking-print-wrap { overflow-x: auto; }
+  .picking-print-toolbar { min-width: 190mm; }
+}
+@page { size: A4 portrait; margin: 10mm; }
+@media print {
+  .picking-print-body { background: #fff; color: #000; }
+  .picking-print-wrap { padding: 0; }
+  .picking-print-toolbar, .picking-print-actions { display: none !important; }
+  .picking-sheet { width: auto; min-height: 0; padding: 0; margin: 0; box-shadow: none; }
+  .picking-products thead { display: table-header-group; }
+  .picking-products tr { break-inside: avoid; }
+}
+
 /* ==========================================
    OFFICE WAREHOUSE ORD ALLOCATION (office.html)
    Replaces the old test-mode Lot form. Uses the shared theme variables so

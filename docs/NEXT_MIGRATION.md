@@ -34,10 +34,11 @@ between `PENDING` ORDs.
 Add a third page to the main application for frontline consignment tire
 registration before products are sent to a customer warehouse.
 
-The authenticated navigation shell and first ABR read/create stage are
-implemented locally. Five later views remain `เร็ว ๆ นี้`. See `docs/VMI.md`
-for the ABR boundary and the cross-project cancellation gap. The next stage
-is the picking paper after ABR integration is verified against live Sheets.
+The authenticated navigation shell, ABR read/create/cancel stage, and a first
+separate portrait picking-paper preview are implemented locally. Item
+registration, QC, departure, and publication status remain `เร็ว ๆ นี้`.
+See `docs/VMI.md` for the print mapping and cross-project cancellation gap.
+The print preview needs owner layout review and live barcode/printer testing.
 
 Before implementation, define:
 

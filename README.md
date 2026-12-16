@@ -46,8 +46,8 @@ preparer selector and status-sheet rename are the current local changes.
 The third area is `ระบบฝากขาย`, a frontline consignment workflow used before
 products are sent to a customer warehouse. Its authenticated, mobile-friendly
 navigation shell is present. The ABR section now reads frozen VMI bases and
-creates warehouse ABRs; picking paper, item registration, QC, departure, and
-publication status remain placeholders. The module reuses the same internal
+creates warehouse ABRs and opens a separate A4 picking-paper preview. Item
+registration, QC, departure, and publication status remain placeholders. The module reuses the same internal
 sign-in session. See `docs/VMI.md` for the current implementation boundary.
 
 ## Users
@@ -124,12 +124,17 @@ On Ubuntu the command is `clasp push`. Ubuntu setup notes:
 - `.clasp.json` is ignored by Git, so each machine needs its own copy in the
   repository root with the project's `scriptId` and `"rootDir": "backend"`.
 
-When updating the web app, use Deploy → Manage deployments → Edit → New
-version. A new deployment would change the web-app URL used by `js/api.js`.
-
-After a backend push, update the Apps Script web-app deployment to a new
-version when required. Do not place credentials or deployment URLs in Git or
-documentation.
+After every backend change used by the web app, `clasp.cmd push` updates the
+Apps Script editor's source but does **not** update the version served by the
+existing web-app deployment. In Apps Script, use Deploy → Manage deployments →
+Edit the existing deployment → New version → Deploy. Editing that deployment
+keeps the URL used by `js/api.js`; creating a separate deployment changes it.
+Reload the frontend and test one new action after publishing the version.
+An `Unknown Action` response with an Apps Script execution marked `Completed`
+usually means the served deployment is still on an older version: the router
+returned an error normally, without writing to Sheets. Check the action's
+browser response and the deployed version before changing Sheet data.
+Do not place credentials or deployment URLs in Git or documentation.
 
 One-time setup for the office ORD workflow (after its first backend push):
 

@@ -46,8 +46,10 @@ async function loadAbrWork() {
   const existing = response.data?.existing || [];
   const availableHost = document.getElementById('abr-available');
   const existingHost = document.getElementById('abr-existing');
+  const pickingHost = document.getElementById('picking-available');
   availableHost.replaceChildren();
   existingHost.replaceChildren();
+  pickingHost.replaceChildren();
   if (!available.length) availableHost.append(abrNode('p', 'consignment-abr-empty', 'ไม่มีเอกสาร VMI ที่รอสร้าง ABR'));
   available.forEach(base => renderAbrCard(availableHost,
     `${base.quotationNumber || base.baseId} · ${base.customerName || '-'}`,
@@ -66,6 +68,14 @@ async function loadAbrWork() {
       card.append(cancel);
     }
   });
+  // The print page is a separate document; only active ABRs with a frozen
+  // upstream base are offered, and the backend repeats this guard on load.
+  const printable = existing.filter(abr => abr.status !== 'VOID' && abr.baseStatus === 'FROZEN');
+  if (!printable.length) pickingHost.append(abrNode('p', 'consignment-abr-empty', 'ยังไม่มี ABR ที่พร้อมพิมพ์'));
+  printable.forEach(abr => renderAbrCard(pickingHost, abr.abrNum,
+    `VMI ${abr.baseId}`, 'เปิดใบจัดสินค้า', () => {
+      window.location.href = `consignment-picking-print.html?abrId=${encodeURIComponent(abr.abrId)}`;
+    }));
   setAbrStatus(`รอสร้าง ${available.length} รายการ · บันทึกแล้ว ${existing.length} รายการ`);
 }
 

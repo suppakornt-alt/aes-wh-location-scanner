@@ -95,8 +95,11 @@
             <p id="abr-detail-meta"></p>
             <div id="abr-products" class="consignment-abr-list"></div>
             <form id="abr-form" class="consignment-abr-form">
-              <label for="abr-number">เลขที่ ABR จาก ERP</label>
-              <input id="abr-number" type="text" maxlength="80" required autocomplete="off">
+              <label for="abr-number">ตัวเลขท้ายรหัส ABR จาก ERP</label>
+              <div class="consignment-abr-code-input">
+                <span aria-hidden="true">ABR</span>
+                <input id="abr-number" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="77" required autocomplete="off" aria-label="ตัวเลขท้ายรหัส ABR">
+              </div>
               <label for="abr-note">หมายเหตุใบจัดสินค้า (หนึ่งรายการต่อ ABR)</label>
               <textarea id="abr-note" maxlength="2000" rows="3"></textarea>
               <button type="submit" class="btn btn-primary" id="abr-save">บันทึกใบยืม</button>

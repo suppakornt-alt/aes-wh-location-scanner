@@ -53,7 +53,9 @@ async function loadAbrWork() {
     'เปิดเอกสาร', () => openAbrBase(base.baseId)));
   if (!existing.length) existingHost.append(abrNode('p', 'consignment-abr-empty', 'ยังไม่มีใบยืมที่บันทึก'));
   existing.forEach(abr => renderAbrCard(existingHost, abr.abrNum,
-    `สถานะ ${abr.status} · VMI ${abr.baseId}${abr.baseStatus === 'INACTIVE' ? ' · ต้นทางปิดใช้งาน ต้องตรวจสอบ' : ''}`));
+    `สถานะ ${abr.status} · VMI ${abr.baseId}`
+      + (abr.baseStatus === 'INACTIVE' ? ' · ต้นทางปิดใช้งาน ต้องตรวจสอบ' : '')
+      + (!/^ABR[0-9]+$/.test(abr.abrNum) ? ' · รูปแบบ ABR ไม่ถูกต้อง ต้องตรวจสอบ' : '')));
   setAbrStatus(`รอสร้าง ${available.length} รายการ · บันทึกแล้ว ${existing.length} รายการ`);
 }
 
@@ -81,7 +83,7 @@ async function openAbrBase(baseId) {
   });
   document.getElementById('abr-list-panel').hidden = true;
   document.getElementById('abr-detail-panel').hidden = false;
-  setAbrStatus('ตรวจสอบรายการสินค้า แล้วกรอกเลขที่ ABR จาก ERP');
+  setAbrStatus('ตรวจสอบรายการสินค้า แล้วกรอกเฉพาะตัวเลขท้ายรหัส ABR จาก ERP');
 }
 
 function closeAbrBase() {
@@ -96,10 +98,11 @@ async function saveAbr(event) {
   if (!selectedVmiBase) return;
   const button = document.getElementById('abr-save');
   if (button.disabled) return;
-  const abrNum = document.getElementById('abr-number').value.trim();
+  const digits = document.getElementById('abr-number').value.trim();
+  const abrNum = `ABR${digits}`;
   const note = document.getElementById('abr-note').value.trim();
-  if (!abrNum || abrNum.length > 80 || /[\x00-\x1f\x7f]/.test(abrNum) || note.length > 2000) {
-    setAbrStatus('กรุณาตรวจสอบเลขที่ ABR และหมายเหตุ');
+  if (!/^[0-9]{1,77}$/.test(digits) || note.length > 2000) {
+    setAbrStatus('กรุณากรอกเฉพาะตัวเลขท้าย ABR และตรวจสอบหมายเหตุ');
     return;
   }
   pendingAbrRequestId ||= crypto.randomUUID();
@@ -177,6 +180,10 @@ function wireConsignmentShell() {
   document.getElementById('abr-refresh').addEventListener('click', loadAbrWork);
   document.getElementById('abr-back').addEventListener('click', closeAbrBase);
   document.getElementById('abr-form').addEventListener('submit', saveAbr);
+  // Keep the editable suffix numeric while preserving leading zeroes from ERP.
+  document.getElementById('abr-number').addEventListener('input', event => {
+    event.target.value = event.target.value.replace(/[^0-9]/g, '');
+  });
   // A changed form is a new create intent; retain a retry ID only while its
   // submitted values are unchanged after an uncertain network response.
   document.getElementById('abr-form').addEventListener('input', () => { pendingAbrRequestId = null; });

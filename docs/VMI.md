@@ -17,9 +17,12 @@ and ABR creation are implemented locally. The other five views are placeholders.
   read-only officer review. `createVmiAbr` rechecks the frozen status and
   quotation version under a warehouse script lock, then enforces unique
   `vmi_base_id` and case-insensitive `abr_num` among saved ABRs.
-- The officer enters the ERP ABR code and optional picking note. Its exact ERP
-  syntax is unconfirmed, so the backend currently requires a nonempty code of
-  at most 80 printable characters. The note is at most 2,000 characters.
+- The officer enters only the numeric suffix of the ERP ABR code; the form
+  fixes the `ABR` prefix. The backend accepts `ABR` followed by 1–77 digits.
+  The exact numeric length/pattern is pending the owner's later confirmation;
+  bring it up before building the picking paper. The note is at most 2,000
+  characters. Existing nonconforming ABR rows are shown with a review warning
+  and are never silently rewritten.
   `wh_abr_id` and the creation event ID are generated on the server.
 - Creation writes `CREATED`, version 1, creator, and timestamps to the WH ABR
   sheet, plus `ABR_CREATED` to the status-history sheet. A stable
@@ -88,9 +91,9 @@ vmi_base_id mou_code quotation_record_id quotation_number_snapshot quotation_dat
 vmi_base_item_id vmi_base_id source_line_record_id line_number product_mode product_code product_name_snapshot product_type_snapshot brand_snapshot unit target_quantity sku_note price_entered price_input_basis unit_price_before_vat unit_price_after_vat line_subtotal_before_vat line_discount_type line_discount_input_value line_discount_amount_before_vat line_total_after_line_discount_before_vat vat_rate vat_amount line_total_after_vat
 ```
 
-`product_mode` is a frozen quotation source value. Its allowed values and
-meaning have not yet been confirmed; preserve it without using it to decide
-warehouse scanning or QC behavior.
+`product_mode` is a frozen quotation source value from the QT SKU selection.
+The owner recalls `EXISTING` as one possible value; the complete value set is
+not yet confirmed. Preserve it without using it to decide scanning or QC.
 
 ### `WH : VMI เอกสาร ABR` (WH-owned)
 
@@ -182,7 +185,8 @@ selects tire versus wheel QC must be confirmed from actual source values;
 
 - Exact ABR status transitions and cross-project cancellation guard when a
   QT admin changes a base after warehouse work begins.
-- Actual `product_mode` values, product type mapping, Lot/SN barcode formats,
+- Exact ABR numeric suffix pattern, full `product_mode` value set, product type
+  mapping, Lot/SN barcode formats,
   serial uniqueness scope, and behavior for a product without a code.
 - QC units, precision, required fields, wheel measurements, criteria for
   choosing `PASSED` versus `FAILED`, and recheck handling. Active-item

@@ -40,6 +40,11 @@ decision. The existing six-section UI shell is navigation only.
   only `FROZEN` bases are eligible for a new ABR. The values and meaning of
   quotation `product_mode` are not yet established. Preserve that snapshot
   without treating it as the tire/wheel discriminator.
+- ABR entry now fixes the `ABR` prefix and allows workers to enter only digits.
+  The exact ERP suffix pattern is pending. The owner-provided sample ABR begins
+  `ARB`; the application flags such existing records for review and does not
+  rewrite them. The owner recalls `EXISTING` as a QT `product_mode` value; the
+  complete source value set remains unconfirmed.
 
 ## Read this before building
 

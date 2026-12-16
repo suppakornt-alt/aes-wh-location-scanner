@@ -150,10 +150,10 @@ function createVmiAbr(payload) {
     if (!baseId || !version || !requestId || requestId.length > 100) {
       return { success: false, message: 'ข้อมูลเอกสารไม่ครบ กรุณาโหลดใหม่' };
     }
-    // ERP code syntax is not confirmed. Reject only control characters and
-    // unreasonable length; preserve the exact entered code otherwise.
-    if (!abrNum || abrNum.length > 80 || /[\x00-\x1f\x7f]/.test(abrNum)) {
-      return { success: false, message: 'กรุณากรอกรหัส ABR ที่ถูกต้อง (ไม่เกิน 80 ตัวอักษร)' };
+    // The confirmed prefix is ABR and workers supply only digits. Length of
+    // the ERP numeric suffix is pending; 77 bounds the current Sheet value.
+    if (!/^ABR[0-9]{1,77}$/.test(abrNum)) {
+      return { success: false, message: 'รหัสต้องขึ้นต้นด้วย ABR ตามด้วยตัวเลขเท่านั้น' };
     }
     if (note.length > 2000) return { success: false, message: 'หมายเหตุยาวเกิน 2,000 ตัวอักษร' };
 

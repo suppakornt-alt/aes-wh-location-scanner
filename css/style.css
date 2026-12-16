@@ -1580,6 +1580,25 @@ h1, h2, h3 {
   color: var(--text-primary);
   font: inherit;
 }
+.consignment-abr-code-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+  overflow: hidden;
+}
+.consignment-abr-code-input > span {
+  padding: 10px 12px;
+  border-right: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.consignment-abr-code-input input {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+}
 .consignment-abr-form .btn { justify-self: start; margin-top: 8px; }
 
 @media (max-width: 600px) {

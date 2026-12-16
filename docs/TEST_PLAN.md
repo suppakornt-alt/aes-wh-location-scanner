@@ -128,6 +128,9 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-ABR-005 | Reuse an ABR code or source base | Save rejected without another ABR | NOT_RUN |
 | VMI-ABR-006 | QT base changes before save | Save rejected; officer reloads | NOT_RUN |
 | VMI-ABR-007 | Missing Script Property, Sheet, or required header | Clear error and no ABR write | NOT_RUN |
+| VMI-ABR-008 | Enter a numeric suffix in the ABR form | Saved `abr_num` starts with `ABR` followed by the entered digits | NOT_RUN |
+| VMI-ABR-009 | Submit `ARB`, letters, punctuation, or an empty suffix directly to backend | Save rejected; no ABR row or event written | NOT_RUN |
+| VMI-ABR-010 | List an existing nonconforming ABR | Warning is visible; stored ABR is not rewritten | NOT_RUN |
 
 ## Office warehouse picking allocation
 

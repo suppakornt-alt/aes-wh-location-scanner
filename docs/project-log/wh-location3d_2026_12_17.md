@@ -16,6 +16,9 @@
   ABR lists, source-line review, ERP ABR entry, and one picking note. Added
   three authenticated backend actions, locked uniqueness checks, a stable
   creation retry key, and an `ABR_CREATED` history event.
+- Updated ABR entry to fix the `ABR` prefix and accept only a numeric suffix.
+  The backend enforces the same rule. Existing nonconforming ABR rows are
+  flagged for review without rewriting them.
 
 ## Decisions
 
@@ -25,6 +28,9 @@
 - `status` describes the item lifecycle; `qc_result` records the QC decision.
   A failed item's row and evidence must not be physically deleted.
 - Wheel QC and the full QC tab schema remain pending.
+- The exact ERP ABR digit pattern is pending owner confirmation. `product_mode`
+  comes from QT SKU selection; `EXISTING` is one recalled value, not the full
+  confirmed set.
 
 ## Changed files
 
@@ -59,6 +65,8 @@
 - The ABR integration has not been tested against live Sheets or an authorized
   browser. QT and WH script locks cannot make an inactivation/create race
   atomic across projects; the cross-project guard needs a later design.
+- The owner-provided example begins `ARB`, which conflicts with the confirmed
+  `ABR` prefix. Verify the real ERP document before correcting any saved row.
 
 ## Next steps
 
@@ -67,3 +75,5 @@
 3. Test ABR create, retry, uniqueness, stale QT and unauthorized cases with
    approved data; confirm the source QT rows remain unchanged.
 4. Build the picking paper after ABR integration is verified.
+5. Ask the owner for the exact ABR numeric suffix pattern before the picking
+   paper and scanner validation are finalized.

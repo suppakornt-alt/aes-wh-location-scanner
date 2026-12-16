@@ -2,6 +2,15 @@
 
 ## Completed work
 
+- Changed the VMI Drive editor helper from a read-only folder check to a tiny
+  create-file check. The earlier read could succeed with read-only consent but
+  did not prove the full Drive scope required by photo upload. The helper now
+  attempts to trash its test file and reports its name if manual cleanup is
+  needed. Documented the separate editor-versus-versioned-web-app check.
+- Added `authorizeVmiPhotoDrive`, an Apps Script editor-run function that reads
+  the configured photo folder to trigger Drive authorization for the deploying
+  account. Documented that browser photo selection does not trigger consent,
+  and that the web-app deployment must be updated after pushing this change.
 - Built the local VMI registration screen and authenticated backend actions:
   ABR/SKU selection, per-tire sidewall check, seven-digit Lot lookup against
   original stock, alphanumeric SN check, four required plus two optional Drive
@@ -130,6 +139,10 @@
 
 ## Blockers and known risks
 
+- Running the Drive authorization helper currently reports permission denied
+  while enabling the Drive API for the linked Google Cloud project. Enable the
+  Google Drive API in that project with an account allowed to enable services,
+  then rerun the helper. No photo-upload result is verified yet.
 - The owner must add the `qc_result` header to the physical scan Sheet before
   backend implementation; its exact row-1 layout has not been live-verified.
 - Units, precision, pass/fail criteria, wheel checklist, QC attempt columns,

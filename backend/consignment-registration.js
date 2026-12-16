@@ -13,6 +13,27 @@ const VMI_REG_REQUIRED_VIEWS = ['INNER_SN', 'FRONT', 'SIDE_1', 'SIDE_2'];
 const VMI_REG_ALL_VIEWS = [...VMI_REG_REQUIRED_VIEWS, 'EXTRA_1', 'EXTRA_2'];
 const VMI_REG_MAX_BYTES = 1500000;
 
+// Run in the Apps Script editor as the web-app deploying account. A folder
+// read can succeed with read-only consent; a tiny file proves the write scope
+// and folder access needed by the real image uploader. The test file is
+// trashed when permitted by the shared Drive folder's ownership policy.
+function authorizeVmiPhotoDrive() {
+  const folderId = PropertiesService.getScriptProperties().getProperty('VMI_PHOTO_FOLDER_ID');
+  if (!folderId) throw new Error('ยังไม่ได้ตั้งค่า VMI_PHOTO_FOLDER_ID');
+  const folder = DriveApp.getFolderById(folderId);
+  const testName = `__vmi_drive_write_check_${Utilities.getUuid()}.txt`;
+  const file = folder.createFile(Utilities.newBlob('VMI Drive write check', 'text/plain', testName));
+  try {
+    file.setTrashed(true);
+    return 'VMI Drive write permission confirmed; test file moved to trash.';
+  } catch (error) {
+    // Shared Drive contributors may create files without permission to trash
+    // them. The successful create still confirms upload access; report the
+    // exact temporary name so an owner can remove it.
+    return `VMI Drive write permission confirmed. Remove test file ${testName} manually.`;
+  }
+}
+
 function vmiRegId(value) {
   const id = String(value || '').trim();
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id : '';

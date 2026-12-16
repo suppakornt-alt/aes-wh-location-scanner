@@ -146,6 +146,22 @@ function scenario({ duplicateStatus = '', missingView = '', target = 2 } = {}) {
   assert.equal(photos.rows.length, 1);
 }
 
+// The editor helper must exercise createFile, the same Drive permission used
+// by real photo uploads; a folder-name read alone would miss a write failure.
+{
+  const { sandbox } = scenario();
+  let created = 0;
+  let trashed = 0;
+  sandbox.PropertiesService = { getScriptProperties: () => ({ getProperty: () => 'photo-folder' }) };
+  sandbox.Utilities.newBlob = () => ({});
+  sandbox.DriveApp = { getFolderById: () => ({
+    createFile: () => { created++; return { setTrashed: () => { trashed++; } }; }
+  }) };
+  assert.match(sandbox.authorizeVmiPhotoDrive(), /write permission confirmed/);
+  assert.equal(created, 1);
+  assert.equal(trashed, 1);
+}
+
 // The final physical tire marks the ABR scan phase complete without changing
 // its status into a QC or departure state that has not been implemented.
 {

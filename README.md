@@ -59,6 +59,33 @@ folder. The Apps Script manifest includes the Drive scope; after pushing,
 authorize that scope and deploy a new web-app version before testing uploads.
 Do not put the folder URL or ID in the repository.
 
+To open Google's Drive authorization dialog, select `authorizeVmiPhotoDrive`
+in the Apps Script editor's function dropdown and click **Run** while signed
+in as the deploying account. Approve the requested permissions. The helper
+creates a tiny test file in the configured folder and moves it to trash when
+allowed. If it reports a test file name, remove that file manually. Then update
+the web-app deployment to a new version and retry Save in registration.
+Selecting a photo in the browser does not call Drive or open an authorization
+window. If the editor shows no dialog, the account may already be authorized;
+check the execution result and confirm the latest backend code and manifest
+were pushed to this Apps Script project.
+
+If the editor helper can create its test file but the web app still reports
+`You do not have permission to call DriveApp.Folder.createFile`, check that
+the editor's `appsscript.json` includes
+`https://www.googleapis.com/auth/drive` and edit the existing web-app
+deployment to use a **new version**. The editor runs the latest code, while a
+versioned web-app deployment keeps serving its selected version until updated.
+
+If `authorizeVmiPhotoDrive` fails with `Permission denied while enabling APIs:
+drive`, enable the **Google Drive API** in the Google Cloud project linked under
+Apps Script **Project Settings → Google Cloud Project**. For a standard Cloud
+project, open that project in Cloud Console, then use **APIs & Services →
+Enable APIs and Services → Google Drive API → Enable**. This is a Cloud project
+permission issue, separate from the folder's sharing settings and the OAuth
+consent prompt. If Enable is unavailable, the Cloud project owner or an admin
+with permission to enable services must do it. Then rerun the editor helper.
+
 ## Users
 
 The application is for internal warehouse and office staff. The current user

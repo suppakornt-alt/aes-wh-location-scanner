@@ -110,6 +110,12 @@ SN uniqueness, uploads JPEG evidence directly into the configured shared
 folder, then writes one scan row after all four required photo rows exist.
 `VMI_PHOTO_FOLDER_ID` is a Script Property for that folder. Upload request IDs
 deduplicate completed photo rows and scan request IDs deduplicate saved items.
+`authorizeVmiPhotoDrive` is an editor-run helper for the deploying account to
+grant the new Drive scope and confirm folder write access with a tiny test
+file. It attempts to trash that file; if shared Drive permissions prevent
+cleanup, an owner must remove the reported file name. It is not a worker API
+action. A new web-app deployment version is
+required after pushing the manifest and backend changes.
 An interruption after Drive creates a file but before its Sheet row is written
 may still leave an orphan; a retry searches by its deterministic file name.
 Drive upload happens outside the script lock; the final Sheet checks and write use

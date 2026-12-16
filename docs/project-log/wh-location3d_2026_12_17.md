@@ -23,6 +23,10 @@
   Cancellation marks the ABR `VOID`, records actor/time/reason and an audit
   event. A frozen base becomes available for a replacement ABR whose
   `replaces_wh_abr_id` points to the prior VOID record.
+- Corrected the cancel UI after the owner reported that cancellation did not
+  complete and the button could be clicked again. The button now locks before
+  confirmation, concurrent clicks for the same ABR are ignored, and a failed
+  or uncertain response reloads the list and shows an error.
 
 ## Decisions
 
@@ -74,6 +78,9 @@
   atomic across projects; the cross-project guard needs a later design.
 - The early cancel path blocks ABRs with scans; later cancellation must handle
   scan, photo, and QC states in one reviewed workflow.
+- The exact live cancellation failure has not been observed in a browser or
+  Apps Script execution log. Confirm the deployed web-app version contains
+  `voidVmiAbr` and capture the shown error if a live retry still fails.
 - The owner-provided example begins `ARB`, which conflicts with the confirmed
   `ABR` prefix. Verify the real ERP document before correcting any saved row.
 

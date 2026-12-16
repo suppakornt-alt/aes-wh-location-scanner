@@ -7,6 +7,7 @@
 let consignmentTheme = APP_CONFIG.defaultTheme;
 let selectedVmiBase = null;
 let pendingAbrRequestId = null;
+const pendingAbrVoids = new Set();
 
 function abrNode(tag, className, value) {
   const node = document.createElement(tag);
@@ -69,32 +70,46 @@ async function loadAbrWork() {
 }
 
 async function cancelAbr(abr, button) {
-  const choice = await Swal.fire({
-    icon: 'warning',
-    title: `ยกเลิก ${abr.abrNum}?`,
-    text: 'ใบยืมเดิมจะถูกเก็บเป็นประวัติ และสามารถสร้างใบยืมใหม่จาก VMI เดิมได้หากต้นทางยังพร้อมใช้งาน',
-    input: 'textarea',
-    inputLabel: 'เหตุผลที่ยกเลิก',
-    inputAttributes: { maxlength: '500' },
-    inputValidator: value => !String(value || '').trim() ? 'กรุณาระบุเหตุผล' : undefined,
-    showCancelButton: true,
-    confirmButtonText: 'ยืนยันยกเลิกใบยืม',
-    cancelButtonText: 'กลับ'
-  });
-  if (!choice.isConfirmed) return;
+  // Claim this ABR before opening the dialog. A second tap or a refreshed
+  // card cannot start another cancellation while this one is in progress.
+  if (pendingAbrVoids.has(abr.abrId)) return;
+  pendingAbrVoids.add(abr.abrId);
   button.disabled = true;
-  setAbrStatus('กำลังยกเลิกใบยืม...');
   try {
+    const choice = await Swal.fire({
+      icon: 'warning',
+      title: `ยกเลิก ${abr.abrNum}?`,
+      text: 'ใบยืมเดิมจะถูกเก็บเป็นประวัติ และสามารถสร้างใบยืมใหม่จาก VMI เดิมได้หากต้นทางยังพร้อมใช้งาน',
+      input: 'textarea',
+      inputLabel: 'เหตุผลที่ยกเลิก',
+      inputAttributes: { maxlength: '500' },
+      inputValidator: value => !String(value || '').trim() ? 'กรุณาระบุเหตุผล' : undefined,
+      showCancelButton: true,
+      confirmButtonText: 'ยืนยันยกเลิกใบยืม',
+      cancelButtonText: 'กลับ'
+    });
+    if (!choice.isConfirmed) return;
+    setAbrStatus('กำลังยกเลิกใบยืม...');
     const response = await safeFetch('voidVmiAbr', {
       abrId: abr.abrId, reason: String(choice.value).trim(), requestId: crypto.randomUUID()
     });
     if (!response?.success) {
-      setAbrStatus(response?.message || 'ยกเลิกไม่สำเร็จ กรุณาโหลดรายการใหม่');
+      // A timeout can happen after the Sheet write. Refresh first so the
+      // screen does not offer a second cancellation of a now-VOID ABR.
+      await loadAbrWork();
+      const message = response?.message || 'ยกเลิกไม่สำเร็จ กรุณาโหลดรายการใหม่';
+      setAbrStatus(message);
+      await Swal.fire({ icon: 'error', title: 'ยกเลิกไม่สำเร็จ', text: message });
       return;
     }
     await loadAbrWork();
     setAbrStatus(`ยกเลิก ${abr.abrNum} แล้ว`);
+  } catch (error) {
+    await loadAbrWork();
+    setAbrStatus('ตรวจสอบสถานะใบยืมไม่สำเร็จ กรุณาโหลดรายการใหม่');
+    await Swal.fire({ icon: 'error', title: 'ตรวจสอบสถานะไม่สำเร็จ', text: 'กรุณาโหลดรายการใหม่ก่อนดำเนินการต่อ' });
   } finally {
+    pendingAbrVoids.delete(abr.abrId);
     button.disabled = false;
   }
 }

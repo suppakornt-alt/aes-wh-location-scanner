@@ -36,6 +36,9 @@ and ABR creation are implemented locally. The other five views are placeholders.
   most recent VOID ABR. Prior ABR codes remain reserved, including VOID codes.
   Later statuses and any ABR with scan rows require a separate cancellation
   workflow; the early cancel action rejects them.
+- The cancel button is disabled from the first tap through confirmation and
+  request completion. If the response is uncertain, the browser reloads the
+  ABR list and shows the error rather than offering a blind second action.
 - QT and WH are separate Apps Script projects; their script locks do not
   coordinate. A QT inactivation racing the WH create check remains a known
   cross-project boundary to settle before live operational use. Inactivation

@@ -136,6 +136,8 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-ABR-013 | Create a new ABR after VOID while source is `FROZEN` | New row links `replaces_wh_abr_id` to prior VOID row; old row remains | NOT_RUN |
 | VMI-ABR-014 | Retry cancellation after uncertain response | Returns VOID without another event or row | NOT_RUN |
 | VMI-ABR-015 | Reuse a VOID ABR code, or replace from an `INACTIVE` base | Creation is rejected | NOT_RUN |
+| VMI-ABR-016 | Tap cancel twice or tap while the confirmation/request is open | Only one dialog/request starts for that ABR; button stays disabled until resolved | NOT_RUN |
+| VMI-ABR-017 | Cancel request fails or response is lost after Sheet write | Error is visible and list reloads before another cancellation is offered | NOT_RUN |
 
 ## Office warehouse picking allocation
 

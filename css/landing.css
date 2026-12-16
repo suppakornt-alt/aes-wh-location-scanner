@@ -1,0 +1,145 @@
+/* ==========================================
+   TEAM CHOOSER (index.html)
+   ========================================== */
+.chooser-body {
+  overflow-y: auto;
+}
+
+.chooser-wrap {
+  min-height: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 18px max(28px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.chooser-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chooser-title {
+  margin-top: 28px;
+  font-size: 30px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.chooser-sub {
+  margin: 6px 0 22px;
+  font-size: 16px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.chooser-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.team-card {
+  --team-color: var(--accent-green);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 260px;
+  padding: 24px 16px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: 18px;
+  color: var(--text-primary);
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.team-card.team-office {
+  --team-color: var(--accent-blue);
+}
+
+.team-card.team-consignment {
+  --team-color: var(--accent-purple);
+}
+
+.team-card:hover {
+  border-color: var(--team-color);
+  box-shadow: var(--shadow);
+}
+
+.team-card:active {
+  transform: scale(0.97);
+  border-color: var(--team-color);
+}
+
+.team-icon {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--team-color);
+  background: color-mix(in srgb, var(--team-color) 16%, transparent);
+}
+
+.team-icon svg {
+  width: 68px;
+  height: 68px;
+}
+
+.team-name {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.team-desc {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .chooser-grid {
+    grid-template-columns: 1fr;
+  }
+  .team-card {
+    min-height: 210px;
+  }
+  .team-icon {
+    width: 96px;
+    height: 96px;
+  }
+  .team-icon svg {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+/* Authentication-first landing */
+.login-gate {
+  width: min(100%, 420px);
+  margin: 34px auto 0;
+  padding: 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--bg-card);
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.login-icon { font-size: 38px; margin-bottom: 8px; }
+.google-signin-button { display: flex; justify-content: center; margin: 22px auto 12px; }
+.auth-status { color: var(--text-muted); font-size: 14px; }
+.chooser-user-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 24px 0 4px; color: var(--text-muted); }
+
+/* The sign-in card and user details stack cleanly on small screens. */
+@media (max-width: 600px) {
+  .login-gate { margin-top: 22px; padding: 22px 16px; }
+  .chooser-user-row { flex-direction: column; gap: 8px; }
+}
+

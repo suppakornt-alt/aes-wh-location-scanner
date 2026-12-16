@@ -34,7 +34,7 @@ wh-location3d/
 ├─ index.html                 # Authentication-first landing page
 ├─ pages/                     # Picker and office HTML pages
 ├─ js/                        # Frontend modules
-├─ css/style.css              # Shared styling
+├─ css/                       # Shared foundation and page-specific styles
 ├─ backend/                   # Apps Script source and manifest
 ├─ archive/                   # Local snapshots; never deploy as source
 ├─ .clasp.json                # Local clasp configuration; ignored by Git
@@ -183,8 +183,9 @@ separate location row.
 - Keep technical identifiers, action names, status codes, and column names in
   English in source code.
 - Use Thai first for worker-facing labels, buttons, validation, and status text.
-- Keep styling in `css/style.css`; avoid new inline styling or inline handlers
-  when an external handler is practical.
+- Keep shared styling in `css/base.css` and page-specific styling in the matching
+  file under `css/`. Load `base.css` before the page stylesheet. Avoid new inline
+  styling or inline handlers when an external handler is practical.
 
 ## Operational safety rules
 

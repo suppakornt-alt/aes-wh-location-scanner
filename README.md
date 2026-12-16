@@ -69,7 +69,12 @@ pages/picker.html          Picker scanner, 3D, operations, and audit views
 pages/office.html          Office ORD location-allocation page
 pages/consignment.html     Consignment workflow navigation shell
 js/                        Frontend modules
-css/style.css              Shared frontend styling
+css/base.css               Shared theme, controls, and layout
+css/landing.css            Sign-in and team chooser
+css/picker.css             Scanner, inventory, and 3D views
+css/office.css             Office ORD allocation
+css/consignment.css        VMI workflow
+css/picking-print.css      Portrait picking print page
 backend/                   Apps Script source and manifest
 archive/                   Local historical snapshots, not deployment source
 AGENTS.md                  Active project instructions

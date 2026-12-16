@@ -17,7 +17,7 @@ Implementation:
 
 | Part | File |
 | --- | --- |
-| Page | `pages/office.html`, `js/office.js`, `css/style.css` (`of-*` classes) |
+| Page | `pages/office.html`, `js/office.js`, `css/base.css`, `css/office.css` (`of-*` classes) |
 | Backend | `backend/office-allocation.js` |
 | Config | `backend/Code.js` (`SHEET_ORD`, `SHEET_AES_TEAM`, header rows, status/allocation sheets, `ORD_HOLD_HOURS`) |
 | API actions | `getOfficeOrders`, `getOrderLocationChoices`, `submitOrderAllocation`, `cancelOrderAllocation`, plus existing `add` and `assign` |

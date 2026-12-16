@@ -1,0 +1,221 @@
+/* ==========================================
+   CONSIGNMENT WORKFLOW SHELL (consignment.html)
+   Keeps unfinished stages visible but unmistakably inactive while preserving
+   the shared desktop sidebar and mobile drawer behavior.
+   ========================================== */
+.consignment-brand-mark {
+  background: var(--accent-purple);
+}
+
+.consignment-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 12px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.consignment-group-toggle .ic {
+  transition: transform 0.2s ease;
+}
+
+.consignment-group-toggle[aria-expanded="false"] .ic {
+  transform: rotate(-90deg);
+}
+
+.consignment-workflow-nav[hidden] {
+  display: none;
+}
+
+.consignment-nav-item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 8px 12px;
+  min-height: 48px;
+  color: var(--text-muted);
+}
+
+.consignment-nav-item.active {
+  background: var(--bg-card-subtle);
+  color: var(--text-muted);
+}
+
+.consignment-nav-item .coming-soon-badge {
+  grid-column: 2;
+  justify-self: start;
+}
+
+/* ABR is the first live VMI stage. Cards and fields stay readable on phones. */
+.consignment-abr-wrap {
+  padding-top: 22px;
+  padding-bottom: 32px;
+}
+
+.consignment-abr-heading,
+.consignment-abr-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.consignment-abr-heading p,
+.consignment-abr-status,
+.consignment-abr-card small,
+.consignment-abr-detail p {
+  color: var(--text-muted);
+}
+
+.consignment-abr-heading p { margin: 4px 0 0; }
+.consignment-abr-status { min-height: 26px; }
+.consignment-abr-subheading { margin-top: 28px; }
+.consignment-abr-list { display: grid; gap: 10px; margin-top: 12px; }
+.consignment-abr-card {
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+.consignment-abr-card strong,
+.consignment-abr-card small { display: block; overflow-wrap: anywhere; }
+.consignment-abr-card small { margin-top: 4px; }
+.consignment-abr-cancel { color: var(--accent-red); }
+.consignment-abr-cancel:hover { color: var(--accent-red); border-color: var(--accent-red); }
+.consignment-abr-empty { color: var(--text-muted); }
+.consignment-abr-detail { max-width: 820px; }
+.consignment-abr-detail h3 { margin-top: 16px; }
+.consignment-abr-form { display: grid; gap: 8px; margin-top: 22px; }
+.consignment-abr-form input,
+.consignment-abr-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+.consignment-abr-code-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+  overflow: hidden;
+}
+.consignment-abr-code-input > span {
+  padding: 10px 12px;
+  border-right: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.consignment-abr-code-input input {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+}
+.consignment-abr-form .btn { justify-self: start; margin-top: 8px; }
+
+@media (max-width: 600px) {
+  .consignment-abr-heading,
+  .consignment-abr-card { align-items: stretch; flex-direction: column; }
+  .consignment-abr-card .btn { width: 100%; }
+}
+
+.coming-soon-badge,
+.coming-soon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-card-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.coming-soon-badge {
+  padding: 2px 7px;
+}
+
+.coming-soon-pill {
+  padding: 5px 10px;
+}
+
+.consignment-page-wrap {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding-top: 24px;
+}
+
+.consignment-placeholder {
+  width: min(100%, 620px);
+  padding: 42px 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.consignment-placeholder-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg-card-subtle);
+  color: var(--text-muted);
+}
+
+.consignment-placeholder-icon .ic {
+  width: 34px;
+  height: 34px;
+}
+
+.consignment-placeholder h2 {
+  margin: 16px 0 8px;
+  color: var(--text-primary);
+  font-size: 26px;
+}
+
+.consignment-placeholder p {
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  .consignment-page-wrap {
+    align-items: start;
+    padding-top: 16px;
+  }
+
+  .consignment-placeholder {
+    padding: 32px 18px;
+    box-shadow: none;
+  }
+
+  .consignment-placeholder h2 {
+    font-size: 23px;
+  }
+}
+

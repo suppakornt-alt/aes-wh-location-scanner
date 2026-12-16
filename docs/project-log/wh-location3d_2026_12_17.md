@@ -2,6 +2,9 @@
 
 ## Completed work
 
+- Increased the print preview back-button contrast on its gray background.
+  Split the stylesheet into a shared foundation and page-specific files, then
+  updated page links and the active CSS documentation.
 - Added `docs/VMI.md` as the warehouse VMI reference. It records the supplied
   staging tab headers, the six-section frontend shell, the pre-dispatch flow,
   and the 14 tire QC field names, including two four-reading averages.
@@ -71,6 +74,10 @@
 - `docs/BUSINESS_RULES.md`
 - `pages/consignment-picking-print.html`
 - `js/consignment-print.js`
+- `index.html`, `pages/picker.html`, `pages/office.html`
+- `css/base.css`, `css/landing.css`, `css/picker.css`, `css/office.css`
+- `css/consignment.css`, `css/picking-print.css` (replacing `css/style.css`)
+- `docs/OFFICE_WAREHOUSE.md`
 
 ## Verification
 
@@ -78,6 +85,10 @@
   were edited or deployment performed by this work.
 - JavaScript syntax checks passed for frontend and backend modules.
 - `git diff --check` passed.
+- Confirmed all five HTML pages link to the shared stylesheet and their own
+  page stylesheet. CSS structure and local stylesheet paths passed static checks.
+- The new print-button contrast and the page-specific CSS split have not yet
+  been visually checked in a browser.
 - The owner confirmed that ABR cancellation worked after updating the Apps
   Script web-app deployment. Other VMI release scenarios remain unverified.
 - Picking-paper visual layout, barcode scanning, and live stock workbook access

@@ -175,7 +175,8 @@ is no edit.
 
 The existing one-time authentication session, Thai-first language, light-first
 theme, Kanit font, sidebar, SweetAlert pop-ups, and responsive mobile behavior
-remain. New styling goes into `css/style.css` as classes instead of inline
+remain. Shared styling goes into `css/base.css`; each page loads its matching
+stylesheet from `css/` after the base file. Use classes instead of inline
 styles, keeping the current look.
 
 ## Consignment page: `ระบบฝากขาย`

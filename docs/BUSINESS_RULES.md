@@ -184,6 +184,12 @@ key rules are:
 
 ## Current API actions
 
+The VMI ABR stage also provides `listVmiAbrWork`, `getVmiBaseForAbr`,
+`createVmiAbr`, and `voidVmiAbr`. `voidVmiAbr` requires a reason, accepts only
+`CREATED` ABRs without scan rows, preserves the ABR as `VOID`, and writes a
+status-history event. A frozen base with only VOID ABRs may receive a new ABR
+linked through `replaces_wh_abr_id`; prior ABR codes are never reused.
+
 The Apps Script router currently exposes these actions after authentication:
 
 ```text

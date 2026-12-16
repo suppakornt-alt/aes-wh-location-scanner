@@ -28,6 +28,14 @@ and ABR creation are implemented locally. The other five views are placeholders.
   sheet, plus `ABR_CREATED` to the status-history sheet. A stable
   `creation_request_id` makes repeated saves return the same ABR and repair a
   missing history event after an interrupted two-sheet write.
+- A `CREATED` ABR with no scan rows can be cancelled with a required reason.
+  The backend changes that same row to `VOID`, fills the void audit columns,
+  increments `record_version`, and appends `ABR_VOIDED` to history. No ABR row
+  is deleted. A `FROZEN` base with only VOID ABRs becomes available again;
+  the next ABR has a new ID and code, and `replaces_wh_abr_id` references the
+  most recent VOID ABR. Prior ABR codes remain reserved, including VOID codes.
+  Later statuses and any ABR with scan rows require a separate cancellation
+  workflow; the early cancel action rejects them.
 - QT and WH are separate Apps Script projects; their script locks do not
   coordinate. A QT inactivation racing the WH create check remains a known
   cross-project boundary to settle before live operational use. Inactivation
@@ -183,7 +191,7 @@ selects tire versus wheel QC must be confirmed from actual source values;
 
 ## Still to decide before later stages
 
-- Exact ABR status transitions and cross-project cancellation guard when a
+- Later ABR status transitions and cross-project cancellation guard when a
   QT admin changes a base after warehouse work begins.
 - Exact ABR numeric suffix pattern, full `product_mode` value set, product type
   mapping, Lot/SN barcode formats,

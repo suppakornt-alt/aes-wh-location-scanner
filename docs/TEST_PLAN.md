@@ -131,6 +131,11 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-ABR-008 | Enter a numeric suffix in the ABR form | Saved `abr_num` starts with `ABR` followed by the entered digits | NOT_RUN |
 | VMI-ABR-009 | Submit `ARB`, letters, punctuation, or an empty suffix directly to backend | Save rejected; no ABR row or event written | NOT_RUN |
 | VMI-ABR-010 | List an existing nonconforming ABR | Warning is visible; stored ABR is not rewritten | NOT_RUN |
+| VMI-ABR-011 | Cancel a `CREATED` ABR with a reason | Same row becomes `VOID`, void audit fields and `ABR_VOIDED` event are written | NOT_RUN |
+| VMI-ABR-012 | Cancel without a reason, or cancel an ABR with scan rows | Backend rejects with no status change | NOT_RUN |
+| VMI-ABR-013 | Create a new ABR after VOID while source is `FROZEN` | New row links `replaces_wh_abr_id` to prior VOID row; old row remains | NOT_RUN |
+| VMI-ABR-014 | Retry cancellation after uncertain response | Returns VOID without another event or row | NOT_RUN |
+| VMI-ABR-015 | Reuse a VOID ABR code, or replace from an `INACTIVE` base | Creation is rejected | NOT_RUN |
 
 ## Office warehouse picking allocation
 

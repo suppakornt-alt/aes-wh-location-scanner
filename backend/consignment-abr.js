@@ -4,18 +4,20 @@ const VMI_ABR_SHEETS = Object.freeze({
   BASE: 'QT : VMI ข้อมูลเอกสาร',
   LINES: 'QT : VMI ข้อมูลสินค้า',
   ABR: 'WH : VMI เอกสาร ABR',
-  HISTORY: 'WH : VMI ประวัติสถานะ'
+  HISTORY: 'WH : VMI ประวัติสถานะ',
+  SCANS: 'WH : VMI รายการสแกน'
 });
 
 const VMI_BASE_HEADERS = ['vmi_base_id', 'mou_code', 'quotation_number_snapshot',
   'quotation_date_snapshot', 'customer_name_snapshot', 'status', 'quotation_version_token'];
 const VMI_LINE_HEADERS = ['vmi_base_item_id', 'vmi_base_id', 'line_number',
   'product_code', 'product_name_snapshot', 'product_type_snapshot', 'unit', 'target_quantity'];
-const VMI_ABR_HEADERS = ['wh_abr_id', 'vmi_base_id', 'abr_num', 'picking_note_snapshot',
-  'status', 'creation_request_id', 'record_version', 'created_at', 'created_by',
-  'updated_at', 'updated_by'];
+const VMI_ABR_HEADERS = ['wh_abr_id', 'vmi_base_id', 'abr_num', 'replaces_wh_abr_id',
+  'picking_note_snapshot', 'status', 'creation_request_id', 'record_version',
+  'created_at', 'created_by', 'updated_at', 'updated_by', 'voided_at', 'voided_by', 'void_reason'];
 const VMI_HISTORY_HEADERS = ['event_id', 'wh_abr_id', 'vmi_base_id', 'entity_type',
-  'entity_id', 'event_type', 'from_status', 'to_status', 'request_id', 'occurred_at', 'occurred_by'];
+  'entity_id', 'event_type', 'from_status', 'to_status', 'reason', 'request_id',
+  'occurred_at', 'occurred_by'];
 
 function openVmiStaging() {
   const id = PropertiesService.getScriptProperties().getProperty('VMI_SPREADSHEET_ID');
@@ -89,13 +91,14 @@ function vmiAbrSummary(table, row) {
   };
 }
 
-// Listing is read-only and excludes bases already linked to an ABR. Keep
-// existing ABRs visible separately, including an upstream-inactive warning.
+// A VOID ABR releases a still-frozen source base for a replacement. All ABRs,
+// including VOID rows, remain visible in the history list.
 function listVmiAbrWork() {
   const ss = openVmiStaging();
   const bases = readVmiTable(ss, VMI_ABR_SHEETS.BASE, VMI_BASE_HEADERS);
   const abrs = readVmiTable(ss, VMI_ABR_SHEETS.ABR, VMI_ABR_HEADERS);
-  const linked = new Set(abrs.rows.map(row => vmiText(abrs, row, 'vmi_base_id')));
+  const linked = new Set(abrs.rows.filter(row => vmiText(abrs, row, 'status') !== 'VOID')
+    .map(row => vmiText(abrs, row, 'vmi_base_id')));
   const baseStatus = new Map(bases.rows.map(row => [vmiText(bases, row, 'vmi_base_id'), vmiText(bases, row, 'status')]));
   const zone = ss.getSpreadsheetTimeZone();
   return {
@@ -183,7 +186,8 @@ function createVmiAbr(payload) {
     if (!lines.rows.some(row => vmiText(lines, row, 'vmi_base_id') === baseId)) {
       return { success: false, message: 'เอกสาร VMI ไม่มีรายการสินค้า' };
     }
-    if (abrs.rows.some(row => vmiText(abrs, row, 'vmi_base_id') === baseId)) {
+    const priorForBase = abrs.rows.filter(row => vmiText(abrs, row, 'vmi_base_id') === baseId);
+    if (priorForBase.some(row => vmiText(abrs, row, 'status') !== 'VOID')) {
       return { success: false, message: 'เอกสาร VMI นี้มี ABR แล้ว กรุณาโหลดรายการใหม่' };
     }
     if (abrs.rows.some(row => vmiText(abrs, row, 'abr_num').toUpperCase() === abrNum.toUpperCase())) {
@@ -193,7 +197,12 @@ function createVmiAbr(payload) {
     const abrId = Utilities.getUuid();
     const now = new Date();
     const actor = getCurrentUserEmail();
+    // Replacement links to the last VOID ABR for this base, keeping the
+    // original row and the full chain of document attempts intact.
+    const replacesId = priorForBase.length
+      ? vmiText(abrs, priorForBase[priorForBase.length - 1], 'wh_abr_id') : '';
     const record = { wh_abr_id: abrId, vmi_base_id: baseId, abr_num: abrNum,
+      replaces_wh_abr_id: replacesId,
       picking_note_snapshot: note, status: 'CREATED', creation_request_id: requestId,
       record_version: 1, created_at: now, created_by: actor, updated_at: now, updated_by: actor };
     abrs.sheet.getRange(abrs.sheet.getLastRow() + 1, 1, 1, abrs.width).setValues([vmiRow(abrs, record)]);
@@ -204,6 +213,70 @@ function createVmiAbr(payload) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Cancel only a newly created ABR. The old row is never deleted, and the
+// scanner guard prevents accidentally releasing a base with physical work.
+function voidVmiAbr(payload) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const abrId = String(payload.abrId || '').trim();
+    const reason = String(payload.reason || '').trim();
+    const requestId = String(payload.requestId || '').trim();
+    if (!abrId || !requestId || requestId.length > 100 || !reason || reason.length > 500) {
+      return { success: false, message: 'กรุณาระบุเหตุผลยกเลิก (ไม่เกิน 500 ตัวอักษร)' };
+    }
+    const ss = openVmiStaging();
+    const abrs = readVmiTable(ss, VMI_ABR_SHEETS.ABR, VMI_ABR_HEADERS);
+    const history = readVmiTable(ss, VMI_ABR_SHEETS.HISTORY, VMI_HISTORY_HEADERS);
+    const matches = abrs.rows.map((row, index) => ({ row, index }))
+      .filter(entry => vmiText(abrs, entry.row, 'wh_abr_id') === abrId);
+    if (matches.length !== 1) return { success: false, message: 'ไม่พบใบยืมที่ต้องการยกเลิก' };
+    const { row, index } = matches[0];
+    const actor = getCurrentUserEmail();
+    const status = vmiText(abrs, row, 'status');
+    const baseId = vmiText(abrs, row, 'vmi_base_id');
+    if (status === 'VOID') {
+      // If the first response was lost after the row write, repair the event
+      // only for the same actor and reason; a new reason cannot rewrite audit.
+      if (vmiText(abrs, row, 'voided_by') !== actor || vmiText(abrs, row, 'void_reason') !== reason) {
+        return { success: false, message: 'ใบยืมนี้ถูกยกเลิกแล้ว กรุณาโหลดรายการใหม่' };
+      }
+      ensureVmiAbrVoidedEvent(history, abrId, baseId, requestId,
+        vmiCell(abrs, row, 'voided_at'), actor, reason);
+      return { success: true, data: { abrId, status: 'VOID' } };
+    }
+    if (status !== 'CREATED') {
+      return { success: false, message: 'ยกเลิกได้เฉพาะใบยืมที่ยังไม่เริ่มลงทะเบียนสินค้า' };
+    }
+    const scans = readVmiTable(ss, VMI_ABR_SHEETS.SCANS, ['wh_abr_id']);
+    if (scans.rows.some(scan => vmiText(scans, scan, 'wh_abr_id') === abrId)) {
+      return { success: false, message: 'มีรายการสแกนแล้ว กรุณาให้ผู้ดูแลตรวจสอบก่อนยกเลิก' };
+    }
+    const now = new Date();
+    const next = row.slice();
+    const updates = { status: 'VOID', voided_at: now, voided_by: actor,
+      void_reason: reason, updated_at: now, updated_by: actor,
+      record_version: Number(vmiCell(abrs, row, 'record_version') || 0) + 1 };
+    Object.keys(updates).forEach(name => { next[abrs.columns[name]] = updates[name]; });
+    abrs.sheet.getRange(index + 2, 1, 1, abrs.width).setValues([next]);
+    // The same request repairs history if this second Sheet write fails.
+    ensureVmiAbrVoidedEvent(history, abrId, baseId, requestId, now, actor, reason);
+    return { success: true, data: { abrId, status: 'VOID' } };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function ensureVmiAbrVoidedEvent(history, abrId, baseId, requestId, at, actor, reason) {
+  if (history.rows.some(row => vmiText(history, row, 'wh_abr_id') === abrId
+    && vmiText(history, row, 'event_type') === 'ABR_VOIDED')) return;
+  const event = { event_id: Utilities.getUuid(), wh_abr_id: abrId, vmi_base_id: baseId,
+    entity_type: 'ABR', entity_id: abrId, event_type: 'ABR_VOIDED',
+    from_status: 'CREATED', to_status: 'VOID', reason,
+    request_id: requestId, occurred_at: at, occurred_by: actor };
+  history.sheet.getRange(history.sheet.getLastRow() + 1, 1, 1, history.width).setValues([vmiRow(history, event)]);
 }
 
 function ensureVmiAbrCreatedEvent(history, abrId, baseId, requestId, now, actor) {

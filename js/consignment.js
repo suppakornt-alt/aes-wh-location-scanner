@@ -31,6 +31,7 @@ function renderAbrCard(host, title, details, buttonLabel, onClick) {
     card.append(button);
   }
   host.append(card);
+  return card;
 }
 
 async function loadAbrWork() {
@@ -52,11 +53,50 @@ async function loadAbrWork() {
     `MOU ${base.mouCode || '-'} · ${base.quotationDate || '-'}`,
     'เปิดเอกสาร', () => openAbrBase(base.baseId)));
   if (!existing.length) existingHost.append(abrNode('p', 'consignment-abr-empty', 'ยังไม่มีใบยืมที่บันทึก'));
-  existing.forEach(abr => renderAbrCard(existingHost, abr.abrNum,
+  existing.forEach(abr => {
+    const card = renderAbrCard(existingHost, abr.abrNum,
     `สถานะ ${abr.status} · VMI ${abr.baseId}`
       + (abr.baseStatus === 'INACTIVE' ? ' · ต้นทางปิดใช้งาน ต้องตรวจสอบ' : '')
-      + (!/^ABR[0-9]+$/.test(abr.abrNum) ? ' · รูปแบบ ABR ไม่ถูกต้อง ต้องตรวจสอบ' : '')));
+      + (!/^ABR[0-9]+$/.test(abr.abrNum) ? ' · รูปแบบ ABR ไม่ถูกต้อง ต้องตรวจสอบ' : ''));
+    if (abr.status === 'CREATED') {
+      const cancel = abrNode('button', 'btn btn-outline consignment-abr-cancel', 'ยกเลิกใบยืม');
+      cancel.type = 'button';
+      cancel.addEventListener('click', () => cancelAbr(abr, cancel));
+      card.append(cancel);
+    }
+  });
   setAbrStatus(`รอสร้าง ${available.length} รายการ · บันทึกแล้ว ${existing.length} รายการ`);
+}
+
+async function cancelAbr(abr, button) {
+  const choice = await Swal.fire({
+    icon: 'warning',
+    title: `ยกเลิก ${abr.abrNum}?`,
+    text: 'ใบยืมเดิมจะถูกเก็บเป็นประวัติ และสามารถสร้างใบยืมใหม่จาก VMI เดิมได้หากต้นทางยังพร้อมใช้งาน',
+    input: 'textarea',
+    inputLabel: 'เหตุผลที่ยกเลิก',
+    inputAttributes: { maxlength: '500' },
+    inputValidator: value => !String(value || '').trim() ? 'กรุณาระบุเหตุผล' : undefined,
+    showCancelButton: true,
+    confirmButtonText: 'ยืนยันยกเลิกใบยืม',
+    cancelButtonText: 'กลับ'
+  });
+  if (!choice.isConfirmed) return;
+  button.disabled = true;
+  setAbrStatus('กำลังยกเลิกใบยืม...');
+  try {
+    const response = await safeFetch('voidVmiAbr', {
+      abrId: abr.abrId, reason: String(choice.value).trim(), requestId: crypto.randomUUID()
+    });
+    if (!response?.success) {
+      setAbrStatus(response?.message || 'ยกเลิกไม่สำเร็จ กรุณาโหลดรายการใหม่');
+      return;
+    }
+    await loadAbrWork();
+    setAbrStatus(`ยกเลิก ${abr.abrNum} แล้ว`);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function openAbrBase(baseId) {

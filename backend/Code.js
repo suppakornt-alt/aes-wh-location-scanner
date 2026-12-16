@@ -197,6 +197,10 @@ function doPost(e) {
         result = createVmiAbr(payload);
         break;
 
+      case 'voidVmiAbr':
+        result = voidVmiAbr(payload);
+        break;
+
       default:
         result = {
           success: false,

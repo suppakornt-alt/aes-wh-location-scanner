@@ -19,6 +19,10 @@
 - Updated ABR entry to fix the `ABR` prefix and accept only a numeric suffix.
   The backend enforces the same rule. Existing nonconforming ABR rows are
   flagged for review without rewriting them.
+- Added a `CREATED`-only cancel action with required reason and no-scan guard.
+  Cancellation marks the ABR `VOID`, records actor/time/reason and an audit
+  event. A frozen base becomes available for a replacement ABR whose
+  `replaces_wh_abr_id` points to the prior VOID record.
 
 ## Decisions
 
@@ -28,6 +32,8 @@
 - `status` describes the item lifecycle; `qc_result` records the QC decision.
   A failed item's row and evidence must not be physically deleted.
 - Wheel QC and the full QC tab schema remain pending.
+- A mistaken `CREATED` ABR is voided with a reason and preserved. A replacement
+  uses a new ABR code and links to the prior record.
 - The exact ERP ABR digit pattern is pending owner confirmation. `product_mode`
   comes from QT SKU selection; `EXISTING` is one recalled value, not the full
   confirmed set.
@@ -48,6 +54,7 @@
 - `docs/NEXT_MIGRATION.md`
 - `docs/DECISIONS.md`
 - `docs/TEST_PLAN.md`
+- `docs/BUSINESS_RULES.md`
 
 ## Verification
 
@@ -65,6 +72,8 @@
 - The ABR integration has not been tested against live Sheets or an authorized
   browser. QT and WH script locks cannot make an inactivation/create race
   atomic across projects; the cross-project guard needs a later design.
+- The early cancel path blocks ABRs with scans; later cancellation must handle
+  scan, photo, and QC states in one reviewed workflow.
 - The owner-provided example begins `ARB`, which conflicts with the confirmed
   `ABR` prefix. Verify the real ERP document before correcting any saved row.
 

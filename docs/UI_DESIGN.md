@@ -200,6 +200,10 @@ VMI bases and saved ABRs, opens read-only source product lines, and accepts the
 ERP ABR code and a whole-ABR picking note. The other five stages show a gray
 `เร็ว ๆ นี้` state and perform no business writes.
 
+An existing `CREATED` ABR shows `ยกเลิกใบยืม`. The officer confirms and enters
+a reason. The ABR remains visible as `VOID`; a still-frozen VMI base returns to
+the available list for a replacement ABR. The browser never deletes a row.
+
 ## Device and accessibility rules
 
 - Primary device target: Android Chrome.

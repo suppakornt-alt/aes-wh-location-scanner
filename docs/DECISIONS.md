@@ -258,3 +258,14 @@ new tabs coexist, stop and require an explicit data merge.
 
 **Reason:** Creating a fresh sheet after a capitalization change would hide
 existing PENDING/COMPLETED statuses and could allow duplicate deductions.
+
+## DEC-026 — Preserve and replace cancelled ABRs
+
+**Decision:** A `CREATED` ABR with no scan rows may be cancelled with a required
+reason. Keep its row as `VOID` with actor, timestamp and history event. A
+still-`FROZEN` base may then receive a new ABR; the new row references the
+most recent VOID ABR through `replaces_wh_abr_id`. Previously used ABR codes
+stay reserved. ABRs with scans or later statuses require a separate workflow.
+
+**Reason:** An officer can correct a mistaken ERP ABR entry without erasing
+the original record or silently reassigning physical warehouse work.

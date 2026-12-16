@@ -45,6 +45,11 @@ decision. The existing six-section UI shell is navigation only.
   `ARB`; the application flags such existing records for review and does not
   rewrite them. The owner recalls `EXISTING` as a QT `product_mode` value; the
   complete source value set remains unconfirmed.
+- The first ABR stage now supports cancelling only `CREATED` records with no
+  scans. The existing WH row becomes `VOID` with actor, timestamp, reason and
+  history event. A still-`FROZEN` base can receive a new ABR linked through
+  `replaces_wh_abr_id`; old ABR codes are not reused. Later cancellation and
+  post-departure correction need their own workflows.
 
 ## Read this before building
 

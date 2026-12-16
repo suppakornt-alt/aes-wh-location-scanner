@@ -79,10 +79,29 @@ and ABR creation are implemented locally. The other five views are placeholders.
   Signature zones follow for `ผู้พิมพ์` (verified email of the user who opens
   the print page), `ผู้จัด`, and `บัญชี`, with signature/date space. The Print
   button sits below the A4 preview and is omitted from paper output.
-- One front man scans ABR, Lot, and physical serial number; verifies the
-  sidewall name; and saves each item with four required photos and up to two
-  optional photos in company-controlled Drive. One product line may be filled
-  from multiple Lots. The final scan count must equal every target quantity.
+- One front man chooses an ABR from the registration list and then a SKU from
+  that ABR. For **every tire**, compare the system product name with the
+  sidewall and click CHECKED before scanning its Lot barcode. Look up that Lot
+  in the original `STOCK : By Lot` and require its product code to match the
+  selected SKU before scanning the SN QR. Capture four required photos and up
+  to two optional photos, then Save that tire to company-controlled Drive and
+  Sheets. Repeat the check and Lot scan for the next tire, even for the same
+  Lot. Count only completed saved tires toward the selected SKU's target;
+  move to the next SKU when its target is met. One line may use multiple Lots.
+  The Lot barcode is exactly seven digits and must remain text to preserve
+  leading zeroes. The SN QR supplies an alphanumeric serial value; its exact
+  length and allowed characters still need confirmation. The owner designated
+  a company shared Drive folder for photos and confirms that the Apps Script
+  account can add files. Verify that access with a real upload before release.
+  Every active physical tire has a unique SN across VMI ABRs. Reject a new SN
+  if another non-VOID WH item uses it, including in another ABR. Preserve VOID
+  records for audit but do not let an incorrect, voided scan block corrected
+  registration.
+  The front man and QC manager use wired scanners that type the decoded value
+  followed by Enter. Consume Enter in the active Lot or SN field, validate the
+  current step once, and advance to the next step only on success. An invalid
+  scan must leave focus and a clear error at that step rather than submitting
+  a form or saving an item.
 - A QC manager checks every registered physical item, preserving rechecks as
   separate records. Each active item needs an explicit `PASSED` decision.
   A failed tire is marked `FAILED`, removed from the active batch as `VOID`,
@@ -142,9 +161,10 @@ measurements belong in `WH : VMI QC` once its schema is agreed.
 For a failed physical tire, the QC manager records `FAILED` and then voids
 that item's active registration with a reason. Do not physically delete its
 Sheet row or Drive photos. Tell the front man which product line needs one
-replacement; that worker starts ABR → Lot → new serial → sidewall check →
-required photos again for **that tire only**. The other accepted items retain
-their records and QC decisions. The replacement receives a new item ID and
+replacement; that worker chooses the ABR and SKU, then repeats sidewall CHECKED
+→ Lot scan → new serial → required photos for **that tire only**. The other
+accepted items retain their records and QC decisions. The replacement receives
+a new item ID and
 begins with blank `qc_result`. Before an ABR advances, the backend must count
 only non-VOID items, require each target quantity exactly, and require every
 active item to have `qc_result = PASSED`. The QC manager's final completion
@@ -218,13 +238,15 @@ selects tire versus wheel QC must be confirmed from actual source values;
 - Later ABR status transitions and cross-project cancellation guard when a
   QT admin changes a base after warehouse work begins.
 - Exact ABR numeric suffix pattern, full `product_mode` value set, product type
-  mapping, Lot/SN barcode formats,
-  serial uniqueness scope, and behavior for a product without a code.
+  mapping, any stricter SN validation details, and behavior for a product
+  without a code. The VMI Lot barcode is seven digits and SNs are unique across
+  non-VOID WH VMI items.
 - QC units, precision, required fields, wheel measurements, criteria for
   choosing `PASSED` versus `FAILED`, and recheck handling. Active-item
   departure readiness requires explicit `PASSED` on every replacement or
   original item; failed VOID items remain available for audit.
-- Drive folder ownership and access, delivery reference and partial shipment
+- Verify the owner-confirmed script upload access to the company shared Drive
+  folder and agree its subfolder layout; delivery reference and partial shipment
   policy, Supabase table/endpoint contract, and customer receiving rules.
 
 Do not place real customer rows, spreadsheet IDs or URLs, serial numbers,

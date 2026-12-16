@@ -199,8 +199,9 @@ follow the agreed order:
 
 Each stage has its own navigable page view. `จัดการใบยืม` lists eligible frozen
 VMI bases and saved ABRs, opens read-only source product lines, and accepts the
-ERP ABR code and a whole-ABR picking note. The other five stages show a gray
-`เร็ว ๆ นี้` state and perform no business writes.
+ERP ABR code and a whole-ABR picking note. `สร้างใบจัดสินค้า` opens the live
+print preview. Registration, QC, departure, and publication currently show a
+gray `เร็ว ๆ นี้` state and perform no business writes.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม`. The officer confirms and enters
 a reason. The ABR remains visible as `VOID`; a still-frozen VMI base returns to
@@ -211,6 +212,14 @@ preview page. The sheet is monochrome with a top-right Code 128 ABR barcode,
 customer details, six product/Lot columns, note, and printer/preparer/accounting
 signature areas. The Print button appears below the preview and disappears in
 print output. The next print-layout iteration follows owner review.
+
+For registration, the front man chooses an ABR and SKU. Each tire starts with
+a sidewall-name check and CHECKED action, then a seven-digit Lot scan, an
+alphanumeric SN QR scan, required photos, and a one-tire Save. Wired scanners
+send Enter after each value; the active field handles it once and moves focus
+only after validation succeeds. After Save, return focus to the sidewall check
+for the next tire. QC uses the same Enter-driven SN lookup before showing that
+item's checklist. Scanner errors remain visible without advancing or saving.
 
 ## Device and accessibility rules
 

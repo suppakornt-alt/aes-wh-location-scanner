@@ -2,6 +2,19 @@
 
 ## Completed work
 
+- Corrected SN uniqueness after owner review: block duplicates only against
+  non-VOID VMI items across ABRs. Preserve VOID scans for audit without letting
+  an incorrect voided SN prevent corrected registration.
+- Confirmed cross-ABR SN uniqueness for active items, the owner's Apps Script account has
+  upload access to the company shared Drive folder, and both front man and QC
+  manager use wired scanners that append Enter. Documented validation and
+  focus progression and added registration/QC acceptance scenarios.
+- Recorded the VMI registration input details: Lot barcodes have seven digits,
+  SN QR values are alphanumeric, and the owner designated a company shared
+  Drive folder for photos. Script upload access still needs verification.
+- Clarified the registration flow in the handoff and VMI reference: choose ABR
+  and SKU, then repeat sidewall CHECKED, Lot lookup, SN QR, photos, and one-tire
+  Save for every physical tire before moving to the next SKU.
 - Moved the shared mobile sidebar drawer styles from `picker.css` to `base.css`
   so office and consignment also collapse below 900px. Documented the requested
   item-level `manufacturing_year` QC field immediately before tire measurements;

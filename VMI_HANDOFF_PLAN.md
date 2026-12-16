@@ -189,13 +189,34 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   products and required quantities. The barcode is generated for print from
   the stored code; no barcode image needs to be stored in Sheets. Test it with
   the actual printer and scanner.
-- One WH operator scans the ABR document, then a Lot to identify product code
-  and name, then each tire's SN QR. The system counts accepted unique SNs per
-  product and rejects wrong-product, duplicate, or excess scans. A new Lot
-  requires a new Lot scan. Only a completed, reviewed batch may proceed.
+- One WH operator opens registration and chooses an ABR from the list, then
+  selects a SKU from that ABR. For **each tire**, the operator compares the
+  displayed product name with the sidewall and clicks CHECKED before scanning
+  its Lot barcode. The Lot lookup must match the selected SKU product code;
+  only then may the operator scan that tire's SN QR, take photos, and save it.
+  Repeat the sidewall check and Lot scan for every tire, even when the next
+  tire uses the same Lot. Count only saved unique SNs against each SKU target;
+  reject wrong-product, duplicate, and excess scans. Move to the next SKU
+  when the current SKU reaches its target. Only a completed, reviewed batch
+  may proceed.
+- The VMI Lot barcode is exactly seven numeric digits. Read it as text so a
+  leading zero is preserved, then resolve it against the original `STOCK : By
+  Lot` sheet. The SN QR contains an alphanumeric serial value; its exact length
+  and character policy have not been specified. Do not apply the Lot's numeric
+  validation to SN values.
+  The owner requires one unique SN per active physical tire across VMI ABRs.
+  Under a script lock, reject a new SN only when another non-VOID item already
+  uses it, including in a different ABR. Keep VOID rows for audit but exclude
+  them from duplicate blocking: a voided mistaken scan must not prevent the
+  correct tire from being registered.
+  Front man and QC manager use wired scanners that enter the decoded value and
+  send Enter. Each active scan field consumes that Enter once, validates the
+  value, and advances focus only after the current step succeeds. A failed
+  scan stays on its field with a visible error; Enter must not accidentally
+  submit another form or save the tire.
 - WH also records 100% QC for tires and wheels before dispatch. Tire measurement
   field names and average formulas are now listed in `docs/VMI.md`; wheel
-  checks, units, tolerances, result rules, and physical SN QR format remain TBD.
+  checks, units, tolerances, result rules, and exact SN validation remain TBD.
   The warehouse uses the original `STOCK : By Lot` workbook for this VMI flow.
 - A delivery reference follows the ABR stage, but its exact relationship to
   vehicle trips and partial dispatches is TBD. Do not infer a delivery ID from
@@ -252,11 +273,17 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   `Product Name`, `Unit`, `Lot No.`, `Created Date`, `Input Amount`, `Ref Code`,
   `Location`, `Remaining`, and `Stock Age`. Live access, field types, and how
   ties or stale stock are shown remain to be checked in the WH project.
-- The front man scans ABR, Lot, and then tire SN. The Lot lookup identifies
-  product code/name; mismatches with the selected SKU must be rejected. A
-  manual sidewall name check records true/false before the SN is accepted.
-  The UI shows the current scan, lets staff remove a mistaken draft scan,
-  and counts unique accepted SNs against each SKU target. Require four views
+- The front man opens the registration section, chooses an ABR, and sees its
+  SKU list. For each tire, select the SKU, compare its system product name to
+  the tire sidewall, and click CHECKED before Lot scanning is enabled. Scan
+  that tire's Lot barcode; the original `STOCK : By Lot` lookup identifies
+  its product code/name, and a mismatch with the selected SKU blocks the SN
+  step. Then scan the SN QR, take photos, and Save **one tire**. Start the next
+  tire with a fresh sidewall check and Lot scan, including when using the same
+  Lot; repeat until the SKU target is met, then choose the next SKU. Record
+  the check in `sidewall_name_matches`; an unchecked or mismatched tire cannot
+  be saved. The UI shows the current draft, lets staff remove a mistaken draft,
+  and counts unique saved SNs against each SKU target. Require four views
   per tire: one inner/belly SN image, one front image, and two side images.
   Allow up to two additional optional evidence images. Thus an ABR with 20
   tires has 80 required photos and up to 120 if every optional view is used. The
@@ -274,10 +301,15 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   Do not retain every image in the browser until final ABR Save. WH records
   retain the Drive file IDs linked to the physical SN. Final ABR Save checks
   photo completeness and commits the reviewed final SN list to Sheets.
-  Exact folder structure, access policy, and compression/readability limits
-  are TBD. Advanced recovery and abandoned-upload cleanup are deferred.
-- QC is a separate WH stage. The QC manager opens ABR, scans a registered SN,
-  fills the applicable tire/wheel measurements, and saves a result linked to
+  The owner designated a company shared Drive folder as the image destination
+  and shared it with company users. The owner confirms that the Apps Script
+  account can add files there; verify this with an actual upload before release.
+  Exact per-ABR folder structure and compression/readability limits are TBD.
+  Advanced recovery and abandoned-upload cleanup are deferred.
+- QC is a separate WH stage. The QC manager opens ABR, scans a registered SN
+  with the wired scanner and Enter terminator, then the UI opens that item's
+  checks without another click. The manager fills the applicable tire/wheel
+  measurements and saves a result linked to
   that physical item. Tire field names and four-reading averages are now
   supplied in `docs/VMI.md`; wheel fields and the full QC schema remain TBD. A QC
   record needs its own ID if rechecks must be preserved; SN alone should not
@@ -334,8 +366,9 @@ in this pre-dispatch phase.
    remains pending.
 2. Cross-project status handoff, service identity, permissions, and which
    backend owns cancellation and dispatch state after WH begins scanning.
-3. Lot-to-product source, SN QR contents, physical item uniqueness rule, and
-   how new quotation products without a product code are handled.
+3. The Lot source, seven-digit barcode shape, alphanumeric SN contents, and
+   active-item VMI SN uniqueness are confirmed. Determine any stricter SN length
+   or character policy and how new quotation products without a code are handled.
 4. Confirm units, precision, required inputs, and result rules for the supplied
    tire measurements; collect wheel checks. Decide how failed checks and
    rechecks affect departure readiness.
@@ -344,8 +377,9 @@ in this pre-dispatch phase.
    is confirmed.
 6. Exact Supabase item/QC schemas, publication endpoint, idempotency key,
    retry display, and staff authority to confirm departure.
-7. Drive evidence folder ownership, access, and image quality. Check the
-   20-tire/120-photo maximum case while the
+7. The owner confirms the script account can add files to the company shared
+   Drive folder. Verify with a real upload, decide per-ABR folder layout and
+   image quality, and check the 20-tire/120-photo maximum case while the
    QC manager is saving in the same WH project.
 
 ### Deferred recovery design
@@ -368,8 +402,8 @@ as a confirmed Drive upload.
    headers; status transitions; and which project may change each row. WH
    reads only `FROZEN` bases and does not rewrite their QT snapshots. Add a
    shared scan-start guard before allowing QT inactivation once WH work begins.
-4. Confirm the physical Lot/SN barcode formats, required photo views, Drive
-   permissions, QC checklist, and delivery-paper requirements. Build the WH
+ 4. Verify SN validation details and Drive upload access; confirm QC checklist
+    and delivery-paper requirements. Build the WH
    ABR paper, scanning, per-tire uploads, final registration, and QC screens
    in the existing WH GAS project. Test with the actual scanner, printer, and
    concurrent front-man/QC work.

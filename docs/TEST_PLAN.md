@@ -151,6 +151,22 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-PRINT-005 | Barcode dependency fails to load | Print remains disabled and the problem is shown | NOT_RUN |
 | VMI-PRINT-006 | Print from Android Chrome and desktop | A4 portrait output has readable Code 128, customer data, note, and signature zones; button is not printed | NOT_RUN |
 
+## VMI item registration
+
+| ID | Scenario | Expected result | Status |
+| --- | --- | --- | --- |
+| VMI-REG-001 | Choose an ABR and SKU, then begin each tire | CHECKED sidewall confirmation is required before that tire's Lot scan, including repeated Lots | NOT_RUN |
+| VMI-REG-002 | Scan a seven-digit Lot that resolves to the selected SKU | Lot lookup matches the original Stock By Lot product code and enables the SN step | NOT_RUN |
+| VMI-REG-003 | Scan a malformed Lot or a Lot for another SKU | Backend rejects the scan and leaves the tire unsaved | NOT_RUN |
+| VMI-REG-004 | Scan an alphanumeric SN QR | Serial text is preserved; Lot-only numeric validation is not applied to the SN | NOT_RUN |
+| VMI-REG-005 | Save a tire with missing photos or failed Drive upload | Tire remains incomplete and does not increase the saved SKU count | NOT_RUN |
+| VMI-REG-006 | Wired scanner sends Lot followed by Enter | One Lot lookup runs; success focuses the SN field, while an invalid Lot stays on the Lot field | NOT_RUN |
+| VMI-REG-007 | Wired scanner sends SN followed by Enter | One SN lookup runs; success advances to photos without submitting Save | NOT_RUN |
+| VMI-REG-008 | Scan an SN already on a non-VOID item in this or another ABR | Backend rejects the duplicate SN | NOT_RUN |
+| VMI-REG-009 | Save required photos to the company shared Drive folder | Apps Script account creates files; file IDs are linked to the saved item | NOT_RUN |
+| VMI-REG-010 | Scan an SN found only in a VOID item | VOID history remains visible but does not block corrected registration | NOT_RUN |
+| VMI-QC-001 | Wired scanner sends a registered SN followed by Enter | QC opens the matching item once without an extra click; unknown SN stays on the scan field | NOT_RUN |
+
 ## Office warehouse picking allocation
 
 These scenarios cover the `ออฟฟิศโกดัง` workflow described in

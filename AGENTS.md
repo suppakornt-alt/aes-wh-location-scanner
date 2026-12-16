@@ -212,6 +212,10 @@ read the relevant project documents when present:
 - `docs/DECISIONS.md`: important architecture decisions and reasons.
 - `docs/OFFICE_WAREHOUSE.md`: `ออฟฟิศโกดัง` ORD allocation workflow.
 - `docs/NEXT_MIGRATION.md`: future work that is not approved for coding yet.
+- `docs/VMI.md`: current warehouse consignment flow, confirmed staging headers,
+  tire QC checklist, and open decisions. Read it before VMI work.
+- `VMI_HANDOFF_PLAN.md`: upstream quotation handoff and later Supabase boundary;
+  use `docs/VMI.md` for current warehouse details when older notes differ.
 - `docs/AGENT_BLUEPRINT.md`: documentation checklist for future sessions.
 
 Keep those documents synchronized with implementation changes. A daily log is
@@ -269,9 +273,12 @@ even though the standard clasp command block must still be shown.
 and `.claspignore`. The owner must update the Apps Script web-app deployment to
 a new version when required.
 
-## Daily summaries
+## Project log
 
-If the project owner types `SUMMARIZE`, create or update:
+After completing any project work, create or update the dated log even when
+the owner does not type `SUMMARIZE`. This includes documentation-only work and
+incremental UI or backend changes. When `SUMMARIZE` is requested, also provide
+the day's summary to the owner. Use:
 
 ```text
 docs/project-log/wh-location3d_YYYY_MM_DD.md

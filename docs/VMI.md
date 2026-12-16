@@ -1,0 +1,173 @@
+# Warehouse VMI workflow
+
+Updated: 2026-12-17 (Asia/Bangkok)
+
+This is the working reference for the `ระบบฝากขาย` module in this warehouse
+application. It records decisions supplied by the owner and separates them
+from unfinished designs. The root `VMI_HANDOFF_PLAN.md` describes the upstream
+quotation and later Supabase boundary. This document owns the warehouse
+implementation details as they are confirmed. No VMI business operation is
+implemented in this repository yet; the six frontend views are placeholders.
+
+## Boundary and workflow
+
+- The QT application writes frozen source snapshots to the separate VMI staging
+  workbook. The warehouse backend reads them and writes the WH tabs in that
+  same workbook. The warehouse module reuses the existing Google sign-in;
+  every protected request is silently authorized by Apps Script.
+- The warehouse officer finishes the ERP transfer, opens a `FROZEN` base,
+  checks its read-only product lines, enters the ABR document code and one
+  picking note for the whole ABR, then creates the WH record. `INACTIVE` bases
+  are not eligible. `abr_num` is entered by staff; `wh_abr_id` is an internal
+  record identifier. An active base and ABR code have a one-to-one link.
+- The worker-facing sections are `จัดการใบยืม`, `สร้างใบจัดสินค้า`,
+  `ลงทะเบียนสินค้า`, `ตรวจสอบคุณภาพสินค้า`, `ดำเนินการขนส่ง`, and
+  `ยืนยันสถานะข้อมูล`, in that order. The last section shows publication
+  acknowledgement and retry state; a successful server response confirms the
+  transfer, not an extra staff assertion.
+- After ABR creation, print the picking paper with a Code 128 ABR barcode and
+  selected product quantities. For each product, show up to three informational
+  Lots from the original `STOCK : By Lot`, ordered by `Created Date` ascending.
+  These Lots do not reserve or mandate what the front man takes.
+- One front man scans ABR, Lot, and physical serial number; verifies the
+  sidewall name; and saves each item with four required photos and up to two
+  optional photos in company-controlled Drive. One product line may be filled
+  from multiple Lots. The final scan count must equal every target quantity.
+- A QC manager checks every registered physical item, preserving rechecks as
+  separate records. Each active item needs an explicit `PASSED` decision.
+  A failed tire is marked `FAILED`, removed from the active batch as `VOID`,
+  and replaced by a newly registered tire; its original scan, QC and photo
+  evidence stay in history. The warehouse manager reviews the complete batch,
+  prepares the delivery document, and confirms departure. Only a departed,
+  reconciled batch may be published to Supabase with an idempotent request.
+- If the upstream base becomes `INACTIVE` before departure, preserve prior
+  records and mark the affected ABR, scans, photos, QC, and publication job
+  `VOID`. A replacement base starts a new cycle and requires a fresh scan.
+  Corrections after publication need a separate design.
+
+## Confirmed tab names and headers
+
+The owner reports creating these tabs and their row-1 headers in the VMI
+staging workbook, except QC. These names are the supplied contract; live
+headers, permissions, and data types still need verification before backend
+writes. A trailing paste tab or `&#x9;` is not a field name. Code must resolve
+columns by header, detect missing/duplicate headers, and avoid positional
+assumptions.
+
+### `QT : VMI ข้อมูลเอกสาร` (QT-owned, read-only to WH)
+
+```text
+vmi_base_id mou_code quotation_record_id quotation_number_snapshot quotation_date_snapshot quotation_version_token customer_id customer_name_snapshot customer_address_snapshot source_quotation_discount_amount_before_vat status replaces_vmi_base_id creation_request_id created_at created_by cancelled_at cancelled_by cancellation_reason
+```
+
+### `QT : VMI ข้อมูลสินค้า` (QT-owned, read-only to WH)
+
+```text
+vmi_base_item_id vmi_base_id source_line_record_id line_number product_mode product_code product_name_snapshot product_type_snapshot brand_snapshot unit target_quantity sku_note price_entered price_input_basis unit_price_before_vat unit_price_after_vat line_subtotal_before_vat line_discount_type line_discount_input_value line_discount_amount_before_vat line_total_after_line_discount_before_vat vat_rate vat_amount line_total_after_vat
+```
+
+`product_mode` is a frozen quotation source value. Its allowed values and
+meaning have not yet been confirmed; preserve it without using it to decide
+warehouse scanning or QC behavior.
+
+### `WH : VMI เอกสาร ABR` (WH-owned)
+
+```text
+wh_abr_id vmi_base_id abr_num replaces_wh_abr_id picking_note_snapshot status frontman_email frontman_started_at scan_completed_at scan_completed_by qc_completed_at qc_completed_by departed_at departed_by voided_at voided_by void_reason creation_request_id record_version created_at created_by updated_at updated_by
+```
+
+### `WH : VMI รายการสแกน` (WH-owned)
+
+```text
+consignment_item_id wh_abr_id vmi_base_id vmi_base_item_id lot_num product_code_snapshot product_name_snapshot product_mode_snapshot serial_num sidewall_name_matches status qc_result scan_request_id scanned_at scanned_by registered_at registered_by voided_at voided_by void_reason created_at created_by updated_at updated_by
+```
+
+`qc_result` is a newly requested item-level field. The owner must add that
+header to the existing Sheet after `status` before backend implementation.
+Use blank while QC is pending, then `PASSED` or `FAILED` only after an explicit
+QC manager action. The separate `status` field still describes the scan/item
+lifecycle; `qc_result` must not replace it. The complete QC attempts and
+measurements belong in `WH : VMI QC` once its schema is agreed.
+
+For a failed physical tire, the QC manager records `FAILED` and then voids
+that item's active registration with a reason. Do not physically delete its
+Sheet row or Drive photos. Tell the front man which product line needs one
+replacement; that worker starts ABR → Lot → new serial → sidewall check →
+required photos again for **that tire only**. The other accepted items retain
+their records and QC decisions. The replacement receives a new item ID and
+begins with blank `qc_result`. Before an ABR advances, the backend must count
+only non-VOID items, require each target quantity exactly, and require every
+active item to have `qc_result = PASSED`. The QC manager's final completion
+action must recheck these conditions. The exact QC attempt/result columns and
+button wording remain to be finalized with the wheel checklist.
+
+### `WH : VMI รูปภาพ` (WH-owned)
+
+```text
+photo_id consignment_item_id wh_abr_id view_type is_required drive_file_id drive_folder_id drive_file_name mime_type file_size_bytes status upload_request_id uploaded_at uploaded_by voided_at voided_by void_reason created_at created_by updated_at updated_by
+```
+
+### `WH : VMI ประวัติสถานะ` (WH-owned)
+
+```text
+event_id wh_abr_id vmi_base_id entity_type entity_id event_type from_status to_status reason details request_id occurred_at occurred_by
+```
+
+### `WH : VMI ส่ง Supabase` (WH-owned local outbox)
+
+```text
+publication_job_id wh_abr_id vmi_base_id abr_num publication_request_id payload_hash status attempt_count last_attempt_at next_retry_at last_http_status last_error supabase_batch_id published_at voided_at voided_by void_reason created_at created_by updated_at updated_by
+```
+
+### `WH : VMI QC` (WH-owned, pending)
+
+The tab name is reserved. Its complete header row has **not** been approved or
+created. Keep space for tire and wheel checks, multiple attempts, item/ABR
+links, result, operator, timestamps, and VOID history. Do not add a finalized
+QC schema, publication mapping, or departure gate until the checklist and
+result rules are confirmed.
+
+## Tire QC checklist supplied by the owner
+
+These are requested measurement field names and worker-facing Thai labels.
+Units, numeric precision, allowed ranges, whether all inputs are mandatory,
+pass/fail tolerances, and the result rule remain to be confirmed. The two
+averages are derived from their four source readings and should be recomputed
+and validated on the server when QC is implemented.
+
+| Field | Label | Rule |
+| --- | --- | --- |
+| `tire_overall_diameter` | เส้นผ่านศูนย์กลางรวม | Measured input |
+| `tire_section_width` | ความกว้างหน้ายาง | Measured input |
+| `tire_treads_num` | จำนวนบั้ง | Count input |
+| `tire_weight` | น้ำหนัก | Measured input |
+| `tire_wear_bar_1` | ความลึกถึงสะพาน 1 | Measured input |
+| `tire_wear_bar_2` | ความลึกถึงสะพาน 2 | Measured input |
+| `tire_wear_bar_3` | ความลึกถึงสะพาน 3 | Measured input |
+| `tire_wear_bar_4` | ความลึกถึงสะพาน 4 | Measured input |
+| `tire_wear_bar_average` | ค่าเฉลี่ยความลึกถึงสะพาน | Average of `tire_wear_bar_1` through `_4` |
+| `tire_skid_depth_1` | ความลึกดอก 1 | Measured input |
+| `tire_skid_depth_2` | ความลึกดอก 2 | Measured input |
+| `tire_skid_depth_3` | ความลึกดอก 3 | Measured input |
+| `tire_skid_depth_4` | ความลึกดอก 4 | Measured input |
+| `tire_skid_depth_average` | ค่าเฉลี่ยความลึกดอก | Average of `tire_skid_depth_1` through `_4` |
+
+Wheel QC is expected but its checklist is pending. The product type that
+selects tire versus wheel QC must be confirmed from actual source values;
+`product_mode` is not yet an approved discriminator.
+
+## Still to decide before later stages
+
+- Exact ABR status transitions and cross-project cancellation guard when a
+  QT admin changes a base after warehouse work begins.
+- Actual `product_mode` values, product type mapping, Lot/SN barcode formats,
+  serial uniqueness scope, and behavior for a product without a code.
+- QC units, precision, required fields, wheel measurements, criteria for
+  choosing `PASSED` versus `FAILED`, and recheck handling. Active-item
+  departure readiness requires explicit `PASSED` on every replacement or
+  original item; failed VOID items remain available for audit.
+- Drive folder ownership and access, delivery reference and partial shipment
+  policy, Supabase table/endpoint contract, and customer receiving rules.
+
+Do not place real customer rows, spreadsheet IDs or URLs, serial numbers,
+credentials, or deployment URLs in this document.

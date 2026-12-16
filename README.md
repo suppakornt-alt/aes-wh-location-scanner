@@ -171,9 +171,11 @@ After deploying the Lot-reconciliation enhancement, run
 - `docs/AGENT_BLUEPRINT.md`: interview and documentation maintenance template.
 - `docs/DATA_MODEL.md`: Sheets, headers, relationships, and identifiers.
 - `docs/OFFICE_WAREHOUSE.md`: ORD location allocation requirements and behavior.
+- `docs/VMI.md`: warehouse consignment flow, staging headers, QC checklist, and open decisions.
+- `VMI_HANDOFF_PLAN.md`: quotation-to-warehouse handoff and later publication boundary.
 - `docs/BUSINESS_RULES.md`: validation, lifecycle, quantity, and authorization rules.
 - `docs/UI_DESIGN.md`: current screens, labels, devices, and interaction rules.
 - `docs/TEST_PLAN.md`: release and regression scenarios.
 - `docs/DECISIONS.md`: durable architecture decisions and reasons.
 - `docs/NEXT_MIGRATION.md`: explicitly planned future work.
-- `docs/project-log/`: daily project summaries created when requested.
+- `docs/project-log/`: dated project history updated after every completed work item.

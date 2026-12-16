@@ -1,14 +1,42 @@
 # Quotation to VMI Dispatch Handoff
 
-Updated: 2026-12-16 (Asia/Bangkok)
+Updated: 2026-12-17 (Asia/Bangkok)
 
 This is the handoff for the work **from a saved quotation through warehouse
 preparation and dispatch to Supabase**. The customer-facing VMI application
 begins after the dispatch transfer; its receiving, withdrawal, warranty, and
 customer QC workflows need a separate design. This document records business
 direction. The QT-to-VMI base Save is implemented locally; WH and Supabase
-flows remain future work. The two VMI base header rows are confirmed in
-`docs/DATA_MODEL.md`.
+flows remain future work. The warehouse module's current staging headers and
+QC checklist are maintained in `docs/VMI.md` in the warehouse repository.
+
+This handoff predates some warehouse decisions. For the warehouse module, use
+`docs/VMI.md` when an older TBD statement below differs from a later confirmed
+decision. The existing six-section UI shell is navigation only.
+
+## Warehouse progress as of 2026-12-17
+
+- The warehouse application's authenticated third area, `ระบบฝากขาย`, now has
+  a mobile drawer and six placeholder views: `จัดการใบยืม`,
+  `สร้างใบจัดสินค้า`, `ลงทะเบียนสินค้า`, `ตรวจสอบคุณภาพสินค้า`,
+  `ดำเนินการขนส่ง`, and `ยืนยันสถานะข้อมูล`. They make no VMI data writes.
+- The owner supplied row-1 headers for two QT-owned and five WH-owned tabs in
+  the VMI staging workbook. `WH : VMI QC` is reserved without a finalized
+  header. Exact spellings and ownership are in `docs/VMI.md`.
+- The owner supplied 14 tire QC field names: four general measurements, four
+  wear-bar readings and their calculated average, and four skid-depth readings
+  and their calculated average. Wheel QC will be supplied later. Units,
+  validation ranges, pass/fail rules, and the complete QC tab schema remain
+  open.
+- Each physical item now needs `qc_result` in `WH : VMI รายการสแกน` (blank,
+  `PASSED`, or `FAILED`). The QC manager explicitly passes acceptable items.
+  A failed item's registration is VOID for active counts, with its scan, QC,
+  and photos retained; the front man fully registers a new tire for only that
+  product line. The replacement needs its own QC pass before completion.
+- The sample base shown to the warehouse discussion had status `INACTIVE`;
+  only `FROZEN` bases are eligible for a new ABR. The values and meaning of
+  quotation `product_mode` are not yet established. Preserve that snapshot
+  without treating it as the tire/wheel discriminator.
 
 ## Read this before building
 
@@ -152,9 +180,10 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   and name, then each tire's SN QR. The system counts accepted unique SNs per
   product and rejects wrong-product, duplicate, or excess scans. A new Lot
   requires a new Lot scan. Only a completed, reviewed batch may proceed.
-- WH also records 100% QC for tires and wheels before dispatch. QC fields and
-  the Lot-to-product lookup source are **TBD**. The existing QT Stock headers
-  are not a confirmed Lot registry. The physical SN QR format is also TBD.
+- WH also records 100% QC for tires and wheels before dispatch. Tire measurement
+  field names and average formulas are now listed in `docs/VMI.md`; wheel
+  checks, units, tolerances, result rules, and physical SN QR format remain TBD.
+  The warehouse uses the original `STOCK : By Lot` workbook for this VMI flow.
 - A delivery reference follows the ABR stage, but its exact relationship to
   vehicle trips and partial dispatches is TBD. Do not infer a delivery ID from
   the ABR code or treat a VMI base as a vehicle-trip identifier.
@@ -190,7 +219,7 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   ```
 
   These are candidate Supabase fields, not a final migration. The 100% QC
-  table's columns are TBD. The source QT ID, VMI base ID, MOU code, and exact
+  table's full columns are TBD. The source QT ID, VMI base ID, MOU code, and exact
   publication relationship must be settled before finalizing either schema.
 
 ### Warehouse `ระบบฝากขาย` module clarified on 2026-12-16
@@ -200,7 +229,8 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   picking-note snapshot, and saves a WH-owned ABR record. Keep this record
   separate from the QT-owned VMI base header: the ABR, note, and WH progress
   have a different writer and lifecycle. A unique ABR code and unique VMI base
-  reference enforce the agreed one-to-one relationship. Exact columns are TBD.
+  reference enforce the agreed one-to-one relationship. The owner-supplied
+  ABR and related WH tab headers are recorded in `docs/VMI.md`.
 - The picking paper has the ABR barcode at top right and selected SKU lines.
   For each SKU, show at most three informational Lots from `STOCK : By Lot`,
   ordered by `Created Date` ascending, with Lot number and `Remaining` beside
@@ -235,10 +265,14 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   are TBD. Advanced recovery and abandoned-upload cleanup are deferred.
 - QC is a separate WH stage. The QC manager opens ABR, scans a registered SN,
   fills the applicable tire/wheel measurements, and saves a result linked to
-  that physical item. The checklist and exact columns are still TBD. A QC
+  that physical item. Tire field names and four-reading averages are now
+  supplied in `docs/VMI.md`; wheel fields and the full QC schema remain TBD. A QC
   record needs its own ID if rechecks must be preserved; SN alone should not
   erase an earlier measurement. Completion must be recomputed server-side
-  from saved SN and QC records before print/departure is unlocked.
+  from saved SN and QC records before print/departure is unlocked. Every active
+  item needs an explicit `PASSED` result. A failed tire is marked `FAILED`,
+  VOID from the active batch with its history preserved, and replaced through
+  a fresh scan and registration for that tire only.
 - The WH manager reviews the completed batch, prints the later-designed A4
   delivery paper, and confirms vehicle departure. Only the departed,
   reconciled ABR batch is published to Supabase. The proposed publication
@@ -282,13 +316,16 @@ in this pre-dispatch phase.
 
 ## Decisions needed before implementation
 
-1. WH picking, scan, and QC tabs and status transitions beyond the frozen base.
+1. Verify the owner-created WH tab headers listed in `docs/VMI.md` against
+   live row 1, then finalize transitions beyond the frozen base. The QC header
+   remains pending.
 2. Cross-project status handoff, service identity, permissions, and which
    backend owns cancellation and dispatch state after WH begins scanning.
 3. Lot-to-product source, SN QR contents, physical item uniqueness rule, and
    how new quotation products without a product code are handled.
-4. WH 100% QC measurements and result fields for tires and wheels.
-   Decide how failed checks and rechecks affect departure readiness.
+4. Confirm units, precision, required inputs, and result rules for the supplied
+   tire measurements; collect wheel checks. Decide how failed checks and
+   rechecks affect departure readiness.
 5. How ABR relates to delivery IDs, vehicle trips, partial deliveries, and
    short or damaged shipments before departure. The one-to-one ABR/base rule
    is confirmed.

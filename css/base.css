@@ -571,3 +571,37 @@ a.nav-item {
   display: none !important;
 }
 
+/* All three modules use the same sidebar drawer below the desktop breakpoint. */
+@media (max-width: 899px) {
+  #sidebar {
+    transform: translateX(-100%);
+    width: min(86vw, 320px);
+    box-shadow: var(--shadow);
+  }
+
+  #sidebar.open {
+    transform: translateX(0);
+  }
+
+  #scrim.show {
+    display: block;
+  }
+
+  #main {
+    margin-left: 0;
+  }
+
+  .menu-btn,
+  .sb-close {
+    display: inline-flex;
+  }
+
+  .page-wrap {
+    padding: 0 12px 24px;
+  }
+
+  .page-head .search-box {
+    width: 100%;
+  }
+}
+

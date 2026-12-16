@@ -177,6 +177,12 @@ links, result, operator, timestamps, and VOID history. Do not add a finalized
 QC schema, publication mapping, or departure gate until the checklist and
 result rules are confirmed.
 
+The owner requested `manufacturing_year` for each physical item's QC record.
+Place it with item attributes immediately before `tire_overall_diameter` in
+the QC header row when that row is created. It belongs to the QC record for
+the checked item, rather than an ABR-wide field. Its input format and rules
+still need confirmation with the rest of the QC schema.
+
 ## Tire QC checklist supplied by the owner
 
 These are requested measurement field names and worker-facing Thai labels.
@@ -187,6 +193,7 @@ and validated on the server when QC is implemented.
 
 | Field | Label | Rule |
 | --- | --- | --- |
+| `manufacturing_year` | ปีที่ผลิต | Item-level input; format pending |
 | `tire_overall_diameter` | เส้นผ่านศูนย์กลางรวม | Measured input |
 | `tire_section_width` | ความกว้างหน้ายาง | Measured input |
 | `tire_treads_num` | จำนวนบั้ง | Count input |

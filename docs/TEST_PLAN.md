@@ -112,6 +112,7 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | UI-004 | Open audit view | KPI counters and discrepancy list render | NOT_RUN |
 | UI-007 | Open on Android Chrome | Camera permission, keypad, layout, and scrolling work | NOT_RUN |
 | UI-008 | Open on desktop Chrome | Sidebar, forms, 3D, and office layout work | NOT_RUN |
+| UI-014 | Open office on Android Chrome | Menu opens the sidebar drawer; close control, scrim, and view selection close it without horizontal overflow | NOT_RUN |
 | UI-010 | Open consignment on desktop | Third landing card opens the page; fixed sidebar shows all six workflow stages | NOT_RUN |
 | UI-011 | Open consignment on Android Chrome | Sidebar opens as a drawer, closes after stage selection, and does not cause horizontal overflow | NOT_RUN |
 | UI-012 | Collapse consignment workflow group | Six stage links hide and return without changing the selected stage | NOT_RUN |

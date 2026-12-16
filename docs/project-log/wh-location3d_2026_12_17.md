@@ -2,6 +2,10 @@
 
 ## Completed work
 
+- Moved the shared mobile sidebar drawer styles from `picker.css` to `base.css`
+  so office and consignment also collapse below 900px. Documented the requested
+  item-level `manufacturing_year` QC field immediately before tire measurements;
+  the complete QC Sheet schema and value format remain pending.
 - Increased the print preview back-button contrast on its gray background.
   Split the stylesheet into a shared foundation and page-specific files, then
   updated page links and the active CSS documentation.

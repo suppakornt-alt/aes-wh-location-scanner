@@ -127,7 +127,8 @@ The office page provides ORD location allocation. It replaced the earlier
 test-mode Lot form. The detailed requirements are in `docs/OFFICE_WAREHOUSE.md`.
 
 The sidebar has two views: `เบิกสินค้าตาม ORD` and `รอตัดสต็อก` (with a count
-badge for `PENDING` ORDs).
+badge for `PENDING` ORDs). Like the picker sidebar, it becomes a drawer below
+900px; the menu and close controls plus the scrim open and close it.
 
 ```text
 Pending ORD list

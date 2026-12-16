@@ -183,6 +183,20 @@ function doPost(e) {
         result = cancelOrderAllocation(payload);
         break;
 
+      // VMI ABR reads and creation use the same verified session as the
+      // warehouse pages; the module owns its own staging-workbook checks.
+      case 'listVmiAbrWork':
+        result = listVmiAbrWork();
+        break;
+
+      case 'getVmiBaseForAbr':
+        result = getVmiBaseForAbr(payload);
+        break;
+
+      case 'createVmiAbr':
+        result = createVmiAbr(payload);
+        break;
+
       default:
         result = {
           success: false,

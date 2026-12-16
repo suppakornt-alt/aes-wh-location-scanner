@@ -195,10 +195,10 @@ follow the agreed order:
 5. `ดำเนินการขนส่ง`
 6. `ยืนยันสถานะข้อมูล`
 
-Each stage has its own navigable page view. Until a stage's data and actions
-are implemented, both its menu entry and content show a gray `เร็ว ๆ นี้`
-state. A placeholder must not call a business API or imply that warehouse data
-has been saved. Implementation proceeds from ABR through publication status.
+Each stage has its own navigable page view. `จัดการใบยืม` lists eligible frozen
+VMI bases and saved ABRs, opens read-only source product lines, and accepts the
+ERP ABR code and a whole-ABR picking note. The other five stages show a gray
+`เร็ว ๆ นี้` state and perform no business writes.
 
 ## Device and accessibility rules
 

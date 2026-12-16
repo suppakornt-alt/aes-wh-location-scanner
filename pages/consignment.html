@@ -54,7 +54,7 @@
 
       <!-- Every stage has its own view; business actions will be enabled one stage at a time. -->
       <nav class="sb-nav consignment-workflow-nav" id="workflow-nav">
-        <button type="button" class="nav-item consignment-nav-item active" data-view="abr" aria-current="page"><svg class="ic"><use href="#i-document"/></svg><span>จัดการใบยืม</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
+        <button type="button" class="nav-item consignment-nav-item active" data-view="abr" aria-current="page"><svg class="ic"><use href="#i-document"/></svg><span>จัดการใบยืม</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="picking-paper"><svg class="ic"><use href="#i-print"/></svg><span>สร้างใบจัดสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="registration"><svg class="ic"><use href="#i-scan"/></svg><span>ลงทะเบียนสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="qc"><svg class="ic"><use href="#i-check"/></svg><span>ตรวจสอบคุณภาพสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
@@ -77,13 +77,31 @@
 
     <div id="views" class="consignment-views">
       <section id="view-abr" class="app-view scroll-view" data-title="จัดการใบยืม">
-        <div class="page-wrap consignment-page-wrap">
-          <div class="consignment-placeholder">
-            <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-document"/></svg></span>
-            <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>จัดการใบยืม</h2>
-            <p>ส่วนสำหรับเปิดรายการ VMI ที่พร้อมใช้งาน สร้าง ABR และตรวจสอบรายละเอียดสินค้าจะเริ่มพัฒนาในขั้นตอนถัดไป</p>
+        <div class="page-wrap consignment-abr-wrap">
+          <div class="consignment-abr-heading">
+            <div><h2>จัดการใบยืม</h2><p>เลือกเอกสาร VMI ที่พร้อมใช้งาน แล้วบันทึก ABR จาก ERP</p></div>
+            <button type="button" class="btn btn-outline" id="abr-refresh">โหลดใหม่</button>
           </div>
+          <p class="consignment-abr-status" id="abr-status" role="status">กำลังโหลดรายการ...</p>
+          <div id="abr-list-panel">
+            <h3>รอสร้างใบยืม</h3>
+            <div id="abr-available" class="consignment-abr-list"></div>
+            <h3 class="consignment-abr-subheading">ใบยืมที่บันทึกแล้ว</h3>
+            <div id="abr-existing" class="consignment-abr-list"></div>
+          </div>
+          <section id="abr-detail-panel" class="consignment-abr-detail" hidden>
+            <button type="button" class="btn btn-ghost" id="abr-back">กลับไปรายการ</button>
+            <h3 id="abr-detail-title">รายละเอียดเอกสาร VMI</h3>
+            <p id="abr-detail-meta"></p>
+            <div id="abr-products" class="consignment-abr-list"></div>
+            <form id="abr-form" class="consignment-abr-form">
+              <label for="abr-number">เลขที่ ABR จาก ERP</label>
+              <input id="abr-number" type="text" maxlength="80" required autocomplete="off">
+              <label for="abr-note">หมายเหตุใบจัดสินค้า (หนึ่งรายการต่อ ABR)</label>
+              <textarea id="abr-note" maxlength="2000" rows="3"></textarea>
+              <button type="submit" class="btn btn-primary" id="abr-save">บันทึกใบยืม</button>
+            </form>
+          </section>
         </div>
       </section>
 

@@ -6,8 +6,9 @@ This is the handoff for the work **from a saved quotation through warehouse
 preparation and dispatch to Supabase**. The customer-facing VMI application
 begins after the dispatch transfer; its receiving, withdrawal, warranty, and
 customer QC workflows need a separate design. This document records business
-direction. The QT-to-VMI base Save is implemented locally; WH and Supabase
-flows remain future work. The warehouse module's current staging headers and
+direction. The QT-to-VMI base Save and the WH ABR read/create stage are
+implemented locally; later WH and Supabase flows remain future work. The
+warehouse module's current staging headers and
 QC checklist are maintained in `docs/VMI.md` in the warehouse repository.
 
 This handoff predates some warehouse decisions. For the warehouse module, use
@@ -17,9 +18,11 @@ decision. The existing six-section UI shell is navigation only.
 ## Warehouse progress as of 2026-12-17
 
 - The warehouse application's authenticated third area, `ระบบฝากขาย`, now has
-  a mobile drawer and six placeholder views: `จัดการใบยืม`,
+  a mobile drawer and six views: `จัดการใบยืม`,
   `สร้างใบจัดสินค้า`, `ลงทะเบียนสินค้า`, `ตรวจสอบคุณภาพสินค้า`,
-  `ดำเนินการขนส่ง`, and `ยืนยันสถานะข้อมูล`. They make no VMI data writes.
+  `ดำเนินการขนส่ง`, and `ยืนยันสถานะข้อมูล`. The first view now lists frozen
+  bases, reviews product lines, and creates WH ABRs with an audit event and a
+  retry key. The other five views remain placeholders.
 - The owner supplied row-1 headers for two QT-owned and five WH-owned tabs in
   the VMI staging workbook. `WH : VMI QC` is reserved without a finalized
   header. Exact spellings and ownership are in `docs/VMI.md`.

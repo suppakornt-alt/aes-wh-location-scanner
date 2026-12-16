@@ -45,10 +45,10 @@ preparer selector and status-sheet rename are the current local changes.
 
 The third area is `ระบบฝากขาย`, a frontline consignment workflow used before
 products are sent to a customer warehouse. Its authenticated, mobile-friendly
-navigation shell is present with staged placeholder views for ABR, picking
-paper, item registration, QC, departure, and publication status. Those views
-do not yet perform business actions; they will be implemented one stage at a
-time while reusing the same internal sign-in session.
+navigation shell is present. The ABR section now reads frozen VMI bases and
+creates warehouse ABRs; picking paper, item registration, QC, departure, and
+publication status remain placeholders. The module reuses the same internal
+sign-in session. See `docs/VMI.md` for the current implementation boundary.
 
 ## Users
 

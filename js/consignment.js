@@ -1,10 +1,126 @@
 // ==========================================
 // consignment.js : ระบบฝากขาย — workflow shell
 // ==========================================
-// This first stage provides authenticated navigation only. Business actions
-// stay visibly unavailable until each workflow stage is implemented and tested.
+// The ABR stage reads frozen bases and creates warehouse ABRs. Later stages
+// remain visibly unavailable until their workflows are implemented and tested.
 
 let consignmentTheme = APP_CONFIG.defaultTheme;
+let selectedVmiBase = null;
+let pendingAbrRequestId = null;
+
+function abrNode(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = String(value);
+  return node;
+}
+
+function setAbrStatus(message) {
+  document.getElementById('abr-status').textContent = message;
+}
+
+function renderAbrCard(host, title, details, buttonLabel, onClick) {
+  const card = abrNode('article', 'consignment-abr-card');
+  const copy = abrNode('div');
+  copy.append(abrNode('strong', '', title), abrNode('small', '', details));
+  card.append(copy);
+  if (buttonLabel) {
+    const button = abrNode('button', 'btn btn-outline', buttonLabel);
+    button.type = 'button';
+    button.addEventListener('click', onClick);
+    card.append(button);
+  }
+  host.append(card);
+}
+
+async function loadAbrWork() {
+  setAbrStatus('กำลังโหลดรายการ...');
+  const response = await safeFetch('listVmiAbrWork');
+  if (!response?.success) {
+    setAbrStatus(response?.message || 'โหลดรายการไม่สำเร็จ');
+    return;
+  }
+  const available = response.data?.available || [];
+  const existing = response.data?.existing || [];
+  const availableHost = document.getElementById('abr-available');
+  const existingHost = document.getElementById('abr-existing');
+  availableHost.replaceChildren();
+  existingHost.replaceChildren();
+  if (!available.length) availableHost.append(abrNode('p', 'consignment-abr-empty', 'ไม่มีเอกสาร VMI ที่รอสร้าง ABR'));
+  available.forEach(base => renderAbrCard(availableHost,
+    `${base.quotationNumber || base.baseId} · ${base.customerName || '-'}`,
+    `MOU ${base.mouCode || '-'} · ${base.quotationDate || '-'}`,
+    'เปิดเอกสาร', () => openAbrBase(base.baseId)));
+  if (!existing.length) existingHost.append(abrNode('p', 'consignment-abr-empty', 'ยังไม่มีใบยืมที่บันทึก'));
+  existing.forEach(abr => renderAbrCard(existingHost, abr.abrNum,
+    `สถานะ ${abr.status} · VMI ${abr.baseId}${abr.baseStatus === 'INACTIVE' ? ' · ต้นทางปิดใช้งาน ต้องตรวจสอบ' : ''}`));
+  setAbrStatus(`รอสร้าง ${available.length} รายการ · บันทึกแล้ว ${existing.length} รายการ`);
+}
+
+async function openAbrBase(baseId) {
+  setAbrStatus('กำลังโหลดรายละเอียด...');
+  const response = await safeFetch('getVmiBaseForAbr', { baseId });
+  if (!response?.success) {
+    setAbrStatus(response?.message || 'โหลดรายละเอียดไม่สำเร็จ');
+    return;
+  }
+  selectedVmiBase = response.data.base;
+  pendingAbrRequestId = null;
+  document.getElementById('abr-number').value = '';
+  document.getElementById('abr-note').value = '';
+  document.getElementById('abr-detail-title').textContent = selectedVmiBase.quotationNumber || 'รายละเอียดเอกสาร VMI';
+  document.getElementById('abr-detail-meta').textContent =
+    `${selectedVmiBase.customerName || '-'} · MOU ${selectedVmiBase.mouCode || '-'} · ${selectedVmiBase.quotationDate || '-'}`;
+  const products = document.getElementById('abr-products');
+  products.replaceChildren();
+  response.data.products.forEach(line => {
+    const card = abrNode('article', 'consignment-abr-card');
+    card.append(abrNode('strong', '', `${line.productCode || '-'} · ${line.productName || '-'}`),
+      abrNode('small', '', `จำนวน ${line.targetQuantity} ${line.unit || ''}`));
+    products.append(card);
+  });
+  document.getElementById('abr-list-panel').hidden = true;
+  document.getElementById('abr-detail-panel').hidden = false;
+  setAbrStatus('ตรวจสอบรายการสินค้า แล้วกรอกเลขที่ ABR จาก ERP');
+}
+
+function closeAbrBase() {
+  selectedVmiBase = null;
+  pendingAbrRequestId = null;
+  document.getElementById('abr-detail-panel').hidden = true;
+  document.getElementById('abr-list-panel').hidden = false;
+}
+
+async function saveAbr(event) {
+  event.preventDefault();
+  if (!selectedVmiBase) return;
+  const button = document.getElementById('abr-save');
+  if (button.disabled) return;
+  const abrNum = document.getElementById('abr-number').value.trim();
+  const note = document.getElementById('abr-note').value.trim();
+  if (!abrNum || abrNum.length > 80 || /[\x00-\x1f\x7f]/.test(abrNum) || note.length > 2000) {
+    setAbrStatus('กรุณาตรวจสอบเลขที่ ABR และหมายเหตุ');
+    return;
+  }
+  pendingAbrRequestId ||= crypto.randomUUID();
+  button.disabled = true;
+  setAbrStatus('กำลังบันทึกใบยืม...');
+  try {
+    const response = await safeFetch('createVmiAbr', {
+      baseId: selectedVmiBase.baseId, version: selectedVmiBase.version,
+      abrNum, note, requestId: pendingAbrRequestId
+    });
+    if (!response?.success) {
+      setAbrStatus(response?.message || 'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง');
+      return;
+    }
+    closeAbrBase();
+    await loadAbrWork();
+    setAbrStatus(`บันทึก ABR ${response.data.abrNum} สำเร็จ`);
+  } finally {
+    button.disabled = false;
+  }
+}
 
 function openConsignmentSidebar() {
   document.getElementById('sidebar').classList.add('open');
@@ -58,6 +174,12 @@ function wireConsignmentShell() {
   document.querySelectorAll('.consignment-nav-item').forEach(button => {
     button.addEventListener('click', () => switchConsignmentView(button.dataset.view));
   });
+  document.getElementById('abr-refresh').addEventListener('click', loadAbrWork);
+  document.getElementById('abr-back').addEventListener('click', closeAbrBase);
+  document.getElementById('abr-form').addEventListener('submit', saveAbr);
+  // A changed form is a new create intent; retain a retry ID only while its
+  // submitted values are unchanged after an uncertain network response.
+  document.getElementById('abr-form').addEventListener('input', () => { pendingAbrRequestId = null; });
 }
 
 window.addEventListener('load', async () => {
@@ -80,4 +202,5 @@ window.addEventListener('load', async () => {
   document.getElementById('sidebar-user').textContent = authResult.email || profile?.email || '-';
   document.documentElement.setAttribute('data-theme', consignmentTheme);
   wireConsignmentShell();
+  await loadAbrWork();
 });

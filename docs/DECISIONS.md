@@ -98,9 +98,10 @@ status. Unimplemented stages remain gray and explicitly marked `เร็ว ๆ
 to follow without mixing its business rules into location picking. Building
 the shell first allows each stage to be implemented and verified in order.
 
-**Boundary:** The shell contains no ABR, scan, QC, departure, Sheets, Drive, or
-Supabase business operation. It reuses the current authenticated session and
-silent backend authorization check.
+**Boundary:** The ABR section now reads frozen QT snapshots and creates WH ABR
+records. Picking paper, scan, QC, departure, and Supabase actions remain
+unimplemented. Every request reuses the current authenticated session and
+silent backend authorization check. See `docs/VMI.md` for the write boundary.
 
 ## DEC-012 — Keep known limitations explicit
 

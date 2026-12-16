@@ -6,8 +6,30 @@ This is the working reference for the `ระบบฝากขาย` module in
 application. It records decisions supplied by the owner and separates them
 from unfinished designs. The root `VMI_HANDOFF_PLAN.md` describes the upstream
 quotation and later Supabase boundary. This document owns the warehouse
-implementation details as they are confirmed. No VMI business operation is
-implemented in this repository yet; the six frontend views are placeholders.
+implementation details as they are confirmed. The ABR list, frozen-base review,
+and ABR creation are implemented locally. The other five views are placeholders.
+
+## ABR implementation boundary
+
+- `listVmiAbrWork` reads `FROZEN` bases without an ABR and lists existing ABRs.
+  It flags an existing ABR whose upstream base is now `INACTIVE` for review.
+- `getVmiBaseForAbr` rereads a frozen header and its product lines for a
+  read-only officer review. `createVmiAbr` rechecks the frozen status and
+  quotation version under a warehouse script lock, then enforces unique
+  `vmi_base_id` and case-insensitive `abr_num` among saved ABRs.
+- The officer enters the ERP ABR code and optional picking note. Its exact ERP
+  syntax is unconfirmed, so the backend currently requires a nonempty code of
+  at most 80 printable characters. The note is at most 2,000 characters.
+  `wh_abr_id` and the creation event ID are generated on the server.
+- Creation writes `CREATED`, version 1, creator, and timestamps to the WH ABR
+  sheet, plus `ABR_CREATED` to the status-history sheet. A stable
+  `creation_request_id` makes repeated saves return the same ABR and repair a
+  missing history event after an interrupted two-sheet write.
+- QT and WH are separate Apps Script projects; their script locks do not
+  coordinate. A QT inactivation racing the WH create check remains a known
+  cross-project boundary to settle before live operational use. Inactivation
+  after ABR creation is currently flagged in the list; automated VOID of a
+  created or scanned ABR is a later stage.
 
 ## Boundary and workflow
 

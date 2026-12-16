@@ -12,6 +12,10 @@
 - Updated `VMI_HANDOFF_PLAN.md`, `AGENTS.md`, and `README.md` to point to the
   current warehouse reference. Changed the project-log rule so a dated entry
   is updated after every completed project work item.
+- Implemented the first `จัดการใบยืม` stage locally: frozen-base and existing
+  ABR lists, source-line review, ERP ABR entry, and one picking note. Added
+  three authenticated backend actions, locked uniqueness checks, a stable
+  creation retry key, and an `ABR_CREATED` history event.
 
 ## Decisions
 
@@ -29,11 +33,21 @@
 - `VMI_HANDOFF_PLAN.md`
 - `docs/VMI.md`
 - `docs/project-log/wh-location3d_2026_12_17.md`
+- `backend/Code.js`
+- `backend/consignment-abr.js`
+- `pages/consignment.html`
+- `js/consignment.js`
+- `css/style.css`
+- `docs/UI_DESIGN.md`
+- `docs/NEXT_MIGRATION.md`
+- `docs/DECISIONS.md`
+- `docs/TEST_PLAN.md`
 
 ## Verification
 
-- Reviewed the owner-supplied headers and current handoff notes. Documentation
-  only; no frontend or backend source changed and no live Sheets were edited.
+- Reviewed the owner-supplied headers and current handoff notes. No live Sheets
+  were edited or deployment performed by this work.
+- JavaScript syntax checks passed for frontend and backend modules.
 - `git diff --check` passed.
 
 ## Blockers and known risks
@@ -42,9 +56,14 @@
   backend implementation; its exact row-1 layout has not been live-verified.
 - Units, precision, pass/fail criteria, wheel checklist, QC attempt columns,
   and the precise QC manager controls still need confirmation.
+- The ABR integration has not been tested against live Sheets or an authorized
+  browser. QT and WH script locks cannot make an inactivation/create race
+  atomic across projects; the cross-project guard needs a later design.
 
 ## Next steps
 
 1. Confirm `qc_result` placement and the live row-1 headers.
 2. Collect wheel QC and the remaining tire measurement rules.
-3. Implement and test the ABR section before enabling later workflow stages.
+3. Test ABR create, retry, uniqueness, stale QT and unauthorized cases with
+   approved data; confirm the source QT rows remain unchanged.
+4. Build the picking paper after ABR integration is verified.

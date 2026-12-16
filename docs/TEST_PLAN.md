@@ -115,7 +115,19 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | UI-010 | Open consignment on desktop | Third landing card opens the page; fixed sidebar shows all six workflow stages | NOT_RUN |
 | UI-011 | Open consignment on Android Chrome | Sidebar opens as a drawer, closes after stage selection, and does not cause horizontal overflow | NOT_RUN |
 | UI-012 | Collapse consignment workflow group | Six stage links hide and return without changing the selected stage | NOT_RUN |
-| UI-013 | Open any unimplemented consignment stage | Its own view opens with a gray `เร็ว ๆ นี้` state and performs no business write | NOT_RUN |
+| UI-013 | Open any of the five unimplemented consignment stages | Its own view opens with a gray `เร็ว ๆ นี้` state and performs no business write | NOT_RUN |
+
+## VMI ABR creation
+
+| ID | Scenario | Expected result | Status |
+| --- | --- | --- | --- |
+| VMI-ABR-001 | List frozen and inactive QT bases | Only unlinked `FROZEN` bases can be opened for a new ABR | NOT_RUN |
+| VMI-ABR-002 | Open a frozen base | Read-only product lines and target quantities match QT snapshots | NOT_RUN |
+| VMI-ABR-003 | Save an ABR and note | One `CREATED` WH record and one `ABR_CREATED` event; source QT rows unchanged | NOT_RUN |
+| VMI-ABR-004 | Retry the same request after an uncertain response | Existing ABR returned; missing creation event repaired without duplicate ABR | NOT_RUN |
+| VMI-ABR-005 | Reuse an ABR code or source base | Save rejected without another ABR | NOT_RUN |
+| VMI-ABR-006 | QT base changes before save | Save rejected; officer reloads | NOT_RUN |
+| VMI-ABR-007 | Missing Script Property, Sheet, or required header | Clear error and no ABR write | NOT_RUN |
 
 ## Office warehouse picking allocation
 

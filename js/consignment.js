@@ -1,8 +1,8 @@
 // ==========================================
 // consignment.js : ระบบฝากขาย — workflow shell
 // ==========================================
-// The ABR stage reads frozen bases and creates warehouse ABRs. Later stages
-// remain visibly unavailable until their workflows are implemented and tested.
+// ABR and registration share one authenticated shell. Future QC and dispatch
+// stages remain visibly unavailable until their workflows are implemented.
 
 let consignmentTheme = APP_CONFIG.defaultTheme;
 let selectedVmiBase = null;
@@ -61,7 +61,7 @@ async function loadAbrWork() {
     `สถานะ ${abr.status} · VMI ${abr.baseId}`
       + (abr.baseStatus === 'INACTIVE' ? ' · ต้นทางปิดใช้งาน ต้องตรวจสอบ' : '')
       + (!/^ABR[0-9]+$/.test(abr.abrNum) ? ' · รูปแบบ ABR ไม่ถูกต้อง ต้องตรวจสอบ' : ''));
-    if (abr.status === 'CREATED') {
+    if (abr.status === 'CREATED' && !abr.hasScans) {
       const cancel = abrNode('button', 'btn btn-outline consignment-abr-cancel', 'ยกเลิกใบยืม');
       cancel.type = 'button';
       cancel.addEventListener('click', () => cancelAbr(abr, cancel));
@@ -76,6 +76,9 @@ async function loadAbrWork() {
     `VMI ${abr.baseId}`, 'เปิดใบจัดสินค้า', () => {
       window.location.href = `consignment-picking-print.html?abrId=${encodeURIComponent(abr.abrId)}`;
     }));
+  // Registration is intentionally offered only while the ABR is in its
+  // pre-QC CREATED stage; the backend repeats this status check on every call.
+  renderVmiRegistrationAbrList(printable.filter(abr => abr.status === 'CREATED'));
   setAbrStatus(`รอสร้าง ${available.length} รายการ · บันทึกแล้ว ${existing.length} รายการ`);
 }
 
@@ -215,6 +218,9 @@ function toggleWorkflowGroup() {
 }
 
 function switchConsignmentView(viewName) {
+  // Protect the current tire's uncommitted scan and selected photos when a
+  // worker switches modules without a full browser navigation.
+  if (viewName !== 'registration' && !vmiRegistrationCanLeave()) return;
   const selectedView = document.getElementById(`view-${viewName}`);
   if (!selectedView) return;
 
@@ -252,6 +258,7 @@ function wireConsignmentShell() {
   // A changed form is a new create intent; retain a retry ID only while its
   // submitted values are unchanged after an uncertain network response.
   document.getElementById('abr-form').addEventListener('input', () => { pendingAbrRequestId = null; });
+  initVmiRegistration();
 }
 
 window.addEventListener('load', async () => {

@@ -269,3 +269,18 @@ stay reserved. ABRs with scans or later statuses require a separate workflow.
 
 **Reason:** An officer can correct a mistaken ERP ABR entry without erasing
 the original record or silently reassigning physical warehouse work.
+
+## DEC-027 — Register VMI physical tires individually
+
+**Decision:** For each selected ABR/SKU, repeat sidewall CHECKED, seven-digit
+Lot lookup, alphanumeric SN scan, four required photos, and one-tire Save.
+Only non-VOID item rows block SN reuse across ABRs. Upload photos to the
+owner-designated shared Drive folder using a Script Property and record their
+file IDs in the WH photo tab. Stable request IDs deduplicate recorded photo
+rows and scan rows after uncertain responses; a Drive file created just before
+a Sheet failure may still need orphan cleanup. The final save rechecks the source, Lot,
+SN uniqueness, quantity, and photo set under the warehouse script lock.
+
+**Reason:** An incorrect VOID scan must be correctable without losing its
+history. Per-tire saves keep completed work available after a phone refresh
+and avoid retaining a full ABR's images in browser memory.

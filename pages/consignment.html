@@ -58,7 +58,7 @@
       <nav class="sb-nav consignment-workflow-nav" id="workflow-nav">
         <button type="button" class="nav-item consignment-nav-item active" data-view="abr" aria-current="page"><svg class="ic"><use href="#i-document"/></svg><span>จัดการใบยืม</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="picking-paper"><svg class="ic"><use href="#i-print"/></svg><span>สร้างใบจัดสินค้า</span></button>
-        <button type="button" class="nav-item consignment-nav-item" data-view="registration"><svg class="ic"><use href="#i-scan"/></svg><span>ลงทะเบียนสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
+        <button type="button" class="nav-item consignment-nav-item" data-view="registration"><svg class="ic"><use href="#i-scan"/></svg><span>ลงทะเบียนสินค้า</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="qc"><svg class="ic"><use href="#i-check"/></svg><span>ตรวจสอบคุณภาพสินค้า</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="departure"><svg class="ic"><use href="#i-truck"/></svg><span>ดำเนินการขนส่ง</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="publication"><svg class="ic"><use href="#i-cloud"/></svg><span>ยืนยันสถานะข้อมูล</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
@@ -117,14 +117,51 @@
         </div>
       </section>
 
+      <!-- One saved tire per cycle: sidewall CHECKED, Lot, SN, photos, Save. -->
       <section id="view-registration" class="app-view scroll-view" data-title="ลงทะเบียนสินค้า" hidden>
-        <div class="page-wrap consignment-page-wrap">
-          <div class="consignment-placeholder">
-            <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-scan"/></svg></span>
-            <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>ลงทะเบียนสินค้า</h2>
-            <p>ส่วนสำหรับสแกน ABR, Lot และ Serial Number พร้อมบันทึกรูปภาพสินค้าจะพัฒนาตามลำดับงาน</p>
-          </div>
+        <div class="page-wrap consignment-abr-wrap">
+          <div class="consignment-abr-heading"><div><h2>ลงทะเบียนสินค้า</h2><p>เลือก ABR แล้วเลือก SKU ที่กำลังจัด</p></div></div>
+          <p id="registration-status" class="consignment-abr-status" role="status"></p>
+          <div id="registration-list" class="consignment-abr-list"></div>
+          <section id="registration-detail" hidden>
+            <button type="button" class="btn btn-ghost" id="registration-back">กลับไปรายการ ABR</button>
+            <h3 id="registration-abr-title"></h3>
+            <p class="registration-hint">เลือก SKU ก่อนเริ่มลงทะเบียนยางแต่ละเส้น</p>
+            <div id="registration-skus" class="registration-sku-list"></div>
+            <section id="registration-work" class="registration-work" hidden>
+              <h3 id="registration-sku-title"></h3>
+              <p id="registration-progress" class="registration-hint"></p>
+              <div class="registration-step">
+                <span class="registration-step-number">1</span>
+                <div><strong>ตรวจชื่อสินค้าบนแก้มยาง</strong><p id="registration-sidewall-name"></p>
+                  <button type="button" class="btn btn-outline" id="registration-checked">CHECKED · ชื่อตรงกัน</button>
+                </div>
+              </div>
+              <div class="registration-step">
+                <span class="registration-step-number">2</span>
+                <div><label for="registration-lot"><strong>สแกน Lot (7 หลัก)</strong></label>
+                  <input id="registration-lot" type="text" inputmode="numeric" maxlength="7" autocomplete="off" disabled placeholder="สแกนแล้วกด Enter">
+                </div>
+              </div>
+              <div class="registration-step">
+                <span class="registration-step-number">3</span>
+                <div><label for="registration-sn"><strong>สแกน SN QR</strong></label>
+                  <input id="registration-sn" type="text" maxlength="100" autocomplete="off" disabled placeholder="สแกนแล้วกด Enter">
+                </div>
+              </div>
+              <div class="registration-step">
+                <span class="registration-step-number">4</span>
+                <div><strong>ถ่ายภาพยางเส้นนี้</strong><p>ภาพจำเป็น 4 มุม และภาพเพิ่มเติมได้อีก 2 มุม</p>
+                  <div id="registration-photos" class="registration-photo-grid"></div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary" id="registration-save" disabled>บันทึกยาง 1 เส้น</button>
+              <button type="button" class="btn btn-ghost" id="registration-reset">เริ่มยางเส้นนี้ใหม่</button>
+              <p id="registration-upload-status" class="registration-hint" role="status"></p>
+              <h4>ยางที่บันทึกแล้ว</h4>
+              <div id="registration-saved" class="registration-saved"></div>
+            </section>
+          </section>
         </div>
       </section>
 
@@ -166,6 +203,7 @@
   <script src="../js/config.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/consignment-registration.js"></script>
   <script src="../js/consignment.js"></script>
 </body>
 </html>

@@ -25,7 +25,11 @@ async function safeFetch(action, payload = {}) {
   };
 
   // Never print the Google ID token to the browser console.
-  console.log("[API REQUEST]", { action, ...payload });
+  // Photo data stays out of browser logs while keeping action diagnostics.
+  const diagnosticPayload = { ...payload };
+  if (diagnosticPayload.imageBase64) diagnosticPayload.imageBase64 = '[image omitted]';
+  if (diagnosticPayload.serial) diagnosticPayload.serial = '[serial omitted]';
+  console.log("[API REQUEST]", { action, ...diagnosticPayload });
 
   try {
     const response = await fetch(CONFIG.API_URL, {
@@ -39,7 +43,7 @@ async function safeFetch(action, payload = {}) {
     const responseText = await response.text();
 
     console.log("[API STATUS]", response.status);
-    console.log("[API RAW RESPONSE]", responseText);
+    // Registration responses contain physical SNs; do not log raw API bodies.
 
     let result;
 
@@ -51,8 +55,7 @@ async function safeFetch(action, payload = {}) {
       return {
         success: false,
         message: "Backend returned invalid JSON.",
-        status: response.status,
-        rawResponse: responseText
+        status: response.status
       };
     }
 

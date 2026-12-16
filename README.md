@@ -47,8 +47,17 @@ The third area is `ระบบฝากขาย`, a frontline consignment work
 products are sent to a customer warehouse. Its authenticated, mobile-friendly
 navigation shell is present. The ABR section now reads frozen VMI bases and
 creates warehouse ABRs and opens a separate A4 picking-paper preview. Item
-registration, QC, departure, and publication status remain placeholders. The module reuses the same internal
+registration now handles ABR/SKU selection, wired Lot and SN scans, per-tire
+photos, and one-tire saves. QC, departure, and publication status remain
+placeholders. The module reuses the same internal
 sign-in session. See `docs/VMI.md` for the current implementation boundary.
+
+For VMI photo uploads, set `VMI_PHOTO_FOLDER_ID` in this Apps Script project's
+Script Properties to the company shared Drive destination folder ID. The web
+app runs as the deploying account, which must be able to create files in that
+folder. The Apps Script manifest includes the Drive scope; after pushing,
+authorize that scope and deploy a new web-app version before testing uploads.
+Do not put the folder URL or ID in the repository.
 
 ## Users
 

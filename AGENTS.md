@@ -53,6 +53,10 @@ Backend responsibilities are split as follows:
 - `backend/warehouse-operations.js`: pick, add, relocate, close, and Lot updates.
 - `backend/office-allocation.js`: office ORD loading, location choices, submit,
   cancel, and the timed stock-deduction trigger.
+- `backend/consignment-abr.js`: VMI ABR reads, creation, cancellation, and
+  picking paper.
+- `backend/consignment-registration.js`: VMI Lot/SN validation, per-tire Drive
+  evidence, idempotent registration saves, and ABR scan progress.
 
 ## Current workflow
 

@@ -107,6 +107,9 @@ function doPost(e) {
 
     const logPayload = { ...payload };
     delete logPayload.idToken;
+    // Image bytes and identity tokens must never enter execution logs.
+    if (logPayload.imageBase64) logPayload.imageBase64 = '[image omitted]';
+    if (logPayload.serial) logPayload.serial = '[serial omitted]';
     console.log('PAYLOAD RECEIVED:', JSON.stringify(logPayload));
 
     let result;
@@ -205,6 +208,24 @@ function doPost(e) {
       // it never changes stock, QT records, or ABR status.
       case 'getVmiPickingPaper':
         result = getVmiPickingPaper(payload);
+        break;
+
+      // Registration writes only WH rows. Every action still passes the
+      // existing Google token check above; there is no second login.
+      case 'getVmiRegistration':
+        result = getVmiRegistration(payload);
+        break;
+      case 'checkVmiRegistrationLot':
+        result = checkVmiRegistrationLot(payload);
+        break;
+      case 'checkVmiRegistrationSn':
+        result = checkVmiRegistrationSn(payload);
+        break;
+      case 'uploadVmiRegistrationPhoto':
+        result = uploadVmiRegistrationPhoto(payload);
+        break;
+      case 'saveVmiRegistrationItem':
+        result = saveVmiRegistrationItem(payload);
         break;
 
       default:

@@ -37,6 +37,9 @@
   display: none;
 }
 
+/* Grid and flex layouts must not override the browser's hidden attribute. */
+.consignment-views [hidden] { display: none !important; }
+
 .consignment-nav-item {
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr);
@@ -128,10 +131,85 @@
 }
 .consignment-abr-form .btn { justify-self: start; margin-top: 8px; }
 
+/* Registration keeps the ABR, SKU, scan, and photo steps readable on phones. */
+#registration-detail { margin-top: 20px; }
+#registration-abr-title { margin-top: 18px; }
+.registration-hint { color: var(--text-muted); }
+.registration-sku-list { display: grid; gap: 10px; margin: 14px 0 24px; }
+.registration-sku-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+.registration-sku-card strong,
+.registration-sku-card small { display: block; overflow-wrap: anywhere; }
+.registration-sku-card small { color: var(--text-muted); }
+.registration-work {
+  max-width: 800px;
+  padding: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+.registration-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.registration-step > div { min-width: 0; }
+.registration-step p { margin: 4px 0 10px; color: var(--text-muted); }
+.registration-step-number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-card-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.registration-step input[type="text"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+.registration-step input:disabled { opacity: 0.55; }
+.registration-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.registration-photo-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card-subtle);
+}
+.registration-photo-field input { min-width: 0; max-width: 100%; }
+.registration-photo-field img { width: 100%; max-height: 160px; object-fit: contain; }
+.registration-photo-field small { overflow-wrap: anywhere; color: var(--text-muted); }
+.registration-saved { display: grid; gap: 8px; margin-top: 10px; }
+.registration-saved-item { padding: 8px 10px; border-radius: 8px; background: var(--bg-card-subtle); }
+
 @media (max-width: 600px) {
   .consignment-abr-heading,
   .consignment-abr-card { align-items: stretch; flex-direction: column; }
   .consignment-abr-card .btn { width: 100%; }
+  .registration-sku-card { align-items: stretch; flex-direction: column; }
+  .registration-sku-card .btn { width: 100%; }
+  .registration-work { padding: 14px; }
+  .registration-photo-grid { grid-template-columns: 1fr; }
 }
 
 .coming-soon-badge,

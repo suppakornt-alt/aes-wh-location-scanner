@@ -304,7 +304,10 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   The owner designated a company shared Drive folder as the image destination
   and shared it with company users. The owner confirms that the Apps Script
   account can add files there; verify this with an actual upload before release.
-  Exact per-ABR folder structure and compression/readability limits are TBD.
+  The first registration implementation writes directly into that designated
+  final folder, using file names based on item and view IDs; the folder ID is
+  read from `VMI_PHOTO_FOLDER_ID` Script Property. A later per-ABR folder
+  structure and final compression/readability limits remain TBD.
   Advanced recovery and abandoned-upload cleanup are deferred.
 - QC is a separate WH stage. The QC manager opens ABR, scans a registered SN
   with the wired scanner and Enter terminator, then the UI opens that item's

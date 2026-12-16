@@ -165,6 +165,10 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-REG-008 | Scan an SN already on a non-VOID item in this or another ABR | Backend rejects the duplicate SN | NOT_RUN |
 | VMI-REG-009 | Save required photos to the company shared Drive folder | Apps Script account creates files; file IDs are linked to the saved item | NOT_RUN |
 | VMI-REG-010 | Scan an SN found only in a VOID item | VOID history remains visible but does not block corrected registration | NOT_RUN |
+| VMI-REG-011 | Retry Save after response is lost | Same scan request returns the existing item, repairs a missing audit event, and creates no second scan row or photo set | NOT_RUN |
+| VMI-REG-012 | Save the final tire for every SKU | ABR scan-completed fields are filled and all SKU counts show targets met | NOT_RUN |
+| VMI-REG-013 | Attempt registration with inactive source or VOID ABR | Backend rejects lookup, photo upload, and final Save | NOT_RUN |
+| VMI-REG-014 | Reopen an ABR after phone refresh | Saved SN/Lot pairs and counts reload from Sheets; unsaved draft does not count | NOT_RUN |
 | VMI-QC-001 | Wired scanner sends a registered SN followed by Enter | QC opens the matching item once without an extra click; unknown SN stays on the scan field | NOT_RUN |
 
 ## Office warehouse picking allocation

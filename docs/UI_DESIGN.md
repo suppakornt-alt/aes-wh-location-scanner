@@ -200,8 +200,9 @@ follow the agreed order:
 Each stage has its own navigable page view. `จัดการใบยืม` lists eligible frozen
 VMI bases and saved ABRs, opens read-only source product lines, and accepts the
 ERP ABR code and a whole-ABR picking note. `สร้างใบจัดสินค้า` opens the live
-print preview. Registration, QC, departure, and publication currently show a
-gray `เร็ว ๆ นี้` state and perform no business writes.
+print preview. Registration now opens a live ABR/SKU list and a one-tire form.
+QC, departure, and publication show a gray `เร็ว ๆ นี้` state and perform no
+business writes.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม`. The officer confirms and enters
 a reason. The ABR remains visible as `VOID`; a still-frozen VMI base returns to
@@ -220,6 +221,10 @@ send Enter after each value; the active field handles it once and moves focus
 only after validation succeeds. After Save, return focus to the sidewall check
 for the next tire. QC uses the same Enter-driven SN lookup before showing that
 item's checklist. Scanner errors remain visible without advancing or saving.
+The registration view lists saved SN/Lot pairs and current quantities per SKU.
+It previews selected photos, uploads required views to Drive, and counts the
+tire only after Save. An unsaved tire warns on navigation; reopening an ABR
+loads completed tires from Sheets. There is no second login.
 
 ## Device and accessibility rules
 

@@ -2,6 +2,14 @@
 
 ## Completed work
 
+- Built the local VMI registration screen and authenticated backend actions:
+  ABR/SKU selection, per-tire sidewall check, seven-digit Lot lookup against
+  original stock, alphanumeric SN check, four required plus two optional Drive
+  photos, and idempotent one-tire Save. The browser handles wired-scanner Enter
+  and reloads saved tire counts. Backend checks non-VOID SN uniqueness and
+  quantity under a script lock, records photo file IDs, and fills ABR scan
+  timestamps. Each save records an `ITEM_REGISTERED` audit event with retry
+  repair. Added a Drive scope and `VMI_PHOTO_FOLDER_ID` configuration.
 - Corrected SN uniqueness after owner review: block duplicates only against
   non-VOID VMI items across ABRs. Preserve VOID scans for audit without letting
   an incorrect voided SN prevent corrected registration.
@@ -95,6 +103,9 @@
 - `css/base.css`, `css/landing.css`, `css/picker.css`, `css/office.css`
 - `css/consignment.css`, `css/picking-print.css` (replacing `css/style.css`)
 - `docs/OFFICE_WAREHOUSE.md`
+- `backend/appsscript.json`, `backend/consignment-registration.js`
+- `js/api.js`, `js/consignment-registration.js`
+- `tests/vmi-registration.test.js`
 
 ## Verification
 
@@ -110,6 +121,12 @@
   Script web-app deployment. Other VMI release scenarios remain unverified.
 - Picking-paper visual layout, barcode scanning, and live stock workbook access
   have not yet been tested; the owner will review this first prototype.
+- Registration JavaScript syntax checks and mock backend save scenarios passed:
+  active duplicate SN rejected, VOID SN allowed, missing required photo blocked,
+  wrong Lot/SKU blocked, photo retry created one Drive file and row, and
+  same-request Save retry kept one scan row and repaired a missing audit event.
+- Registration has not been tried with the live VMI Sheets, original stock
+  workbook, shared Drive, deploying account authorization, or wired scanner.
 
 ## Blockers and known risks
 
@@ -126,6 +143,9 @@
   `ABR` prefix. Verify the real ERP document before correcting any saved row.
 - `วันที่สั่ง` currently uses ABR creation date. The owner should confirm this
   date mapping before the picking paper is used operationally.
+- Registration photo upload requires `VMI_PHOTO_FOLDER_ID` Script Property,
+  a newly authorized Drive scope, and a new Apps Script web-app deployment.
+  The folder write access and full mobile/wired-scanner flow need live testing.
 
 ## Next steps
 

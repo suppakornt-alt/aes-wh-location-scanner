@@ -34,20 +34,18 @@ between `PENDING` ORDs.
 Add a third page to the main application for frontline consignment tire
 registration before products are sent to a customer warehouse.
 
-The authenticated navigation shell, ABR read/create/cancel stage, and a first
-separate portrait picking-paper preview are implemented locally. Item
-registration, QC, departure, and publication status remain `เร็ว ๆ นี้`.
+The authenticated navigation shell, ABR read/create/cancel stage, first
+separate portrait picking-paper preview, and item registration are implemented
+locally. QC, departure, and publication status remain `เร็ว ๆ นี้`.
 See `docs/VMI.md` for the print mapping and cross-project cancellation gap.
 The print preview needs owner layout review and live barcode/printer testing.
+Registration needs live Sheets, Drive, and wired-scanner testing before release.
 
-Before implementation, define:
+Before later VMI stages, define:
 
-- Exact source sheets and header rows.
-- Product, Lot, tire, or serial identifiers.
-- Whether a barcode scanner or keyboard scanner is used.
-- Required quantities and duplicate rules.
-- What record represents a completed registration.
-- Whether the module writes to the current workbook or another source.
+- QC schema and wheel checklist, including units, tolerances, and rechecks.
+- Cross-project cancellation handling after WH scans begin.
+- Delivery reference, departure, and Supabase publication contracts.
 - Whether office staff can review or correct entries.
 - Required audit log fields.
 

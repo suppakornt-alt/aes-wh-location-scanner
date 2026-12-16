@@ -115,6 +115,10 @@ function listVmiAbrWork() {
   const ss = openVmiStaging();
   const bases = readVmiTable(ss, VMI_ABR_SHEETS.BASE, VMI_BASE_HEADERS);
   const abrs = readVmiTable(ss, VMI_ABR_SHEETS.ABR, VMI_ABR_HEADERS);
+  // A CREATED ABR with physical scan rows is no longer eligible for the early
+  // cancel action, even though its later lifecycle status is not defined yet.
+  const scans = readVmiTable(ss, VMI_ABR_SHEETS.SCANS, ['wh_abr_id']);
+  const scannedAbrs = new Set(scans.rows.map(row => vmiText(scans, row, 'wh_abr_id')));
   const linked = new Set(abrs.rows.filter(row => vmiText(abrs, row, 'status') !== 'VOID')
     .map(row => vmiText(abrs, row, 'vmi_base_id')));
   const baseStatus = new Map(bases.rows.map(row => [vmiText(bases, row, 'vmi_base_id'), vmiText(bases, row, 'status')]));
@@ -126,7 +130,9 @@ function listVmiAbrWork() {
         && vmiText(bases, row, 'vmi_base_id') && !linked.has(vmiText(bases, row, 'vmi_base_id')))
         .map(row => vmiBaseSummary(bases, row, zone)),
       existing: abrs.rows.filter(row => vmiText(abrs, row, 'wh_abr_id'))
-        .map(row => ({ ...vmiAbrSummary(abrs, row), baseStatus: baseStatus.get(vmiText(abrs, row, 'vmi_base_id')) || 'UNKNOWN' }))
+        .map(row => ({ ...vmiAbrSummary(abrs, row),
+          hasScans: scannedAbrs.has(vmiText(abrs, row, 'wh_abr_id')),
+          baseStatus: baseStatus.get(vmiText(abrs, row, 'vmi_base_id')) || 'UNKNOWN' }))
     }
   };
 }

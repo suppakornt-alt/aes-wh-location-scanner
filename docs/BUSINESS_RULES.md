@@ -208,6 +208,16 @@ getOfficeOrders
 getOrderLocationChoices
 submitOrderAllocation
 cancelOrderAllocation
+listVmiAbrWork
+getVmiBaseForAbr
+createVmiAbr
+voidVmiAbr
+getVmiPickingPaper
+getVmiRegistration
+checkVmiRegistrationLot
+checkVmiRegistrationSn
+uploadVmiRegistrationPhoto
+saveVmiRegistrationItem
 ```
 
 `assign` creates a new location row and is logged as `รับเข้า (RECEIVE)`.
@@ -218,8 +228,16 @@ location quantity immediately and independently. The timed deduction is the
 `processDueOrderAllocations` trigger (not an API action) and is logged as
 `เบิกตาม ORD (ORD_PICK)`.
 
-The planned consignment registry will use the same authentication model but its
-business rules have not yet been defined here.
+The VMI registration actions use the same verified session. The front man
+selects an active ABR and SKU, checks the sidewall name for each tire, then
+scans a seven-digit Lot and an alphanumeric SN. The backend looks up the Lot
+in the original Stock By Lot workbook and requires the selected product code.
+It rejects non-VOID duplicate SNs across ABRs and prevents saving more tires
+than the source line target. Each saved tire needs four uploaded views (inner
+SN, front, two sides); up to two extra views are optional. Failed uploads leave
+that tire incomplete. Save request IDs make retries idempotent and repair a
+missing `ITEM_REGISTERED` history event. QT tabs remain
+read-only. Early ABR cancellation remains blocked once any scan row exists.
 
 ## Known gaps
 

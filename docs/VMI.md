@@ -102,6 +102,23 @@ and ABR creation are implemented locally. The other five views are placeholders.
   current step once, and advance to the next step only on success. An invalid
   scan must leave focus and a clear error at that step rather than submitting
   a form or saving an item.
+
+The first registration implementation is local in `backend/consignment-registration.js`
+and `js/consignment-registration.js`. It reads eligible ABRs and their SKU
+targets, resolves each Lot against the original stock workbook, checks active
+SN uniqueness, uploads JPEG evidence directly into the configured shared
+folder, then writes one scan row after all four required photo rows exist.
+`VMI_PHOTO_FOLDER_ID` is a Script Property for that folder. Upload request IDs
+deduplicate completed photo rows and scan request IDs deduplicate saved items.
+An interruption after Drive creates a file but before its Sheet row is written
+may still leave an orphan; a retry searches by its deterministic file name.
+Drive upload happens outside the script lock; the final Sheet checks and write use
+the lock. ABR scan timestamps are filled when work starts and when all source
+line quantities are saved. Each saved item appends `ITEM_REGISTERED` to WH
+status history; retry repairs a missing event without duplicating the item.
+The ABR status remains `CREATED` until the later
+QC and departure state transitions are specified. This code has not yet been
+tested with the live stock workbook, Sheets, shared Drive, or wired scanner.
 - A QC manager checks every registered physical item, preserving rechecks as
   separate records. Each active item needs an explicit `PASSED` decision.
   A failed tire is marked `FAILED`, removed from the active batch as `VOID`,

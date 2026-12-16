@@ -34,6 +34,11 @@ between `PENDING` ORDs.
 Add a third page to the main application for frontline consignment tire
 registration before products are sent to a customer warehouse.
 
+The authenticated navigation shell is implemented. It includes the six staged
+views from ABR through publication status, with unimplemented views visibly
+marked `เร็ว ๆ นี้`. The next implementation stage is ABR; the shell itself
+does not read or write VMI workflow data.
+
 Before implementation, define:
 
 - Exact source sheets and header rows.

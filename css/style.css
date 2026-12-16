@@ -1389,7 +1389,7 @@ h1, h2, h3 {
 .chooser-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
 }
 
@@ -1414,6 +1414,10 @@ h1, h2, h3 {
 
 .team-card.team-office {
   --team-color: var(--accent-blue);
+}
+
+.team-card.team-consignment {
+  --team-color: var(--accent-purple);
 }
 
 .team-card:hover {
@@ -1466,6 +1470,144 @@ h1, h2, h3 {
   .team-icon svg {
     width: 58px;
     height: 58px;
+  }
+}
+
+/* ==========================================
+   CONSIGNMENT WORKFLOW SHELL (consignment.html)
+   Keeps unfinished stages visible but unmistakably inactive while preserving
+   the shared desktop sidebar and mobile drawer behavior.
+   ========================================== */
+.consignment-brand-mark {
+  background: var(--accent-purple);
+}
+
+.consignment-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 12px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.consignment-group-toggle .ic {
+  transition: transform 0.2s ease;
+}
+
+.consignment-group-toggle[aria-expanded="false"] .ic {
+  transform: rotate(-90deg);
+}
+
+.consignment-workflow-nav[hidden] {
+  display: none;
+}
+
+.consignment-nav-item {
+  min-height: 48px;
+  color: var(--text-muted);
+}
+
+.consignment-nav-item.active {
+  background: var(--bg-card-subtle);
+  color: var(--text-muted);
+}
+
+.consignment-nav-item .coming-soon-badge {
+  margin-left: auto;
+}
+
+.coming-soon-badge,
+.coming-soon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-card-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.coming-soon-badge {
+  padding: 2px 7px;
+}
+
+.coming-soon-pill {
+  padding: 5px 10px;
+}
+
+.consignment-page-wrap {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding-top: 24px;
+}
+
+.consignment-placeholder {
+  width: min(100%, 620px);
+  padding: 42px 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.consignment-placeholder-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg-card-subtle);
+  color: var(--text-muted);
+}
+
+.consignment-placeholder-icon .ic {
+  width: 34px;
+  height: 34px;
+}
+
+.consignment-placeholder h2 {
+  margin: 16px 0 8px;
+  color: var(--text-primary);
+  font-size: 26px;
+}
+
+.consignment-placeholder p {
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  .consignment-page-wrap {
+    align-items: start;
+    padding-top: 16px;
+  }
+
+  .consignment-placeholder {
+    padding: 32px 18px;
+    box-shadow: none;
+  }
+
+  .consignment-placeholder h2 {
+    font-size: 23px;
   }
 }
 

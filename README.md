@@ -43,10 +43,12 @@ pushed the controlled Lot and Lot-reconciliation enhancement; its live web-app
 deployment and release-test results are not yet recorded. The required AES Team
 preparer selector and status-sheet rename are the current local changes.
 
-The planned third area is `ระบบฝากขาย`, a frontline consignment tire registry
-used before products are sent to a customer warehouse. Its authentication must
-use the same internal sign-in session. It is planned work and is not described
-as currently implemented.
+The third area is `ระบบฝากขาย`, a frontline consignment workflow used before
+products are sent to a customer warehouse. Its authenticated, mobile-friendly
+navigation shell is present with staged placeholder views for ABR, picking
+paper, item registration, QC, departure, and publication status. Those views
+do not yet perform business actions; they will be implemented one stage at a
+time while reusing the same internal sign-in session.
 
 ## Users
 
@@ -65,6 +67,7 @@ in this documentation.
 index.html                 Authentication and team chooser
 pages/picker.html          Picker scanner, 3D, operations, and audit views
 pages/office.html          Office ORD location-allocation page
+pages/consignment.html     Consignment workflow navigation shell
 js/                        Frontend modules
 css/style.css              Shared frontend styling
 backend/                   Apps Script source and manifest

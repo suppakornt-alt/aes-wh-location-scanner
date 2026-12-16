@@ -87,14 +87,20 @@ are synchronized with clasp and then deployed as a web-app version.
 **Reason:** Camera access belongs to the frontend hosting environment, while
 Sheets access and token verification belong to Apps Script.
 
-## DEC-011 — Consignment registry is a future third page
+## DEC-011 — Consignment is a separate third application area
 
-**Decision:** Add `ระบบฝากขาย` to the main application later, using the same
-internal authentication session. Do not mix its business rules into the current
-warehouse-location rules until its data model is defined.
+**Decision:** `ระบบฝากขาย` is the third authenticated area on the landing page,
+not a picker submenu. Its mobile-friendly shell exposes separate staged views
+for ABR, picking paper, item registration, QC, departure, and publication
+status. Unimplemented stages remain gray and explicitly marked `เร็ว ๆ นี้`.
 
-**Reason:** It is the next module, but its exact workflow and columns have not
-yet been supplied for this project.
+**Reason:** The consignment flow has a separate lifecycle and should stay easy
+to follow without mixing its business rules into location picking. Building
+the shell first allows each stage to be implemented and verified in order.
+
+**Boundary:** The shell contains no ABR, scan, QC, departure, Sheets, Drive, or
+Supabase business operation. It reuses the current authenticated session and
+silent backend authorization check.
 
 ## DEC-012 — Keep known limitations explicit
 

@@ -31,6 +31,7 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | AUTH-006 | Direct page URL without session | User is redirected to root | NOT_RUN |
 | AUTH-007 | Normal API action with valid session | Backend accepts the verified account | NOT_RUN |
 | AUTH-008 | API request without valid token | Backend rejects the request | NOT_RUN |
+| AUTH-009 | User enters consignment after sign-in | Same session is reused and backend authorization runs silently; no second login screen appears | NOT_RUN |
 
 ## Lot scanner and lookup
 
@@ -111,6 +112,10 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | UI-004 | Open audit view | KPI counters and discrepancy list render | NOT_RUN |
 | UI-007 | Open on Android Chrome | Camera permission, keypad, layout, and scrolling work | NOT_RUN |
 | UI-008 | Open on desktop Chrome | Sidebar, forms, 3D, and office layout work | NOT_RUN |
+| UI-010 | Open consignment on desktop | Third landing card opens the page; fixed sidebar shows all six workflow stages | NOT_RUN |
+| UI-011 | Open consignment on Android Chrome | Sidebar opens as a drawer, closes after stage selection, and does not cause horizontal overflow | NOT_RUN |
+| UI-012 | Collapse consignment workflow group | Six stage links hide and return without changing the selected stage | NOT_RUN |
+| UI-013 | Open any unimplemented consignment stage | Its own view opens with a gray `เร็ว ๆ นี้` state and performs no business write | NOT_RUN |
 
 ## Office warehouse picking allocation
 

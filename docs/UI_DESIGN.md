@@ -178,12 +178,27 @@ theme, Kanit font, sidebar, SweetAlert pop-ups, and responsive mobile behavior
 remain. New styling goes into `css/style.css` as classes instead of inline
 styles, keeping the current look.
 
-## Planned third page: `ระบบฝากขาย`
+## Consignment page: `ระบบฝากขาย`
 
-The project will add a third page for frontline consignment tire registration
-before goods are sent to a customer warehouse. Its authentication remains the
-same one-time internal session. Detailed fields, workflow, and backend actions
-are not yet defined and must be documented before implementation.
+The authenticated landing page provides `ระบบฝากขาย` as a separate third area,
+not as a submenu of `ทีมจัดของ`. It reuses the existing one-time internal
+session and silently runs the normal backend authorization check.
+
+The left sidebar is fixed on desktop and becomes a collapsible drawer with a
+scrim on mobile. The workflow group itself can also collapse. Its staged views
+follow the agreed order:
+
+1. `ABR`
+2. `ใบจัดสินค้า`
+3. `ลงทะเบียนสินค้า`
+4. `ตรวจ QC`
+5. `ออกจากคลัง`
+6. `สถานะส่งข้อมูล`
+
+Each stage has its own navigable page view. Until a stage's data and actions
+are implemented, both its menu entry and content show a gray `เร็ว ๆ นี้`
+state. A placeholder must not call a business API or imply that warehouse data
+has been saved. Implementation proceeds from ABR through publication status.
 
 ## Device and accessibility rules
 

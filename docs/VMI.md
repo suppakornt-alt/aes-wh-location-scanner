@@ -245,33 +245,51 @@ publication_job_id wh_abr_id vmi_base_id abr_num publication_request_id payload_
 
 ### `WH : VMI QC` (WH-owned, pending)
 
-The tab name is reserved. Its complete header row has **not** been approved or
-created. Keep space for tire and wheel checks, multiple attempts, item/ABR
-links, result, operator, timestamps, and VOID history. Do not add a finalized
-QC schema, publication mapping, or departure gate until the checklist and
-result rules are confirmed.
+The owner supplied the following tire QC header order. Rename the original
+`manufacturing_year` field to `manufacturing_week_year` before creating the
+header. Wheel measurements will be added after the wheel checklist is agreed.
 
-The owner requested `manufacturing_year` for each physical item's QC record.
-Place it with item attributes immediately before `tire_overall_diameter` in
-the QC header row when that row is created. It belongs to the QC record for
-the checked item, rather than an ABR-wide field. Its input format and rules
-still need confirmation with the rest of the QC schema.
+```text
+qc_record_id consignment_item_id wh_abr_id attempt_number rechecks_qc_record_id qc_type result qc_note status manufacturing_week_year tire_overall_diameter tire_section_width tire_treads_num tire_weight tire_wear_bar_1 tire_wear_bar_2 tire_wear_bar_3 tire_wear_bar_4 tire_wear_bar_average tire_skid_depth_1 tire_skid_depth_2 tire_skid_depth_3 tire_skid_depth_4 tire_skid_depth_average qc_request_id checked_at checked_by voided_at voided_by void_reason created_at created_by updated_at updated_by
+```
+
+For version one, use one QC row per `consignment_item_id` and update that row
+when the same item is corrected; do not append inspection attempts. An SN can
+appear again after an earlier VOID item, so the item ID remains the row key.
+`attempt_number` stays `1` and `rechecks_qc_record_id` stays blank until a
+later attempt-history design is requested. `qc_type` is `TIRE` for source
+`product_type_snapshot` values `ยางนอก` and `ยางนอกเรเดียล`; reserve `WHEEL`
+for `กระทะ`. `status` is `ACTIVE` or `VOID`, while `result` is `PASSED` or
+`FAILED`. A failed item and its QC row become VOID when the manager chooses
+`เปลี่ยนชิ้นสินค้า`; the replacement gets a new item and QC row. ABR-wide
+VOID must also cascade to all related QC rows before QC goes live. The current
+ABR cancellation backend rejects ABRs that already have QC rows.
+
+Every numeric QC input should request the mobile number pad. Store optional
+`manufacturing_week_year` as **text**, exactly four digits `WWYY` (for example
+`1526`); its week must be `01`–`53`. Keep leading zeroes. Tire diameter,
+section width, wear-bar depths, and skid depths use millimetres. Tire weight
+uses kilograms with at most two decimal places. `tire_treads_num` is a count.
+Only the four `tire_wear_bar_*` readings and four `tire_skid_depth_*` readings
+are required; all other measurements and the week/year code are optional.
+The two averages are computed from their four readings and validated on the
+server. The QC manager chooses the final pass/fail result explicitly. Exact
+decimal precision and allowed ranges for the millimetre fields remain open.
 
 ## Tire QC checklist supplied by the owner
 
 These are requested measurement field names and worker-facing Thai labels.
-Units, numeric precision, allowed ranges, whether all inputs are mandatory,
-pass/fail tolerances, and the result rule remain to be confirmed. The two
-averages are derived from their four source readings and should be recomputed
+Millimetre precision and measurement ranges still need confirmation. The two
+averages are derived from their four source readings and must be recomputed
 and validated on the server when QC is implemented.
 
 | Field | Label | Rule |
 | --- | --- | --- |
-| `manufacturing_year` | ปีที่ผลิต | Item-level input; format pending |
+| `manufacturing_week_year` | สัปดาห์/ปีที่ผลิต | Optional text `WWYY`; four digits |
 | `tire_overall_diameter` | เส้นผ่านศูนย์กลางรวม | Measured input |
 | `tire_section_width` | ความกว้างหน้ายาง | Measured input |
 | `tire_treads_num` | จำนวนบั้ง | Count input |
-| `tire_weight` | น้ำหนัก | Measured input |
+| `tire_weight` | น้ำหนัก | Optional kg; at most two decimal places |
 | `tire_wear_bar_1` | ความลึกถึงสะพาน 1 | Measured input |
 | `tire_wear_bar_2` | ความลึกถึงสะพาน 2 | Measured input |
 | `tire_wear_bar_3` | ความลึกถึงสะพาน 3 | Measured input |
@@ -283,9 +301,10 @@ and validated on the server when QC is implemented.
 | `tire_skid_depth_4` | ความลึกดอก 4 | Measured input |
 | `tire_skid_depth_average` | ค่าเฉลี่ยความลึกดอก | Average of `tire_skid_depth_1` through `_4` |
 
-Wheel QC is expected but its checklist is pending. The product type that
-selects tire versus wheel QC must be confirmed from actual source values;
-`product_mode` is not yet an approved discriminator.
+Wheel QC is expected but its checklist is pending. Use the saved
+`product_type_snapshot` to select the checklist; `product_mode` is not the
+tire/wheel discriminator. Revisit the schema and validation when wheel
+specifications arrive.
 
 ## Still to decide before later stages
 
@@ -295,8 +314,8 @@ selects tire versus wheel QC must be confirmed from actual source values;
   mapping, any stricter SN validation details, and behavior for a product
   without a code. The VMI Lot barcode is seven digits and SNs are unique across
   non-VOID WH VMI items.
-- QC units, precision, required fields, wheel measurements, criteria for
-  choosing `PASSED` versus `FAILED`, and recheck handling. Active-item
+- QC millimetre precision, measurement ranges, wheel measurements, and any
+  later inspection-attempt history. Active-item
   departure readiness requires explicit `PASSED` on every replacement or
   original item; failed VOID items remain available for audit.
 - Verify the owner-confirmed script upload access to the company shared Drive

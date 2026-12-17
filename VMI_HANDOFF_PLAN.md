@@ -28,9 +28,12 @@ decision. The existing six-section UI shell is navigation only.
   header. Exact spellings and ownership are in `docs/VMI.md`.
 - The owner supplied 14 tire QC field names: four general measurements, four
   wear-bar readings and their calculated average, and four skid-depth readings
-  and their calculated average. Wheel QC will be supplied later. Units,
-  validation ranges, pass/fail rules, and the complete QC tab schema remain
-  open.
+  and their calculated average. The tire QC row order and version-one rules
+  are now in `docs/VMI.md`: one row per item, eight required depth readings,
+  other measurements optional, lengths in mm, weight in kg with at most two
+  decimals, and a four-digit text `manufacturing_week_year` code. The QC
+  manager chooses PASSED or FAILED. Wheel QC will be supplied later; mm
+  precision and valid measurement ranges remain open.
 - Each physical item now needs `qc_result` in `WH : VMI รายการสแกน` (blank,
   `PASSED`, or `FAILED`). The QC manager explicitly passes acceptable items.
   A failed item's registration is VOID for active counts, with its scan, QC,
@@ -323,8 +326,8 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   measurements and saves a result linked to
   that physical item. Tire field names and four-reading averages are now
   supplied in `docs/VMI.md`; wheel fields and the full QC schema remain TBD. A QC
-  record needs its own ID if rechecks must be preserved; SN alone should not
-  erase an earlier measurement. Completion must be recomputed server-side
+  record has one row per item in version one; corrections update that row.
+  Attempt history is postponed. Completion must be recomputed server-side
   from saved SN and QC records before print/departure is unlocked. Every active
   item needs an explicit `PASSED` result. A failed tire is marked `FAILED`,
   VOID from the active batch with its history preserved, and replaced through

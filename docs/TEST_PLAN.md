@@ -174,6 +174,10 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-REG-013 | Attempt registration with inactive source or VOID ABR | Backend rejects lookup, photo upload, and final Save | NOT_RUN |
 | VMI-REG-014 | Reopen an ABR after phone refresh | Saved SN/Lot pairs and counts reload from Sheets; unsaved draft does not count | NOT_RUN |
 | VMI-QC-001 | Wired scanner sends a registered SN followed by Enter | QC opens the matching item once without an extra click; unknown SN stays on the scan field | NOT_RUN |
+| VMI-QC-002 | Save tire QC with required depth bundles | Four wear-bar and four skid-depth values are required; averages are recomputed on the server; other measurements may be blank | NOT_RUN |
+| VMI-QC-003 | Enter manufacturing week/year and weight | `manufacturing_week_year` stays four-digit text `WWYY`; numeric inputs open number pads; weight is kg with at most two decimals | NOT_RUN |
+| VMI-QC-004 | Correct QC for the same physical item | One row per `consignment_item_id` is updated; no second attempt row is appended | NOT_RUN |
+| VMI-QC-005 | Cancel an ABR after QC exists | ABR-wide VOID also marks its QC rows VOID and preserves them for audit | NOT_RUN |
 
 ## Office warehouse picking allocation
 

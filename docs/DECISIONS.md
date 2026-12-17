@@ -299,3 +299,19 @@ backfill before QC uses this field.
 **Reason:** Tire subtypes can share one QC checklist while a future wheel
 product requires a different checklist. The physical scan must retain the
 source type even if upstream product data later changes.
+
+## DEC-029 — Start QC with one row per physical item
+
+**Decision:** Use one `WH : VMI QC` row per `consignment_item_id` for the first
+version; corrections update that row. `attempt_number` stays `1`, and
+`rechecks_qc_record_id` stays blank. Use `TIRE` for `ยางนอก` and
+`ยางนอกเรเดียล`; reserve `WHEEL` for `กระทะ`. The four wear-bar readings and
+four skid-depth readings are required. Other tire measurements and the
+four-digit text `manufacturing_week_year` (`WWYY`) are optional. Lengths use
+mm; tire weight uses kg with at most two decimal places. Numeric inputs open
+the mobile number pad. The manager explicitly selects PASSED or FAILED.
+ABR-wide VOID will include QC rows once the QC stage is implemented.
+
+**Reason:** One row limits Sheet writes in the first QC version while keeping
+the physical item as the durable link. Wheel fields and validation will be
+revisited when the owner supplies the wheel checklist.

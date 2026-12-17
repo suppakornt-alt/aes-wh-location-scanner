@@ -288,3 +288,23 @@
   locked append rejects it; that unreferenced file needs later orphan cleanup.
 - Next: Add the Sheet header and admin allowlist, deploy a new Apps Script
   version, and test the admin cascade with a controlled ABR and scanned tires.
+
+## QC version-one rules confirmed
+
+- Completed: Recorded the owner's tire QC header with
+  `manufacturing_week_year` replacing `manufacturing_year`, plus the first
+  version's row, input, units, and required-field rules. No QC code or Sheet
+  rows were changed.
+- Decisions: One QC row per physical item is updated on correction; attempt
+  history is deferred. `qc_type` is `TIRE` for `ยางนอก` and `ยางนอกเรเดียล`,
+  with `WHEEL` reserved for `กระทะ`. Eight depth readings are required; all
+  other measurements are optional. Lengths are mm, weight is kg with at most
+  two decimals, and the optional four-digit `WWYY` code remains text. Numeric
+  inputs request the mobile number pad. QC manager chooses pass or fail.
+- Changed files: `docs/VMI.md`, `VMI_HANDOFF_PLAN.md`, `docs/DECISIONS.md`,
+  `docs/TEST_PLAN.md`, and this log.
+- Verification: Reviewed the updated QC references and `git diff --check`
+  passed. No live QC implementation exists yet.
+- Open: Millimetre precision, valid measurement ranges, wheel QC checklist,
+  and the QC-aware ABR VOID implementation. Revisit the schema and validations
+  when wheel specifications arrive.

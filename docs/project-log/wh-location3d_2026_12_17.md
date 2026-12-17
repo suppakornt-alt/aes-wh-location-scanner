@@ -343,3 +343,14 @@
 - Verification: Checked the sidebar labels and `git diff --check`.
 - Blockers and risks: None for this label change.
 - Next: Synchronize the frontend and verify the QC navigation in the browser.
+
+## Registration upload and QC field visibility
+
+- Completed: Added a completed-photo progress bar for the selected four to six
+  uploads, including retry progress. QC fields now reveal in order after a
+  value is entered; optional blank fields provide `ข้าม`.
+- Changed files: `pages/consignment.html`, `js/consignment-registration.js`,
+  `js/consignment-qc.js`, `css/consignment.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: Reviewed the new visibility and progress state in source.
+- Known risk: Browser and live upload behavior still need worker-device review.
+- Next: Synchronize frontend and check sequential QC entry and upload progress.

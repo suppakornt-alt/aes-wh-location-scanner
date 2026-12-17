@@ -18,7 +18,7 @@ const VMI_QC_INPUTS = [
   ['tire_skid_depth_average', 'ค่าเฉลี่ยความลึกดอก (mm)', '', false]
 ];
 const vmiQc = { item: null, busy: false, requestId: null, requestResult: null,
-  replaceRequestId: null, dirty: false };
+  replaceRequestId: null, dirty: false, skipped: new Set() };
 
 function vmiQcStatus(message) {
   document.getElementById('qc-status').textContent = message;
@@ -42,12 +42,28 @@ function vmiQcAverage(group) {
     ? String(Math.round(values.reduce((sum, value) => sum + value, 0) * 100 / 4) / 100) : '';
 }
 
+function vmiQcReveal() {
+  // Each completed reading or deliberate skip unlocks exactly the next field.
+  // Keep entered values when an earlier answer is edited so they can reappear.
+  let unlocked = true;
+  VMI_QC_INPUTS.forEach(([name]) => {
+    const field = document.getElementById(`qc-field-${name}`);
+    const input = document.getElementById(`qc-${name}`);
+    field.hidden = !unlocked;
+    unlocked = unlocked && (input.value.trim() !== '' || vmiQc.skipped.has(name));
+  });
+  const ready = unlocked;
+  document.getElementById('qc-note').closest('label')?.toggleAttribute('hidden', !ready);
+  document.getElementById('qc-actions').hidden = !ready;
+}
+
 function vmiQcRender(item) {
   vmiQc.item = item;
   vmiQc.requestId = null;
   vmiQc.requestResult = null;
   vmiQc.replaceRequestId = null;
   vmiQc.dirty = false;
+  vmiQc.skipped = new Set();
   document.getElementById('qc-detail').hidden = false;
   document.getElementById('qc-item-title').textContent = `${item.productCode} · ${item.productName}`;
   document.getElementById('qc-item-info').textContent =
@@ -61,8 +77,12 @@ function vmiQcRender(item) {
   }
   document.getElementById('qc-form').hidden = false;
   VMI_QC_INPUTS.forEach(([name, label, group, required]) => {
-    const field = document.createElement('label');
-    field.textContent = label;
+    const field = document.createElement('div');
+    field.className = 'qc-field';
+    field.id = `qc-field-${name}`;
+    const caption = document.createElement('label');
+    caption.htmlFor = `qc-${name}`;
+    caption.textContent = label;
     const input = document.createElement('input');
     input.id = `qc-${name}`;
     input.name = name;
@@ -78,12 +98,28 @@ function vmiQcRender(item) {
       vmiQc.dirty = true;
       vmiQc.requestId = null;
       if (group) vmiQcAverage(group);
+      vmiQcReveal();
     });
-    field.append(input);
+    field.append(caption, input);
+    if (!required && !input.readOnly) {
+      const skip = document.createElement('button');
+      skip.type = 'button';
+      skip.className = 'btn btn-outline qc-skip';
+      skip.textContent = 'ข้าม';
+      skip.addEventListener('click', () => {
+        // An optional blank can be skipped without writing a fake QC value.
+        vmiQc.skipped.add(name);
+        vmiQcReveal();
+        field.nextElementSibling?.querySelector('input')?.focus();
+      });
+      field.append(skip);
+      if (item.result && !input.value.trim()) vmiQc.skipped.add(name);
+    }
     host.append(field);
   });
   document.getElementById('qc-note').value = item.note || '';
   document.getElementById('qc-replace').hidden = item.result !== 'FAILED';
+  vmiQcReveal();
   vmiQcStatus(item.result ? `ผลล่าสุด: ${item.result}` : 'กรอกค่าที่จำเป็น แล้วเลือกผลตรวจ');
 }
 

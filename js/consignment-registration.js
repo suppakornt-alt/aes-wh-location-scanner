@@ -47,6 +47,9 @@ function vmiRegistrationResetDraft() {
   document.getElementById('registration-sn').value = '';
   document.getElementById('registration-sn').disabled = true;
   document.getElementById('registration-upload-status').textContent = '';
+  const progress = document.getElementById('registration-upload-progress');
+  progress.value = 0;
+  progress.hidden = true;
   vmiRegistrationRenderPhotoFields();
   vmiRegistrationUpdateSave();
 }
@@ -275,8 +278,13 @@ async function vmiRegistrationSave() {
   vmiRegistration.busy = true;
   vmiRegistrationUpdateSave();
   const uploadStatus = document.getElementById('registration-upload-status');
+  const progress = document.getElementById('registration-upload-progress');
   try {
     const selected = VMI_REG_PHOTO_FIELDS.filter(([view]) => vmiRegistration.photos.has(view));
+    // The bar counts confirmed uploads, including photos completed before a retry.
+    progress.max = selected.length;
+    progress.value = selected.filter(([view]) => vmiRegistration.photos.get(view).uploaded).length;
+    progress.hidden = false;
     for (let index = 0; index < selected.length; index++) {
       const [view, label] = selected[index];
       const photo = vmiRegistration.photos.get(view);
@@ -289,6 +297,7 @@ async function vmiRegistrationSave() {
       });
       if (!response?.success) throw new Error(response?.message || `อัปโหลด ${label} ไม่สำเร็จ`);
       photo.uploaded = true;
+      progress.value += 1;
       vmiRegistrationRenderPhotoFields();
     }
     uploadStatus.textContent = 'กำลังบันทึกยางเส้นนี้...';

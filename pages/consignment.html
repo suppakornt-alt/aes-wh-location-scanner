@@ -166,6 +166,8 @@
               <button type="button" class="btn btn-primary" id="registration-save" disabled>บันทึกยาง 1 เส้น</button>
               <button type="button" class="btn btn-ghost" id="registration-reset">เริ่มยางเส้นนี้ใหม่</button>
               <p id="registration-upload-status" class="registration-hint" role="status"></p>
+              <!-- Completed photo uploads advance this bar; retries resume from the saved count. -->
+              <progress id="registration-upload-progress" class="registration-upload-progress" value="0" max="4" aria-label="ความคืบหน้าการอัปโหลดรูป" hidden></progress>
               <h4>ยางที่บันทึกแล้ว</h4>
               <div id="registration-saved" class="registration-saved"></div>
             </section>
@@ -184,9 +186,10 @@
             <p id="qc-item-info" class="registration-hint"></p>
             <form id="qc-form">
               <div id="qc-fields" class="qc-fields"></div>
-              <label for="qc-note">หมายเหตุ QC</label>
-              <textarea id="qc-note" maxlength="2000" rows="3"></textarea>
-              <div class="qc-actions">
+              <label id="qc-note-field" for="qc-note">หมายเหตุ QC
+                <textarea id="qc-note" maxlength="2000" rows="3"></textarea>
+              </label>
+              <div id="qc-actions" class="qc-actions">
                 <button type="button" id="qc-pass" class="btn btn-primary">PASSED</button>
                 <button type="button" id="qc-fail" class="btn btn-outline">FAILED</button>
                 <button type="button" id="qc-replace" class="btn btn-outline" hidden>เปลี่ยนชิ้นสินค้า</button>

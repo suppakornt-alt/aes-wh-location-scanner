@@ -334,3 +334,12 @@
   measurements are not retained as separate attempts. Wheel QC remains open.
 - Next: Create the QC header in the staging workbook, deploy a new web-app
   version, test a tire pass, failure/replacement, and ABR-wide VOID with QC.
+
+## QC navigation label correction
+
+- Completed: Removed the outdated `เร็ว ๆ นี้` badge from the live QC sidebar
+  item. Departure and publication retain their pending badges.
+- Changed files: `pages/consignment.html` and this log.
+- Verification: Checked the sidebar labels and `git diff --check`.
+- Blockers and risks: None for this label change.
+- Next: Synchronize the frontend and verify the QC navigation in the browser.

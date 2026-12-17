@@ -27,6 +27,10 @@ Later improvements, not in the first version: draft saving, editing a
 `PENDING` ORD, undo after `COMPLETED`, free-goods labels, and stock reservation
 between `PENDING` ORDs.
 
+The ORD import currently reaches many months backward. If older ORD lines
+eventually fall out of `DATA : Current ORD`, decide whether a durable ORD
+snapshot is needed for later partial deliveries.
+
 ## Priority 2 — Documented next module
 
 ### Add `ระบบฝากขาย`

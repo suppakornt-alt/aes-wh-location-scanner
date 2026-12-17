@@ -60,7 +60,7 @@ redesigned as part of the office-page implementation.
 | `DATA : AES Team` | Every valid row is an eligible ORD preparer. Header row 1. | Never. |
 | `MAIN : ตำแหน่งสินค้าทั้งหมด` | Location choices and the stock that is deducted. | Yes: add location, add quantity, timed deduction. |
 | `DATA : Stock By Lot` | Supplies positive-`Remaining` Lot choices and the comparison quantity. | Never. |
-| `MAIN : Log ORD ที่ยืนยันพิกัดแล้ว` | One row per ORD, keyed by `ord_id`, overwritten on status change. Source of truth for which ORDs are done. | Yes. |
+| `MAIN : Log ORD ที่ยืนยันพิกัดแล้ว` | One row per delivery round; completed and unresolved rounds consume the ORD ceiling. | Yes. |
 | `MAIN : Log พิกัดจาก ORD` | One row per location chosen for an ORD. | Yes. |
 | `MAIN : Log ข้อมูลตำแหน่ง` | Existing quantity audit log. | Yes, when stock is actually deducted. |
 | `MAIN : Log เทียบ Lot สินค้าหน้างานกับในระบบ` | Append-only Lot reconciliation snapshots. | Yes. |
@@ -83,10 +83,10 @@ The page does not label free goods. Money fields are not used by this workflow.
 
 ### 1. Pending ORD list
 
-The page lists ORDs from `DATA : Current ORD` that are available for
-allocation. An ORD is available when `MAIN : Log ORD ที่ยืนยันพิกัดแล้ว` has
-no row for its `ord_id`, or its row is `CANCELED`. A `CANCELED` ORD returns to
-the list.
+The page lists ORDs from `DATA : Current ORD` with a remaining SKU balance.
+It sorts by ORD date descending. Each SKU shows the original amount, amount
+already confirmed or pending, and amount still available. A canceled round
+releases its selected quantities.
 
 Each ORD shows `order_date`, `ord_id`, `customer`, the number of SKUs, and a
 `เบิกรายการ` action.
@@ -137,9 +137,10 @@ allocated stays on screen with the admin's entries kept.
 
 ### 4. Submit
 
-The admin can submit only when, for every SKU in the ORD:
+The admin can submit a delivery round when:
 
-- the allocated total equals the required quantity; and
+- at least one SKU has a positive allocation and no SKU exceeds its remaining
+  ORD balance;
 - every row's quantity is a positive number and does not exceed the selected
   location's current `QTY`; and
 - every selected blank-Lot location has a valid dropdown Lot for its SKU.
@@ -193,26 +194,25 @@ Under `LockService`, as one operation:
 2. Re-read the ORD from `DATA : Current ORD` and merge it again. If its SKUs or
    required quantities differ from the submitted ORD, reject with
    `ORD นี้มีการเปลี่ยนแปลง กรุณาโหลดใหม่`.
-3. Reject if the ORD's status row is `PENDING`, `COMPLETED`, or `EXCEPTION`.
-   This also makes double-clicks and network retries safe without an extra ID.
+3. Reject a repeated `round_id`. Sum completed and unresolved allocations for
+   each SKU; reject a round that would exceed its original ORD amount.
 4. Re-read the location sheet. Every chosen `LOCATION_ID` must exist, be
    `ACTIVE`, match the product code, and hold at least the chosen quantity.
 5. Preserve an existing State Lot. For a blank State Lot, verify that the
    submitted Lot is one of the SKU's positive-`Remaining` dropdown choices.
 6. Re-read `DATA : AES Team`, validate every selected `actor_id`, and build the
    canonical `actor_id — full_name (nickname)` picker snapshot.
-7. Every SKU's allocated total must equal its required quantity.
-8. Append all allocation rows, including `lot_no`, in one batch with the same
-   `timestamp`. Then append the ORD's status row, or overwrite its `CANCELED`
-   row, with `PENDING`, that `timestamp`, the submitter as `user`, and selected
-   preparers in `pickers`.
+7. At least one SKU must have a positive allocation; other SKUs may be skipped.
+8. Append allocation rows with `round_id` and `lot_no`, then append a separate
+   `PENDING` status row with the same round ID, timestamp, submitter, and pickers.
 
 Any failed check writes nothing.
 
 ### Cancel
 
-Under `LockService`: a `PENDING` or `EXCEPTION` ORD can be canceled. Overwrite
-`status` with `CANCELED` and `user` with the canceling user. No stock change.
+Under `LockService`: a `PENDING` or `EXCEPTION` round can be canceled by its
+`round_id`. Overwrite that row's `status` with `CANCELED` and `user` with the
+canceling user. Its amount is released and no stock changes.
 The cancel time is not stored.
 
 ### Timed deduction

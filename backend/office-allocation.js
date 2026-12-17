@@ -6,14 +6,13 @@
 //   2. getOrderLocationChoices    -> ACTIVE locations with QTY > 0 per SKU.
 //   3. submitOrderAllocation      -> saves allocation rows + PENDING status.
 //                                    Does NOT deduct stock.
-//   4. cancelOrderAllocation      -> PENDING -> CANCELED, no stock change.
+//   4. cancelOrderAllocation      -> one round PENDING -> CANCELED.
 //   5. processDueOrderAllocations -> time-driven trigger; deducts stock for
 //                                    ORDs PENDING for ORD_HOLD_HOURS, then
 //                                    marks them COMPLETED.
 //
-// DATA : Current ORD is overwritten daily by an import range, so this module
-// only reads it. ORD status lives in CONFIG.SHEET_ORD_STATUS (one row per
-// ord_id, overwritten on status change).
+// DATA : Current ORD is refreshed by an import range, so this module only
+// reads it. Status has one row per delivery round for later withdrawals.
 
 const ORD_STATUS = Object.freeze({
   PENDING: 'PENDING',
@@ -22,11 +21,12 @@ const ORD_STATUS = Object.freeze({
   EXCEPTION: 'EXCEPTION'
 });
 
-// Header rows of the two sheets this module owns. Columns are always resolved
+// Round IDs preserve each delivery's status and allocation history. Columns
+// are always resolved
 // by these names, so the owner may reorder columns without breaking the code.
-const ORD_STATUS_HEADERS = ['timestamp', 'ord_id', 'status', 'user', 'message', 'pickers'];
+const ORD_STATUS_HEADERS = ['timestamp', 'ord_id', 'status', 'user', 'message', 'pickers', 'round_id'];
 const ORD_ALLOCATION_HEADERS = [
-  'timestamp', 'ord_id', 'product_code', 'product_name', 'location_id', 'location', 'amount', 'lot_no'
+  'timestamp', 'ord_id', 'product_code', 'product_name', 'location_id', 'location', 'amount', 'lot_no', 'round_id'
 ];
 
 // ------------------------------------------------------------
@@ -77,8 +77,8 @@ function formatOrderDate(value, timeZone) {
 // Sortable yyyymmdd key for dd/MM/yyyy order dates; unknown dates sort last.
 function orderDateSortKey(text) {
   const parts = String(text || '').split('/');
-  if (parts.length !== 3) return 99999999;
-  return Number(parts[2] + parts[1].padStart(2, '0') + parts[0].padStart(2, '0')) || 99999999;
+  if (parts.length !== 3) return 0;
+  return Number(parts[2] + parts[1].padStart(2, '0') + parts[0].padStart(2, '0')) || 0;
 }
 
 // Returns a sheet owned by this module, creating it with its header row when
@@ -251,8 +251,8 @@ function readAesTeamWorkers(ss) {
   return workers;
 }
 
-// Reads the status sheet into a Map keyed by ord_id. If the owner ever leaves
-// duplicate rows for one ord_id, the lowest row wins.
+// Each status row is one delivery round. Legacy rows without round_id retain
+// their timestamp link so earlier submissions still count toward the ORD.
 function readOrderStatusMap(statusSheet) {
   const { values, columns } = readOwnedSheet(statusSheet);
   assertOwnedColumns(columns, ORD_STATUS_HEADERS, CONFIG.SHEET_ORD_STATUS);
@@ -262,23 +262,44 @@ function readOrderStatusMap(statusSheet) {
     const row = values[i];
     const ordId = String(getColumnValue(row, columns, 'ORD_ID', '')).trim();
     if (!ordId) continue;
-    statusMap.set(ordId, {
+    const entry = {
+      ordId: ordId,
       sheetRow: i + 1,
       timestamp: getColumnValue(row, columns, 'TIMESTAMP', ''),
       status: String(getColumnValue(row, columns, 'STATUS', '')).trim().toUpperCase(),
       user: String(getColumnValue(row, columns, 'USER', '')).trim(),
       message: String(getColumnValue(row, columns, 'MESSAGE', '')).trim(),
-      pickers: String(getColumnValue(row, columns, 'PICKERS', '')).trim()
-    });
+      pickers: String(getColumnValue(row, columns, 'PICKERS', '')).trim(),
+      roundId: String(getColumnValue(row, columns, 'ROUND_ID', '')).trim()
+    };
+    if (!statusMap.has(ordId)) statusMap.set(ordId, []);
+    statusMap.get(ordId).push(entry);
   }
   return { statusMap: statusMap, columns: columns, width: (values[0] || []).length };
 }
 
 function isOrderLocked(statusEntry) {
-  return Boolean(statusEntry) &&
-    (statusEntry.status === ORD_STATUS.PENDING ||
-      statusEntry.status === ORD_STATUS.COMPLETED ||
-      statusEntry.status === ORD_STATUS.EXCEPTION);
+  return statusEntry.status === ORD_STATUS.PENDING || statusEntry.status === ORD_STATUS.COMPLETED ||
+    statusEntry.status === ORD_STATUS.EXCEPTION;
+}
+
+// Completed and unresolved rounds consume the ORD ceiling; cancellation frees
+// only that round. A round ID avoids collisions when two admins submit rapidly.
+function allocationRoundKey(ordId, roundId, timestamp) {
+  return roundId ? `${ordId}|${roundId}` : `${ordId}|${toSecondKey(timestamp)}`;
+}
+
+function getReservedOrderQty(statusEntries, allocationGroups) {
+  const reserved = new Map();
+  (statusEntries || []).filter(isOrderLocked).forEach(entry => {
+    const items = allocationGroups.get(allocationRoundKey(entry.ordId, entry.roundId, entry.timestamp)) || [];
+    // Missing child rows make the reserved amount unknowable. Stop allocation
+    // until the audit data is repaired instead of reopening the ORD ceiling.
+    if (!items.length) throw new Error(`ไม่พบรายการพิกัดของ ${entry.ordId} รอบ ${entry.roundId || entry.timestamp}`);
+    items.forEach(item => reserved.set(item.productCode,
+      roundQty((reserved.get(item.productCode) || 0) + item.amount)));
+  });
+  return reserved;
 }
 
 function getHoldMilliseconds() {
@@ -297,21 +318,32 @@ function getOfficeOrders() {
   const orders = readCurrentOrders(ss);
   const statusSheet = getOrCreateOrderStatusSheet(ss);
   const { statusMap } = readOrderStatusMap(statusSheet);
+  const allocationSheet = getOrCreateOwnedSheet(ss, CONFIG.SHEET_ORD_ALLOCATION, ORD_ALLOCATION_HEADERS);
+  const allocationGroups = readAllocationGroups(allocationSheet);
   const workers = readAesTeamWorkers(ss);
 
   const available = Array.from(orders.values())
-    .filter(order => !isOrderLocked(statusMap.get(order.ordId)))
-    .map(serializeOrder)
-    .sort((a, b) => orderDateSortKey(a.orderDate) - orderDateSortKey(b.orderDate) || a.ordId.localeCompare(b.ordId));
+    .map(order => {
+      const reserved = getReservedOrderQty(statusMap.get(order.ordId), allocationGroups);
+      const result = serializeOrder(order);
+      result.lines = result.lines.map(line => ({ ...line,
+        reservedQty: reserved.get(line.productCode) || 0,
+        remainingQty: roundQty(line.requiredQty - (reserved.get(line.productCode) || 0))
+      }));
+      return result;
+    })
+    .filter(order => order.lines.some(line => line.remainingQty > 0))
+    .sort((a, b) => orderDateSortKey(b.orderDate) - orderDateSortKey(a.orderDate) || b.ordId.localeCompare(a.ordId));
 
   const pending = [];
-  statusMap.forEach((entry, ordId) => {
+  statusMap.forEach((entries, ordId) => entries.forEach(entry => {
     if (entry.status !== ORD_STATUS.PENDING && entry.status !== ORD_STATUS.EXCEPTION) return;
     const submittedAt = entry.timestamp instanceof Date ? entry.timestamp : new Date(entry.timestamp);
     const dueAt = new Date(submittedAt.getTime() + getHoldMilliseconds());
     const order = orders.get(ordId);
     pending.push({
       ordId: ordId,
+      roundId: entry.roundId || String(entry.sheetRow),
       customer: order ? order.customer : '',
       user: entry.user,
       pickers: entry.pickers,
@@ -321,7 +353,7 @@ function getOfficeOrders() {
       dueAt: entry.status === ORD_STATUS.PENDING ? formatThaiDateTime(dueAt, timeZone) : '',
       dueTime: entry.status === ORD_STATUS.PENDING ? dueAt.getTime() : Number.MAX_SAFE_INTEGER
     });
-  });
+  }));
   pending.sort((a, b) => a.dueTime - b.dueTime);
 
   return {
@@ -467,11 +499,17 @@ function readStateRowsById(stateSheet) {
 // all checks pass.
 function submitOrderAllocation(payload) {
   const ordId = String(payload.ordId || '').trim();
+  const requestId = String(payload.roundId || '').trim();
   const lines = payload.lines;
   const allocations = payload.allocations;
   const pickerIds = payload.pickerIds;
   const shapeError = validateAllocationPayloadShape(ordId, lines, allocations, pickerIds);
   if (shapeError) return { success: false, message: shapeError };
+  // The page keeps one UUID for its open form, so an uncertain network retry
+  // cannot create another delivery round from the same submission.
+  if (!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(requestId)) {
+    return { success: false, message: 'รหัสรอบการเบิกไม่ถูกต้อง กรุณาโหลดใหม่' };
+  }
 
   const userEmail = getCurrentUserEmail();
   const lock = LockService.getScriptLock();
@@ -496,14 +534,15 @@ function submitOrderAllocation(payload) {
       return { success: false, code: 'ORDER_CHANGED', message: 'ORD นี้มีการเปลี่ยนแปลง กรุณาโหลดใหม่' };
     }
 
-    // A locked ORD cannot be submitted again. This also makes double-clicks
-    // and uncertain network retries safe.
+    // Check the live quantity ceiling with all completed and unresolved
+    // rounds under the same lock before adding this delivery.
     const statusSheet = getOrCreateOrderStatusSheet(ss);
     const statusInfo = readOrderStatusMap(statusSheet);
-    const existingStatus = statusInfo.statusMap.get(ordId);
-    if (isOrderLocked(existingStatus)) {
-      return { success: false, code: 'ALREADY_SUBMITTED', message: `${ordId} ถูกยืนยันไปแล้ว` };
+    if (Array.from(statusInfo.statusMap.values()).some(entries => entries.some(entry => entry.roundId === requestId))) {
+      return { success: false, code: 'ALREADY_SUBMITTED', message: 'รอบการเบิกนี้ถูกยืนยันแล้ว' };
     }
+    const allocationSheet = getOrCreateOwnedSheet(ss, CONFIG.SHEET_ORD_ALLOCATION, ORD_ALLOCATION_HEADERS);
+    const reserved = getReservedOrderQty(statusInfo.statusMap.get(ordId), readAllocationGroups(allocationSheet));
 
     const stateSheet = ss.getSheetByName(CONFIG.SHEET_STATE);
     if (!stateSheet) return { success: false, message: 'ไม่พบชีตตำแหน่งสินค้า' };
@@ -566,44 +605,49 @@ function submitOrderAllocation(payload) {
       });
     }
 
-    // Every SKU in the ORD must be allocated exactly: no partial ORDs.
+    // A delivery can omit SKUs, but every selected quantity must fit the
+    // remaining ORD amount including rounds still in the four-hour hold.
     for (const line of order.lines.values()) {
       const allocated = roundQty(allocatedBySku.get(line.productCode) || 0);
-      if (allocated !== roundQty(line.requiredQty)) {
+      const remaining = roundQty(line.requiredQty - (reserved.get(line.productCode) || 0));
+      if (allocated > remaining) {
         return {
           success: false,
-          message: `${line.productCode} ต้องเบิก ${line.requiredQty} แต่เลือกไว้ ${allocated}`
+          code: 'ORDER_CHANGED',
+          message: `${line.productCode} เบิกได้อีก ${remaining} แต่เลือกไว้ ${allocated} กรุณาโหลดใหม่`
         };
       }
     }
 
     const timestamp = nowToWholeSecond();
+    const roundId = requestId;
 
     // 1) Allocation rows first, in one batch. If the status write below fails,
     //    these rows have no matching PENDING row and are never deducted.
-    const allocationSheet = getOrCreateOwnedSheet(ss, CONFIG.SHEET_ORD_ALLOCATION, ORD_ALLOCATION_HEADERS);
     const allocationInfo = readOwnedSheet(allocationSheet);
     assertOwnedColumns(allocationInfo.columns, ORD_ALLOCATION_HEADERS, CONFIG.SHEET_ORD_ALLOCATION);
     const allocationWidth = (allocationInfo.values[0] || []).length;
     const allocationRows = allocationRecords.map(record => buildRowByHeaders(
       allocationInfo.columns,
       allocationWidth,
-      Object.assign({ timestamp: timestamp, ord_id: ordId }, record)
+      Object.assign({ timestamp: timestamp, ord_id: ordId, round_id: roundId }, record)
     ));
     allocationSheet
       .getRange(allocationSheet.getLastRow() + 1, 1, allocationRows.length, allocationWidth)
       .setValues(allocationRows);
 
-    // 2) One status row per ORD: overwrite a CANCELED row, or append a new one.
+    // Append a separate status row so prior deliveries and their workers remain
+    // auditable and later trigger/cancel actions target only this round.
     const statusRow = buildRowByHeaders(statusInfo.columns, statusInfo.width, {
       timestamp: timestamp,
       ord_id: ordId,
       status: ORD_STATUS.PENDING,
       user: userEmail,
       message: '',
-      pickers: pickersValue
+      pickers: pickersValue,
+      round_id: roundId
     });
-    const targetRow = existingStatus ? existingStatus.sheetRow : statusSheet.getLastRow() + 1;
+    const targetRow = statusSheet.getLastRow() + 1;
     statusSheet.getRange(targetRow, 1, 1, statusInfo.width).setValues([statusRow]);
     SpreadsheetApp.flush();
 
@@ -611,6 +655,7 @@ function submitOrderAllocation(payload) {
     return {
       success: true,
       ordId: ordId,
+      roundId: roundId,
       dueAt: formatThaiDateTime(dueAt, ss.getSpreadsheetTimeZone())
     };
   } finally {
@@ -626,7 +671,9 @@ function submitOrderAllocation(payload) {
 // its submit timestamp; status becomes CANCELED and user becomes the canceler.
 function cancelOrderAllocation(payload) {
   const ordId = String(payload.ordId || '').trim();
+  const roundId = String(payload.roundId || '').trim();
   if (!ordId) return { success: false, message: 'ไม่พบเลข ORD' };
+  if (!roundId) return { success: false, message: 'ไม่พบรอบการเบิก' };
 
   const userEmail = getCurrentUserEmail();
   const lock = LockService.getScriptLock();
@@ -635,7 +682,9 @@ function cancelOrderAllocation(payload) {
     const ss = openWarehouseSpreadsheet();
     const statusSheet = getOrCreateOrderStatusSheet(ss);
     const { statusMap, columns } = readOrderStatusMap(statusSheet);
-    const entry = statusMap.get(ordId);
+    // Legacy rows have no UUID; their sheet row is exposed as a cancellation
+    // handle while the allocation link remains its original timestamp.
+    const entry = (statusMap.get(ordId) || []).find(row => (row.roundId || String(row.sheetRow)) === roundId);
     if (!entry || (entry.status !== ORD_STATUS.PENDING && entry.status !== ORD_STATUS.EXCEPTION)) {
       return { success: false, message: `${ordId} ไม่ได้อยู่ในสถานะรอตัดสต็อก/ตรวจสอบ จึงยกเลิกไม่ได้` };
     }
@@ -674,7 +723,9 @@ function readAllocationGroups(allocationSheet) {
   for (let i = 1; i < values.length; i++) {
     const row = values[i];
     const ordId = String(getColumnValue(row, columns, 'ORD_ID', '')).trim();
-    const key = `${ordId}|${toSecondKey(getColumnValue(row, columns, 'TIMESTAMP', ''))}`;
+    const key = allocationRoundKey(ordId,
+      String(getColumnValue(row, columns, 'ROUND_ID', '')).trim(),
+      getColumnValue(row, columns, 'TIMESTAMP', ''));
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push({
       productCode: String(getColumnValue(row, columns, 'PRODUCT_CODE', '')).trim(),
@@ -714,13 +765,13 @@ function processDueOrderAllocations() {
     const { statusMap, columns: statusColumns } = readOrderStatusMap(statusSheet);
     const cutoff = Date.now() - getHoldMilliseconds();
     const due = [];
-    statusMap.forEach((entry, ordId) => {
+    statusMap.forEach((entries, ordId) => entries.forEach(entry => {
       if (entry.status !== ORD_STATUS.PENDING) return;
       const submittedAt = entry.timestamp instanceof Date ? entry.timestamp : new Date(entry.timestamp);
       if (!isNaN(submittedAt.getTime()) && submittedAt.getTime() <= cutoff) {
         due.push({ ordId: ordId, entry: entry });
       }
-    });
+    }));
     if (!due.length) return;
 
     const groups = readAllocationGroups(allocationSheet);
@@ -733,7 +784,7 @@ function processDueOrderAllocations() {
     getLotReconciliationLogSheet(ss);
 
     due.forEach(({ ordId, entry }) => {
-      const items = groups.get(`${ordId}|${toSecondKey(entry.timestamp)}`) || [];
+      const items = groups.get(allocationRoundKey(ordId, entry.roundId, entry.timestamp)) || [];
       if (!items.length) {
         // Nothing to deduct means the allocation rows are missing. Leave it
         // PENDING so the admin sees it and can cancel and redo the ORD.
@@ -784,6 +835,11 @@ function processDueOrderAllocations() {
         // Keep the in-memory row current in case two due ORDs share a location.
         found.row[qtyColumn] = newQty;
         found.row[lotColumn] = effectiveLot;
+        // Later due rounds in this same trigger must observe an emptied row
+        // as inactive during their preflight, just as a fresh Sheet read would.
+        if (newQty === 0 && state.columns.LOCATION_STATUS !== undefined) {
+          found.row[state.columns.LOCATION_STATUS] = LOCATION_STATUS.INACTIVE_EMPTY;
+        }
         changes.push({
           sheetRow: found.index + 1,
           newQty: newQty,

@@ -4,7 +4,7 @@
 // Replaces the old test-mode Lot form (see docs/OFFICE_WAREHOUSE.md).
 //
 // Flow:
-//   ORD list -> open one full ORD -> choose location(s) + amount per SKU
+//   ORD list -> open an ORD -> choose this delivery's SKU quantities
 //   -> ยืนยันการเบิก -> ORD becomes PENDING (stock NOT deducted yet)
 //   -> backend trigger deducts stock after the hold (4 hours).
 //
@@ -22,7 +22,7 @@ let pending = [];       // PENDING ORDs waiting for the timed deduction
 let workers = [];       // Every valid DATA : AES Team row, identified by actor_id
 let holdHours = 4;
 
-// The ORD being allocated: { ordId, orderDate, customer, skus: [...] }
+// The delivery round being allocated: { ordId, roundId, lines, skus: [...] }
 // sku = { productCode, productName, unit, requiredQty, rows: [{ id, locationId, amount }] }
 let current = null;
 let choices = {};       // productCode -> [{ locationId, location, lotNo, qty }]
@@ -131,7 +131,7 @@ function renderOrderList() {
       <div class="of-ord-main">
         <div class="of-ord-title">${esc(order.ordId)}</div>
         <div class="of-ord-meta">${esc(order.orderDate || '-')} · ${esc(order.customer || '-')}</div>
-        <div class="of-ord-skus">${order.lines.map(l => `<span class="chip">${esc(l.productCode)} × ${esc(fmtQty(l.requiredQty))}</span>`).join('')}</div>
+        <div class="of-ord-skus">${order.lines.filter(l => l.remainingQty > 0).map(l => `<span class="chip">${esc(l.productCode)} · เหลือ ${esc(fmtQty(l.remainingQty))}</span>`).join('')}</div>
       </div>
       <button type="button" class="btn btn-primary" data-act="open-order" data-ord="${esc(order.ordId)}">เบิกรายการ</button>
     </div>
@@ -147,10 +147,12 @@ async function openOrder(ordId) {
 
   current = {
     ordId: order.ordId,
+    roundId: crypto.randomUUID(),
     orderDate: order.orderDate,
     customer: order.customer,
+    lines: order.lines,
     pickerIds: [],
-    skus: order.lines.map(line => ({ ...line, rows: [newRow()] }))
+    skus: order.lines.filter(line => line.remainingQty > 0).map(line => ({ ...line, rows: [newRow()] }))
   };
   choices = {};
   lotChoices = {};
@@ -232,7 +234,9 @@ const isBlankRow = (row) => !row.locationId && !row.lotNo && !row.amount;
 
 // Per-row validation. Returns '' when the row is valid or completely blank.
 function rowError(sku, row) {
-  if (isBlankRow(row)) return '';
+  // A SKU may be skipped this delivery even when its only location was
+  // preselected; entering an amount activates validation for that row.
+  if (row.amount === '') return '';
   if (!row.locationId) return 'กรุณาเลือกพิกัด';
   const choice = findChoice(sku.productCode, row.locationId);
   if (!choice) return 'พิกัดนี้ไม่พร้อมใช้งานแล้ว กรุณาเลือกใหม่';
@@ -253,9 +257,8 @@ function skuAllocated(sku) {
 }
 
 function skuIsComplete(sku) {
-  return skuAllocated(sku) === roundQty(sku.requiredQty) &&
-    sku.rows.some(row => !isBlankRow(row)) &&
-    sku.rows.every(row => !rowError(sku, row));
+  const selected = skuAllocated(sku);
+  return selected >= 0 && selected <= roundQty(sku.remainingQty) && sku.rows.every(row => !rowError(sku, row));
 }
 
 function locationOptionsHTML(sku, row) {
@@ -312,21 +315,21 @@ function rowHTML(sku, row) {
 
 function skuProgressHTML(sku) {
   const allocated = skuAllocated(sku);
-  const remaining = roundQty(sku.requiredQty - allocated);
+  const remaining = roundQty(sku.remainingQty - allocated);
   const state = remaining === 0 ? 'ok' : remaining < 0 ? 'over' : 'todo';
   const label = remaining < 0 ? `เกิน ${fmtQty(-remaining)}` : `เหลือ ${fmtQty(remaining)}`;
-  return `<span class="of-progress of-progress-${state}">เลือกแล้ว ${fmtQty(allocated)} / ${fmtQty(sku.requiredQty)} · ${label}</span>`;
+  return `<span class="of-progress of-progress-${state}">รอบนี้ ${fmtQty(allocated)} / เบิกได้อีก ${fmtQty(sku.remainingQty)} · ${label}</span>`;
 }
 
 function skuCardHTML(sku) {
   const list = choices[sku.productCode] || [];
-  const complete = skuIsComplete(sku);
+  const complete = skuIsComplete(sku) && skuAllocated(sku) > 0;
   return `
     <div class="of-card of-sku-card ${complete ? 'of-sku-done' : ''}" data-sku-card="${esc(sku.productCode)}">
       <div class="of-sku-head">
         <div>
           <div class="of-prod-line"><span class="chip of-code-chip">${esc(sku.productCode)}</span><span>${esc(sku.productName)}</span></div>
-          <div class="of-sku-need">ต้องเบิก <strong>${esc(fmtQty(sku.requiredQty))}</strong> ${esc(sku.unit)}</div>
+          <div class="of-sku-need">ORD ${esc(fmtQty(sku.requiredQty))} · ยืนยันแล้ว ${esc(fmtQty(sku.reservedQty))} · เบิกได้อีก <strong>${esc(fmtQty(sku.remainingQty))}</strong> ${esc(sku.unit)}</div>
         </div>
         <div data-progress-for="${esc(sku.productCode)}">${skuProgressHTML(sku)}</div>
       </div>
@@ -359,7 +362,7 @@ function renderAllocation() {
 function refreshSkuStatus(sku) {
   const card = document.querySelector(`[data-sku-card="${CSS.escape(sku.productCode)}"]`);
   if (!card) return;
-  card.classList.toggle('of-sku-done', skuIsComplete(sku));
+  card.classList.toggle('of-sku-done', skuIsComplete(sku) && skuAllocated(sku) > 0);
   card.querySelector('[data-progress-for]').innerHTML = skuProgressHTML(sku);
   sku.rows.forEach(row => {
     const error = rowError(sku, row);
@@ -378,10 +381,11 @@ function updateSubmitBar() {
   const done = current.skus.filter(skuIsComplete).length;
   const total = current.skus.length;
   const hasPickers = current.pickerIds.length > 0;
+  const hasAmount = current.skus.some(sku => skuAllocated(sku) > 0);
   document.getElementById('alloc-summary').textContent = hasPickers
     ? `ครบแล้ว ${done} / ${total} สินค้า · ผู้จัด ${current.pickerIds.length} คน`
     : `ครบแล้ว ${done} / ${total} สินค้า · ยังไม่ได้เลือกผู้จัดสินค้า`;
-  document.getElementById('btn-submit-alloc').disabled = submitting || done !== total || !hasPickers;
+  document.getElementById('btn-submit-alloc').disabled = submitting || done !== total || !hasPickers || !hasAmount;
 }
 
 // ------------------------------------------
@@ -543,10 +547,10 @@ async function saveAddLocation() {
 // 7. SUBMIT
 // ------------------------------------------
 function buildSubmitPayload() {
-  const lines = current.skus.map(s => ({ productCode: s.productCode, requiredQty: s.requiredQty }));
+  const lines = current.lines.map(s => ({ productCode: s.productCode, requiredQty: s.requiredQty }));
   const allocations = [];
   current.skus.forEach(sku => {
-    sku.rows.filter(r => !isBlankRow(r)).forEach(r => {
+    sku.rows.filter(r => r.amount !== '').forEach(r => {
       const choice = findChoice(sku.productCode, r.locationId);
       allocations.push({
         productCode: sku.productCode,
@@ -556,11 +560,11 @@ function buildSubmitPayload() {
       });
     });
   });
-  return { ordId: current.ordId, lines, allocations, pickerIds: [...current.pickerIds] };
+  return { ordId: current.ordId, roundId: current.roundId, lines, allocations, pickerIds: [...current.pickerIds] };
 }
 
 function confirmTableHTML() {
-  const rows = current.skus.flatMap(sku => sku.rows.filter(r => !isBlankRow(r)).map(r => {
+  const rows = current.skus.flatMap(sku => sku.rows.filter(r => r.amount !== '').map(r => {
     const choice = findChoice(sku.productCode, r.locationId);
     const lotNo = choice?.lotNo || r.lotNo;
     return `<tr><td>${esc(sku.productCode)}</td><td>${esc(choice?.location || '-')}</td><td>${esc(lotNo || '-')}</td><td class="num">${esc(fmtQty(r.amount))} ${esc(sku.unit)}</td></tr>`;
@@ -579,7 +583,7 @@ function confirmTableHTML() {
 
 async function submitAllocation() {
   if (!current || submitting) return;
-  if (!current.skus.every(skuIsComplete) || !current.pickerIds.length) return;
+  if (!current.skus.every(skuIsComplete) || !current.skus.some(sku => skuAllocated(sku) > 0) || !current.pickerIds.length) return;
 
   const { isConfirmed } = await Swal.fire({
     title: 'ยืนยันการเบิก',
@@ -656,13 +660,13 @@ function renderPendingList() {
           ? `<div class="of-pending-error">ต้องตรวจสอบ: ${esc(p.message || 'ข้อมูลพิกัดหรือ Lot เปลี่ยนระหว่างรอตัดสต็อก')}</div>`
           : `<div class="of-due">${icon('clock')}<span>ตัดสต็อกประมาณ ${esc(p.dueAt)}</span></div>`}
       </div>
-      <button type="button" class="btn btn-outline of-btn-danger" data-act="cancel-pending" data-ord="${esc(p.ordId)}">ยกเลิก</button>
+      <button type="button" class="btn btn-outline of-btn-danger" data-act="cancel-pending" data-ord="${esc(p.ordId)}" data-round="${esc(p.roundId)}">ยกเลิก</button>
     </div>
   `;
   }).join('');
 }
 
-async function cancelPending(ordId) {
+async function cancelPending(ordId, roundId) {
   const { isConfirmed } = await Swal.fire({
     icon: 'warning',
     title: `ยกเลิก ${ordId}?`,
@@ -676,7 +680,7 @@ async function cancelPending(ordId) {
   if (!isConfirmed) return;
 
   showLoading('กำลังยกเลิก...');
-  const res = await safeFetch('cancelOrderAllocation', { ordId });
+  const res = await safeFetch('cancelOrderAllocation', { ordId, roundId });
   if (!res?.success) {
     showError(res?.message);
     await loadOrders();
@@ -711,7 +715,7 @@ function wireEvents() {
 
   document.getElementById('pending-list').addEventListener('click', e => {
     const btn = e.target.closest('[data-act="cancel-pending"]');
-    if (btn) cancelPending(btn.dataset.ord);
+    if (btn) cancelPending(btn.dataset.ord, btn.dataset.round);
   });
 
   const skuHost = document.getElementById('alloc-skus');

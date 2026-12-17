@@ -160,8 +160,9 @@ key rules are:
 - A chosen quantity must be positive and must not exceed the location's current
   `QTY`. If the real location holds more, or is missing, the admin first fixes
   the location data from the office page (`add` or `assign`).
-- The whole ORD is submitted at once. Every SKU must be allocated exactly.
-  Submit writes all rows in one batch under `LockService`, or writes nothing.
+- A delivery round may omit SKUs. At least one allocation must be positive.
+  For each SKU, the new amount plus completed and unresolved rounds must not
+  exceed its ORD quantity. Submit writes a separate round under `LockService`.
 - Submit does not deduct stock. The ORD becomes `PENDING` for four hours.
 - The saved allocation includes the confirmed Lot. Canceling before deduction
   changes no State Lot or quantity.
@@ -176,8 +177,8 @@ key rules are:
 - If a location holds less than the chosen quantity at deduction time, it is
   deducted to 0 and the shortfall is logged. A location at 0 becomes
   `INACTIVE_EMPTY`.
-- A repeated submit for an ORD that is already `PENDING`, `COMPLETED`, or
-  `EXCEPTION` is rejected, which makes double-clicks and network retries safe.
+- A repeated submit with the same `round_id` is rejected. A new round remains
+  possible while any SKU has an unwithdrawn balance.
 - There is no undo after `COMPLETED`. Staff restore stock with the normal `add`
   action.
 - No extra roles: every authorized user can use the office workflow.

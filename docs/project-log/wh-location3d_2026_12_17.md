@@ -354,3 +354,26 @@
 - Verification: Reviewed the new visibility and progress state in source.
 - Known risk: Browser and live upload behavior still need worker-device review.
 - Next: Synchronize frontend and check sequential QC entry and upload progress.
+
+## Office ORD partial delivery rounds
+
+- Completed: Sorted available ORD dates newest first. Each delivery round can
+  select a positive amount from some SKUs and leave others for another day.
+  The backend counts completed, pending, and exception rounds against each
+  SKU's original ORD amount. Canceling releases only that round's amount.
+- Decision: The owner imports many months of ORD history and says its SKU
+  quantities do not change. A separate ORD snapshot is deferred. New rounds
+  carry `round_id` in both the status and allocation sheets; older rows keep
+  their timestamp link. One request ID per open form prevents a retry from
+  creating another round.
+- Changed files: `backend/office-allocation.js`, `js/office.js`, `README.md`,
+  `docs/BUSINESS_RULES.md`, `docs/DATA_MODEL.md`, `docs/DECISIONS.md`,
+  `docs/OFFICE_WAREHOUSE.md`, `docs/UI_DESIGN.md`, `docs/TEST_PLAN.md`,
+  `docs/NEXT_MIGRATION.md`, and this log.
+- Verification: JavaScript syntax and whitespace checks pass locally. New
+  OFF-037 to OFF-042 scenarios are not yet run against live Sheets.
+- Risk: The four-hour trigger still marks a round completed before stock writes,
+  so a partial Sheet failure requires manual reconciliation. Missing allocation
+  child rows block new rounds until repaired to protect the ORD ceiling.
+- Next: Review and synchronize Git/backend, deploy a new Apps Script version,
+  then test two delivery rounds and cancellation against approved ORD data.

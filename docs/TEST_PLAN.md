@@ -206,8 +206,8 @@ baseline log snapshots.
 | OFF-006 | Enter more than a location's current quantity | Blocked; admin must add quantity to the location first | NOT_RUN |
 | OFF-007 | Add a new location from the office page | Same form as picker; new location appears in the selector; ORD entries are kept | NOT_RUN |
 | OFF-008 | Add quantity to a location from the office page | Selector shows the new quantity; ORD entries are kept | NOT_RUN |
-| OFF-009 | Leave one SKU under- or over-allocated | Submit is disabled and the backend rejects it; nothing is written | NOT_RUN |
-| OFF-010 | Submit a fully allocated ORD | One `PENDING` status row and all allocation rows are written; stock is NOT deducted; ORD leaves the list | NOT_RUN |
+| OFF-009 | Enter more than a SKU's remaining ORD balance | Submit is disabled and the backend rejects it; nothing is written | NOT_RUN |
+| OFF-010 | Submit a positive partial delivery | One `PENDING` round and its allocation rows are written; stock is not yet deducted; remaining ORD balance stays available | NOT_RUN |
 | OFF-011 | `DATA : Current ORD` changes after the ORD was opened | Submit is rejected with `ORD นี้มีการเปลี่ยนแปลง กรุณาโหลดใหม่` | NOT_RUN |
 | OFF-012 | Submit the same ORD twice (double-click or retry) | Second submit is rejected; only one submission exists | NOT_RUN |
 | OFF-013 | Cancel a `PENDING` ORD | Status becomes `CANCELED`; no stock change; ORD returns to the list | NOT_RUN |
@@ -215,7 +215,7 @@ baseline log snapshots.
 | OFF-015 | Trigger runs before 4 hours | `PENDING` ORD is not deducted | NOT_RUN |
 | OFF-016 | Trigger runs after 4 hours | Locations are deducted, `Log ข้อมูลตำแหน่ง` gets one row per location with `AUTO`, ORD becomes `COMPLETED` | NOT_RUN |
 | OFF-017 | Location holds less than the chosen quantity at deduction time | Deducted to 0, row becomes `INACTIVE_EMPTY`, shortfall is logged | NOT_RUN |
-| OFF-018 | `COMPLETED` ORD still present in `DATA : Current ORD` | ORD is not listed and cannot be submitted again | NOT_RUN |
+| OFF-018 | All SKU amounts are consumed by completed rounds | ORD is no longer available for another delivery | NOT_RUN |
 | OFF-019 | Trigger and a worker pick hit the same location together | Locking prevents lost updates; quantity never goes negative | NOT_RUN |
 | OFF-020 | Use the office workflow on Android Chrome and desktop | Cards, selectors, numeric inputs, pop-ups, and theme match the existing app | NOT_RUN |
 | OFF-021 | Select a location that already has a Lot | Existing Lot is read-only and is saved with the allocation | NOT_RUN |
@@ -234,6 +234,12 @@ baseline log snapshots.
 | OFF-034 | Redo a canceled ORD with different workers | New submission replaces `pickers` with the new selection | NOT_RUN |
 | OFF-035 | Deploy with only legacy all-caps status sheet present | Backend renames it to `MAIN : Log ORD ที่ยืนยันพิกัดแล้ว`, preserves rows, and appends `pickers` | NOT_RUN |
 | OFF-036 | Both old and new status sheet names resolve to distinct tabs | Backend stops with a clear error instead of splitting history | NOT_RUN |
+| OFF-037 | List ORDs with different dates | Newest ORD date appears first; unknown dates appear last | NOT_RUN |
+| OFF-038 | Submit 4 of 8 units for one SKU and skip another SKU | Round becomes PENDING; ORD remains available with 4 and the skipped SKU's full balance | NOT_RUN |
+| OFF-039 | Submit another round while first is PENDING | Sum of both rounds cannot exceed the ORD SKU amount | NOT_RUN |
+| OFF-040 | Cancel one of two pending rounds | Only its quantity is released; the other round and its workers stay intact | NOT_RUN |
+| OFF-041 | Finalize a partial round, then withdraw the remainder next day | Both status and allocation rounds remain traceable; total never exceeds ORD quantity | NOT_RUN |
+| OFF-042 | Retry the same round after an uncertain response | Same round ID is rejected without duplicate allocation rows | NOT_RUN |
 
 ## Release evidence
 

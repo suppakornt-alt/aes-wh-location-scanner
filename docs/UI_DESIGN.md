@@ -165,7 +165,9 @@ product is already known, so no Lot scan is needed). Each location row has
 and the choices reload. `เติม` updates quantity immediately; it does not wait
 for the ORD's four-hour hold.
 
-**Submit:** `ยืนยันการเบิก` is enabled only when every SKU is exactly allocated.
+**Submit:** `ยืนยันการเบิก` is enabled when at least one SKU has a positive
+amount, all entered rows are valid, and no SKU exceeds its remaining ORD
+balance. Unselected SKUs wait for a later delivery round.
 A confirmation pop-up summarizes the ORD. If the backend reports that the ORD
 changed, show `ORD นี้มีการเปลี่ยนแปลง กรุณาโหลดใหม่`.
 

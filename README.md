@@ -25,8 +25,10 @@ Current capabilities:
 - 3D warehouse visualization with category and stock-velocity filters.
 - ERP reconciliation/audit view.
 - `ออฟฟิศโกดัง` ORD location allocation: administrators choose locations for
-  every SKU of an ORD from `DATA : Current ORD`. After a four-hour cancellation
-  hold, a timed Apps Script trigger deducts the stock. Blank-location Lots are
+  the SKUs delivered in each round of an ORD from `DATA : Current ORD`. Each
+  SKU's ORD amount is a ceiling across rounds, including pending rounds. The
+  list shows newest ORD dates first. After a four-hour cancellation hold, a
+  timed Apps Script trigger deducts the stock. Blank-location Lots are
   chosen from positive `Remaining` values in `DATA : Stock By Lot`, saved with
   the pending allocation, and assigned only at final deduction. See
   `docs/OFFICE_WAREHOUSE.md`.
@@ -199,7 +201,7 @@ One-time setup for the office ORD workflow (after its first backend push):
 
 The sheets `MAIN : Log ORD ที่ยืนยันพิกัดแล้ว` and `MAIN : Log พิกัดจาก ORD`
 are created automatically with their header row on first use. Existing copies
-gain the new `message`, `pickers`, and `lot_no` columns automatically. The old
+gain the new `message`, `pickers`, `lot_no`, and `round_id` columns automatically. The old
 all-caps `MAIN : LOG ORD ที่ยืนยันพิกัดแล้ว` tab is renamed in place when the
 new name is absent, preserving its rows. The reconciliation
 sheet `MAIN : Log เทียบ Lot สินค้าหน้างานกับในระบบ` is also created when needed.

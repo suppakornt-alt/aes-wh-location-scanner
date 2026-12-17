@@ -259,6 +259,17 @@ new tabs coexist, stop and require an explicit data merge.
 **Reason:** Creating a fresh sheet after a capitalization change would hide
 existing PENDING/COMPLETED statuses and could allow duplicate deductions.
 
+## DEC-026 — Allow repeated partial deliveries for one ORD
+
+**Decision:** An ORD SKU quantity is a ceiling across delivery rounds. Each
+round may select some SKUs and a positive amount no greater than their remaining
+balance. Completed and unresolved rounds consume the ceiling; cancellation
+releases only the canceled round. Keep one status row per round with `round_id`
+and retain allocation rows with the same ID. Sort available ORDs newest first.
+
+**Reason:** Customers may receive part of an ORD today and the rest later.
+The import covers many months, so a separate ORD snapshot is postponed.
+
 ## DEC-026 — Preserve and replace cancelled ABRs
 
 **Decision:** A warehouse admin named in `VMI_VOID_ADMIN_EMAILS` may cancel a

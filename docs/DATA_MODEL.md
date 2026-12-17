@@ -270,23 +270,25 @@ not recorded.
 ## Sheet: `MAIN : Log ORD ที่ยืนยันพิกัดแล้ว`
 
 Created automatically by the backend on first use, with the header on row 1.
-**One row per ORD, keyed by `ord_id`.** The row is overwritten when
-the status changes; status history is not kept. It is the source of truth for
-whether an ORD is still available for allocation:
+**One row per delivery round, keyed by `round_id` for new submissions.**
+Legacy rows without that ID remain linked by ORD and submit timestamp. Status
+updates change only that round's row. The available balance is calculated from
+all completed, pending, and exception rounds:
 
-- `PENDING`, `COMPLETED`, or `EXCEPTION`: hidden from the available allocation
-  list; `PENDING` and `EXCEPTION` appear in the waiting-status view;
-- `CANCELED`, or no row: shown in the available allocation list.
+- `PENDING`, `COMPLETED`, and `EXCEPTION` consume their selected SKU amounts;
+- `CANCELED` consumes nothing; an ORD remains available while any SKU has a
+  positive remaining quantity.
 
 Columns (approved 2026-11-26):
 
 ```text
 timestamp   submit time of the current submission; starts the four-hour hold
-ord_id      key; one row per ORD
+ord_id      ERP ORD identifier; repeated for multiple delivery rounds
 status      PENDING | COMPLETED | CANCELED | EXCEPTION
 user        submitting user; replaced by the canceling user on CANCELED
 message     conflict detail for EXCEPTION; blank otherwise
 pickers     semicolon-separated actor_id — full_name (nickname) snapshots
+round_id    UUID for this delivery round; blank on legacy rows
 ```
 
 The backend safely renames the legacy
@@ -328,6 +330,7 @@ location_id    LOCATION_ID; the only value used to deduct
 location       DISPLAY_LOC text for people
 amount         quantity to pick from this location
 lot_no         existing State Lot, or the Stock By Lot dropdown choice for a blank row
+round_id       links the allocation to its delivery status; blank on legacy rows
 ```
 
 Rows are written in one batch at submit and are never edited or deleted. Rows

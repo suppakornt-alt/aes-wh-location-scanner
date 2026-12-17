@@ -355,6 +355,20 @@
 - Known risk: Browser and live upload behavior still need worker-device review.
 - Next: Synchronize frontend and check sequential QC entry and upload progress.
 
+## Office add-location modal visibility
+
+- Completed: Restored the office page's own modal layout, input controls, and
+  phone bottom-sheet layout for `เพิ่มพิกัดใหม่`. The click handler was already
+  opening the element, but its visible styles existed only in `picker.css`,
+  which the office page does not load.
+- Changed files: `css/office.css`, `docs/TEST_PLAN.md`, and this log.
+- Verification: Confirmed the office modal structure and handler in source;
+  `git diff --check` passed. Live desktop and phone interaction is not yet run.
+- Blockers: None. Known risk: Other office controls that depend on picker-only
+  styles should be checked during the office release pass.
+- Next: Push the frontend, reload the office page, and run OFF-007 on desktop
+  and phone before relying on this flow in production.
+
 ## Office ORD partial delivery rounds
 
 - Completed: Sorted available ORD dates newest first. Each delivery round can

@@ -204,7 +204,7 @@ baseline log snapshots.
 | OFF-004 | Split one SKU across two locations | Two rows are saved in `MAIN : Log พิกัดจาก ORD` | NOT_RUN |
 | OFF-005 | Choose the same location twice for one SKU | Blocked in the UI and rejected by the backend | NOT_RUN |
 | OFF-006 | Enter more than a location's current quantity | Blocked; admin must add quantity to the location first | NOT_RUN |
-| OFF-007 | Add a new location from the office page | Same form as picker; new location appears in the selector; ORD entries are kept | NOT_RUN |
+| OFF-007 | Click `เพิ่มพิกัดใหม่` from an ORD on desktop and phone | Modal appears in the viewport with coordinate, level, Lot, and quantity fields; after save the new location appears and ORD entries remain | NOT_RUN |
 | OFF-008 | Add quantity to a location from the office page | Selector shows the new quantity; ORD entries are kept | NOT_RUN |
 | OFF-009 | Enter more than a SKU's remaining ORD balance | Submit is disabled and the backend rejects it; nothing is written | NOT_RUN |
 | OFF-010 | Submit a positive partial delivery | One `PENDING` round and its allocation rows are written; stock is not yet deducted; remaining ORD balance stays available | NOT_RUN |

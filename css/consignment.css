@@ -145,8 +145,19 @@
   font: inherit;
 }
 #registration-list { margin-top: 14px; }
+#registration-entry-heading[hidden] { display: none; }
+#registration-status:empty { display: none; }
 #registration-detail { margin-top: 20px; }
-#registration-abr-title { margin-top: 18px; }
+/* The back action shares the SKU cards' right edge on desktop and mobile. */
+.registration-detail-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.registration-detail-toolbar h3 { margin: 0; overflow-wrap: anywhere; }
+.registration-detail-toolbar .btn { flex: 0 0 auto; margin-left: auto; }
 .registration-hint { color: var(--text-muted); }
 .registration-sku-list { display: grid; gap: 10px; margin: 14px 0 24px; }
 .registration-sku-card {

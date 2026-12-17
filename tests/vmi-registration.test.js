@@ -50,15 +50,29 @@ assert.equal(resultFocused, true);
 
 function table(headers, rows = []) {
   const columns = Object.fromEntries(headers.map((name, index) => [name, index]));
-  const result = { columns, width: headers.length, rows };
+  const result = { columns, width: headers.length, rows, formats: [] };
   result.sheet = {
     getLastRow: () => result.rows.length + 1,
-    getRange: rowNumber => ({ setValues: values => {
-      if (rowNumber === result.rows.length + 2) result.rows.push(values[0]);
-      else result.rows[rowNumber - 2] = values[0];
-    } })
+    getRange: (rowNumber, columnNumber) => ({
+      setNumberFormat(format) { result.formats.push({ rowNumber, columnNumber, format }); return this; },
+      setValues: values => {
+        if (rowNumber === result.rows.length + 2) result.rows.push(values[0]);
+        else result.rows[rowNumber - 2] = values[0];
+      }
+    })
   };
   return result;
+}
+
+// A Lot beginning with zero is an identifier: the Sheet cell is formatted as
+// text before the row write, and the saved payload retains all seven digits.
+{
+  const { sandbox, scans, payload } = scenario();
+  payload.lot = '0260500';
+  assert.equal(sandbox.saveVmiRegistrationItem(payload).success, true);
+  assert.equal(scans.rows[0][scans.columns.lot_num], '0260500');
+  assert.deepEqual(scans.formats, [{ rowNumber: 2,
+    columnNumber: scans.columns.lot_num + 1, format: '@' }]);
 }
 
 function scenario({ duplicateStatus = '', missingView = '', target = 2 } = {}) {

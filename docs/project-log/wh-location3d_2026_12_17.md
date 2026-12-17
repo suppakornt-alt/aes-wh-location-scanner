@@ -207,3 +207,52 @@
   device are pending.
 - Next: Push the backend and update the Apps Script web-app deployment version
   before checking the customer name in the live scanned result.
+
+## Open registration ABR layout update
+
+- Completed: Hide the scan-entry heading and instruction after a picking list
+  opens. Clear the redundant SKU prompt. Place the ABR title and return-to-scan
+  button in one toolbar aligned with the SKU cards' outer edges, including on
+  narrow screens. Keep action and validation status available when needed.
+- Decision: Do not add a SKU VOID control as part of this layout change.
+  Upstream base inactivation is an ABR-wide cancellation; an individual wrong
+  or failed tire needs a separate item-level VOID action and audit trail.
+- Changed files: `pages/consignment.html`, `js/consignment-registration.js`,
+  `css/consignment.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: Registration tests, JavaScript syntax checks, and
+  `git diff --check` passed. Visual review on the worker device remains pending.
+- Next: Agree the mechanism for ABR-wide VOID propagation after upstream
+  inactivation and the permission boundary for item-level corrections.
+
+## Picking-paper list customer name update
+
+- Completed: The `สร้างใบจัดสินค้า` list card now shows the customer name
+  snapshot under the ABR code instead of the internal VMI ID, matching the
+  registration result card. A missing source name has a clear fallback.
+- Decision: This is a display-only change. The card still opens the same ABR
+  by its immutable internal ID; no print content or backend mapping changed.
+- Changed files: `js/consignment.js`, `docs/UI_DESIGN.md`, `docs/VMI.md`,
+  and this log.
+- Verification: Registration test, JavaScript syntax checks, and
+  `git diff --check` passed. Live frontend review remains pending.
+- Next: Test the printable ABR card after frontend publication; separately
+  implement the agreed upstream-INACTIVE ABR-wide VOID flow.
+
+## Lot text and scanned-ABR cancellation clarification
+
+- Completed: Format the `lot_num` cell as plain text before each new scan row
+  write and keep the seven-digit Lot as a string. Added a local leading-zero
+  save check. Existing scan rows were not modified.
+- Decision: A front man must not void scanned tires individually after an
+  upstream change. The warehouse admin needs one ABR-wide action whose backend
+  blocks further work and marks all associated active scans and photos VOID
+  with audit metadata. This cascade remains planned; the current early cancel
+  action rejects ABRs with scans.
+- Changed files: `backend/consignment-registration.js`,
+  `tests/vmi-registration.test.js`, `docs/VMI.md`, `docs/TEST_PLAN.md`,
+  and this log.
+- Verification: Registration tests, JavaScript syntax checks, and
+  `git diff --check` passed. Live Sheets text type and
+  leading-zero round trip remain to be checked after deployment.
+- Next: Design the idempotent ABR-wide VOID and retry path before enabling
+  cancellation of scanned ABRs; confirm existing numeric Lot cells separately.

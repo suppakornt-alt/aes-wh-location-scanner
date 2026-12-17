@@ -210,7 +210,8 @@ a reason. The ABR remains visible as `VOID`; a still-frozen VMI base returns to
 the available list for a replacement ABR. The browser never deletes a row.
 
 `สร้างใบจัดสินค้า` lists printable ABRs and opens a separate A4 portrait
-preview page. The sheet is monochrome with a top-right Code 128 ABR barcode,
+preview page. Each list card shows the ABR code and customer name snapshot
+instead of the internal VMI ID. The sheet is monochrome with a top-right Code 128 ABR barcode,
 customer details, six product/Lot columns, note, and printer/preparer/accounting
 signature areas. The Print button appears below the preview and disappears in
 print output. The next print-layout iteration follows owner review.
@@ -219,8 +220,10 @@ For registration, the front man scans the ABR barcode printed on the picking
 list. Only an exact eligible match appears as a clickable `เลือกใบจัดสินค้า`
 result. The card shows the ABR code and customer name from the VMI snapshot,
 not the internal VMI identifier. Scanner Enter focuses that result without
-opening it. The front man
-clicks it and chooses a SKU. Each tire starts with
+opening it. The front man clicks it and chooses a SKU. Once the ABR is open,
+hide the scan-page heading and scan guidance. Put the return-to-scan button on
+the right edge of the SKU cards, beside the ABR code. Show status text only
+when an action needs feedback. Each tire starts with
 a sidewall-name check and CHECKED action, then a seven-digit Lot scan, an
 alphanumeric SN QR scan, required photos, and a one-tire Save. Wired scanners
 send Enter after each value; the active field handles it once and moves focus

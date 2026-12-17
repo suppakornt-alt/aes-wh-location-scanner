@@ -14,7 +14,8 @@ and ABR creation are implemented locally. The other five views are placeholders.
 - `listVmiAbrWork` reads `FROZEN` bases without an ABR and lists existing ABRs.
   It flags an existing ABR whose upstream base is now `INACTIVE` for review.
   Existing ABR summaries include the linked VMI customer-name snapshot for the
-  picking-list scan result; the worker sees that name instead of a base UUID.
+  picking-paper list and registration scan result; workers see that name
+  instead of a base UUID.
 - `getVmiBaseForAbr` rereads a frozen header and its product lines for a
   read-only officer review. `createVmiAbr` rechecks the frozen status and
   quotation version under a warehouse script lock, then enforces unique
@@ -96,8 +97,10 @@ and ABR creation are implemented locally. The other five views are placeholders.
   Lot. Count only completed saved tires toward the selected SKU's target;
   move to the next SKU when its target is met. One line may use multiple Lots.
   The Lot barcode is exactly seven digits and must remain text to preserve
-  leading zeroes. The SN QR supplies an alphanumeric serial value; its exact
-  length and allowed characters still need confirmation. The owner designated
+  leading zeroes. The backend formats each new `WH : VMI รายการสแกน.lot_num`
+  cell as plain text before writing the scanned string. Existing numeric Lot
+  cells are not silently rewritten. The SN QR supplies an alphanumeric serial
+  value; its exact length and allowed characters still need confirmation. The owner designated
   a company shared Drive folder for photos and confirms that the Apps Script
   account can add files. Verify that access with a real upload before release.
   Every active physical tire has a unique SN across VMI ABRs. Reject a new SN
@@ -143,6 +146,12 @@ tested with the live stock workbook, Sheets, shared Drive, or wired scanner.
   records and mark the affected ABR, scans, photos, QC, and publication job
   `VOID`. A replacement base starts a new cycle and requires a fresh scan.
   Corrections after publication need a separate design.
+  The warehouse admin must invoke one ABR-wide cancellation, never ask the
+  front man to void each tire. The eventual backend operation must block new
+  work immediately, update every related active item and photo with one reason,
+  actor, and timestamp, append audit history, and be safe to retry after a
+  partial Sheet write. This cascade is agreed behavior but is not implemented;
+  the current early ABR cancel action rejects any ABR with scan rows.
 
 ## Confirmed tab names and headers
 

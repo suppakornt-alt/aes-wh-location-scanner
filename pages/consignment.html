@@ -120,7 +120,8 @@
       <!-- One saved tire per cycle: sidewall CHECKED, Lot, SN, photos, Save. -->
       <section id="view-registration" class="app-view scroll-view" data-title="ลงทะเบียนสินค้า" hidden>
         <div class="page-wrap consignment-abr-wrap">
-          <div class="consignment-abr-heading"><div><h2>ลงทะเบียนสินค้า</h2><p>สแกนบาร์โค้ดบนใบจัดสินค้า แล้วเลือกใบจัดสินค้าที่พบ</p></div></div>
+          <!-- Scan guidance belongs to the entry step, not the open SKU list. -->
+          <div id="registration-entry-heading" class="consignment-abr-heading"><div><h2>ลงทะเบียนสินค้า</h2><p>สแกนบาร์โค้ดบนใบจัดสินค้า แล้วเลือกใบจัดสินค้าที่พบ</p></div></div>
           <p id="registration-status" class="consignment-abr-status" role="status"></p>
           <!-- A full ABR list is withheld until the printed picking-list code matches. -->
           <div id="registration-entry">
@@ -129,8 +130,10 @@
             <div id="registration-list" class="consignment-abr-list"></div>
           </div>
           <section id="registration-detail" hidden>
-            <button type="button" class="btn btn-ghost" id="registration-back">กลับไปสแกนใบจัดสินค้า</button>
-            <h3 id="registration-abr-title"></h3>
+            <div class="registration-detail-toolbar">
+              <h3 id="registration-abr-title"></h3>
+              <button type="button" class="btn btn-ghost" id="registration-back">กลับไปสแกนใบจัดสินค้า</button>
+            </div>
             <p class="registration-hint">เลือก SKU ก่อนเริ่มลงทะเบียนยางแต่ละเส้น</p>
             <div id="registration-skus" class="registration-sku-list"></div>
             <section id="registration-work" class="registration-work" hidden>

@@ -290,7 +290,11 @@ function saveVmiRegistrationItem(payload) {
       return { success: false, message: 'รูปภาพจำเป็นยังไม่ครบ กรุณาอัปโหลดให้ครบ 4 มุม' };
     }
     const now = new Date();
-    scans.sheet.getRange(scans.sheet.getLastRow() + 1, 1, 1, scans.width).setValues([vmiRow(scans, {
+    const nextScanRow = scans.sheet.getLastRow() + 1;
+    // Lot is an identifier, not a quantity. Format its destination as plain
+    // text before writing so a leading zero survives the Sheet round trip.
+    scans.sheet.getRange(nextScanRow, scans.columns.lot_num + 1).setNumberFormat('@');
+    scans.sheet.getRange(nextScanRow, 1, 1, scans.width).setValues([vmiRow(scans, {
       consignment_item_id: itemId, wh_abr_id: abrId, vmi_base_id: context.baseId,
       vmi_base_item_id: lineId, lot_num: lot, product_code_snapshot: line.code,
       product_name_snapshot: line.name,

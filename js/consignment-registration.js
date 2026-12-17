@@ -91,11 +91,14 @@ async function vmiRegistrationOpenAbr(abr) {
   vmiRegistration.detail = response.data;
   vmiRegistration.line = null;
   document.getElementById('registration-entry').hidden = true;
+  document.getElementById('registration-entry-heading').hidden = true;
   document.getElementById('registration-detail').hidden = false;
   document.getElementById('registration-work').hidden = true;
   document.getElementById('registration-abr-title').textContent = abr.abrNum;
   vmiRegistrationRenderSkus();
-  vmiRegistrationStatus('เลือก SKU ที่กำลังจัด');
+  // The ABR and SKU cards already explain this step. Keep the status area
+  // clear until an action needs feedback or validation.
+  vmiRegistrationStatus('');
 }
 
 function vmiRegistrationRenderSkus() {
@@ -343,6 +346,7 @@ function initVmiRegistration() {
     vmiRegistration.line = null;
     document.getElementById('registration-detail').hidden = true;
     document.getElementById('registration-entry').hidden = false;
+    document.getElementById('registration-entry-heading').hidden = false;
     abrScan.value = '';
     vmiRegistrationFilterPickingList();
     abrScan.focus();

@@ -72,8 +72,10 @@ async function loadAbrWork() {
   // upstream base are offered, and the backend repeats this guard on load.
   const printable = existing.filter(abr => abr.status !== 'VOID' && abr.baseStatus === 'FROZEN');
   if (!printable.length) pickingHost.append(abrNode('p', 'consignment-abr-empty', 'ยังไม่มี ABR ที่พร้อมพิมพ์'));
+  // The customer snapshot helps office staff identify the picking paper;
+  // the internal VMI ID is still used for lookup but is not useful on its card.
   printable.forEach(abr => renderAbrCard(pickingHost, abr.abrNum,
-    `VMI ${abr.baseId}`, 'เปิดใบจัดสินค้า', () => {
+    abr.customerName || 'ไม่พบชื่อลูกค้า', 'เปิดใบจัดสินค้า', () => {
       window.location.href = `consignment-picking-print.html?abrId=${encodeURIComponent(abr.abrId)}`;
     }));
   // Registration is intentionally offered only while the ABR is in its

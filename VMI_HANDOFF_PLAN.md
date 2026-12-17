@@ -189,7 +189,9 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   products and required quantities. The barcode is generated for print from
   the stored code; no barcode image needs to be stored in Sheets. Test it with
   the actual printer and scanner.
-- One WH operator opens registration and chooses an ABR from the list, then
+- One WH operator opens registration, scans the full ABR Code 128 barcode on
+  the printed picking list, and clicks the exact matching eligible picking
+  list. Scanner Enter focuses the result without opening it. The operator then
   selects a SKU from that ABR. For **each tire**, the operator compares the
   displayed product name with the sidewall and clicks CHECKED before scanning
   its Lot barcode. The Lot lookup must match the selected SKU product code;
@@ -273,7 +275,8 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
   `Product Name`, `Unit`, `Lot No.`, `Created Date`, `Input Amount`, `Ref Code`,
   `Location`, `Remaining`, and `Stock Age`. Live access, field types, and how
   ties or stale stock are shown remain to be checked in the WH project.
-- The front man opens the registration section, chooses an ABR, and sees its
+- The front man opens the registration section, scans the picking-list ABR
+  barcode, clicks its exact eligible result, and sees its
   SKU list. For each tire, select the SKU, compare its system product name to
   the tire sidewall, and click CHECKED before Lot scanning is enabled. Scan
   that tire's Lot barcode; the original `STOCK : By Lot` lookup identifies

@@ -79,8 +79,13 @@ and ABR creation are implemented locally. The other five views are placeholders.
   Signature zones follow for `ผู้พิมพ์` (verified email of the user who opens
   the print page), `ผู้จัด`, and `บัญชี`, with signature/date space. The Print
   button sits below the A4 preview and is omitted from paper output.
-- One front man chooses an ABR from the registration list and then a SKU from
-  that ABR. For **every tire**, compare the system product name with the
+- One front man scans the Code 128 barcode on the printed picking list into
+  the registration entry field. The decoded full ABR code filters the eligible
+  `CREATED` ABRs to one exact matching picking list; a partial or unknown code
+  shows no result. Enter focuses the result, and the worker clicks
+  `เลือกใบจัดสินค้า` to open it. The backend rechecks ABR eligibility when
+  opened. The worker then chooses a SKU from that ABR. For **every tire**,
+  compare the system product name with the
   sidewall and click CHECKED before scanning its Lot barcode. Look up that Lot
   in the original `STOCK : By Lot` and require its product code to match the
   selected SKU before scanning the SN QR. Capture four required photos and up

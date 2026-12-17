@@ -15,6 +15,38 @@ for (const [, id] of registrationUi.matchAll(/getElementById\('([^']+)'\)/g)) {
   assert.ok(consignmentHtml.includes(`id="${id}"`), `Missing registration element: ${id}`);
 }
 
+// A partial or wrong scan must never expose another picking list. Enter may
+// focus an exact match, but the worker still has to click that list.
+const scanInput = { value: '' };
+const scanStatus = { textContent: '' };
+const scanList = { children: [], replaceChildren() { this.children = []; }, append(card) { this.children.push(card); } };
+let resultFocused = false;
+const scanUi = vm.createContext({
+  document: { getElementById(id) {
+    return { 'registration-abr-scan': scanInput, 'registration-status': scanStatus,
+      'registration-list': scanList }[id];
+  } },
+  renderAbrCard(host, title) {
+    const card = { title, querySelector: () => ({ focus() { resultFocused = true; } }) };
+    host.append(card);
+    return card;
+  }
+});
+vm.runInContext(registrationUi, scanUi);
+vm.runInContext("renderVmiRegistrationAbrList([{ abrId: 'one', abrNum: 'ABR0811455879', baseId: 'base' }])", scanUi);
+assert.equal(scanList.children.length, 0);
+scanInput.value = 'ABR0811';
+vm.runInContext('vmiRegistrationFilterPickingList(true)', scanUi);
+assert.equal(scanList.children.length, 0);
+scanInput.value = 'ABR9999999999';
+vm.runInContext('vmiRegistrationFilterPickingList(true)', scanUi);
+assert.equal(scanList.children.length, 0);
+scanInput.value = ' abr0811455879 ';
+vm.runInContext('vmiRegistrationFilterPickingList(true)', scanUi);
+assert.equal(scanList.children.length, 1);
+assert.equal(scanList.children[0].title, 'ABR0811455879');
+assert.equal(resultFocused, true);
+
 function table(headers, rows = []) {
   const columns = Object.fromEntries(headers.map((name, index) => [name, index]));
   const result = { columns, width: headers.length, rows };

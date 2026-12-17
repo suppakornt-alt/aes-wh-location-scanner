@@ -47,7 +47,8 @@ The third area is `ระบบฝากขาย`, a frontline consignment work
 products are sent to a customer warehouse. Its authenticated, mobile-friendly
 navigation shell is present. The ABR section now reads frozen VMI bases and
 creates warehouse ABRs and opens a separate A4 picking-paper preview. Item
-registration now handles ABR/SKU selection, wired Lot and SN scans, per-tire
+registration now handles picking-list barcode lookup, ABR/SKU selection,
+wired Lot and SN scans, per-tire
 photos, and one-tire saves. QC, departure, and publication status remain
 placeholders. The module reuses the same internal
 sign-in session. See `docs/VMI.md` for the current implementation boundary.

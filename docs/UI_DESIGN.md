@@ -200,7 +200,8 @@ follow the agreed order:
 Each stage has its own navigable page view. `จัดการใบยืม` lists eligible frozen
 VMI bases and saved ABRs, opens read-only source product lines, and accepts the
 ERP ABR code and a whole-ABR picking note. `สร้างใบจัดสินค้า` opens the live
-print preview. Registration now opens a live ABR/SKU list and a one-tire form.
+print preview. Registration starts with a picking-list barcode scan, then
+opens the matching ABR's SKU list and a one-tire form.
 QC, departure, and publication show a gray `เร็ว ๆ นี้` state and perform no
 business writes.
 
@@ -214,7 +215,10 @@ customer details, six product/Lot columns, note, and printer/preparer/accounting
 signature areas. The Print button appears below the preview and disappears in
 print output. The next print-layout iteration follows owner review.
 
-For registration, the front man chooses an ABR and SKU. Each tire starts with
+For registration, the front man scans the ABR barcode printed on the picking
+list. Only an exact eligible match appears as a clickable `เลือกใบจัดสินค้า`
+result. Scanner Enter focuses that result without opening it. The front man
+clicks it and chooses a SKU. Each tire starts with
 a sidewall-name check and CHECKED action, then a seven-digit Lot scan, an
 alphanumeric SN QR scan, required photos, and a one-tire Save. Wired scanners
 send Enter after each value; the active field handles it once and moves focus

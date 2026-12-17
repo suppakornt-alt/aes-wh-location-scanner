@@ -237,6 +237,11 @@ function switchConsignmentView(viewName) {
   document.getElementById('page-title').textContent = selectedView.dataset.title;
   selectedView.scrollTo({ top: 0 });
   closeConsignmentSidebar();
+  // Put the wired scanner at the picking-list field when registration opens.
+  // Preserve focus on the active tire form when an ABR is already open.
+  if (viewName === 'registration' && !document.getElementById('registration-entry').hidden) {
+    document.getElementById('registration-abr-scan').focus();
+  }
 }
 
 function wireConsignmentShell() {

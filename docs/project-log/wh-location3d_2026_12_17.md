@@ -169,3 +169,23 @@
 4. Build the picking paper after ABR integration is verified.
 5. Ask the owner for the exact ABR numeric suffix pattern before the picking
    paper and scanner validation are finalized.
+
+## Registration picking-list barcode entry update
+
+- Completed: Replaced the open registration ABR list with a barcode input.
+  A full printed ABR code exposes one clickable `เลือกใบจัดสินค้า` result;
+  blank, partial, and unknown codes expose none. Scanner Enter focuses the
+  result without selecting it. The existing SKU and one-tire flow follows.
+- Decision: Match the stored ABR code exactly after trimming whitespace and
+  ignoring letter case. Continue to use the existing eligible ABR list and
+  backend status checks. No Sheet columns or backend actions changed.
+- Changed files: `pages/consignment.html`, `js/consignment-registration.js`,
+  `js/consignment.js`,
+  `css/consignment.css`, `tests/vmi-registration.test.js`, `README.md`,
+  `docs/VMI.md`, `docs/UI_DESIGN.md`, `docs/TEST_PLAN.md`,
+  `VMI_HANDOFF_PLAN.md`, and this log.
+- Verification: Local registration lookup and existing save scenarios passed;
+  JavaScript syntax checks and `git diff --check` passed. Live wired scanner
+  and mobile layout remain to be checked after GitHub publication.
+- Blocker: None for this UI change. Next: Check a printed ABR barcode with
+  the wired scanner, then continue the registration and QC workflow.

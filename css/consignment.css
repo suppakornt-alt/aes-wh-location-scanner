@@ -132,6 +132,19 @@
 .consignment-abr-form .btn { justify-self: start; margin-top: 8px; }
 
 /* Registration keeps the ABR, SKU, scan, and photo steps readable on phones. */
+#registration-entry { max-width: 800px; }
+#registration-entry label { display: block; margin: 0 0 8px; font-weight: 600; }
+#registration-abr-scan {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+#registration-list { margin-top: 14px; }
 #registration-detail { margin-top: 20px; }
 #registration-abr-title { margin-top: 18px; }
 .registration-hint { color: var(--text-muted); }

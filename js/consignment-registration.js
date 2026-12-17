@@ -10,7 +10,8 @@ const VMI_REG_PHOTO_FIELDS = [
 ];
 const vmiRegistration = {
   abr: null, detail: null, line: null, itemId: null, saveRequestId: null,
-  checked: false, lot: '', serial: '', busy: false, photos: new Map(), urls: []
+  checked: false, lot: '', serial: '', busy: false, photos: new Map(), urls: [],
+  availableAbrs: []
 };
 
 function vmiRegistrationStatus(message) {
@@ -51,14 +52,29 @@ function vmiRegistrationResetDraft() {
 }
 
 function renderVmiRegistrationAbrList(abrs) {
+  vmiRegistration.availableAbrs = abrs;
+  vmiRegistrationFilterPickingList();
+}
+
+function vmiRegistrationFilterPickingList(focusResult = false) {
   const host = document.getElementById('registration-list');
+  const code = document.getElementById('registration-abr-scan').value.trim().toUpperCase();
   host.replaceChildren();
-  if (!abrs.length) {
-    host.append(abrNode('p', 'consignment-abr-empty', 'ยังไม่มี ABR ที่พร้อมลงทะเบียน'));
+  // The printed barcode contains the complete ABR code. Show a clickable
+  // picking list only for an exact eligible match, never a partial code.
+  if (!code) {
+    vmiRegistrationStatus('สแกนบาร์โค้ดบนใบจัดสินค้า แล้วกด Enter');
     return;
   }
-  abrs.forEach(abr => renderAbrCard(host, abr.abrNum, `VMI ${abr.baseId}`,
-    'เลือก ABR', () => vmiRegistrationOpenAbr(abr)));
+  const abr = vmiRegistration.availableAbrs.find(item => item.abrNum.toUpperCase() === code);
+  if (!abr) {
+    vmiRegistrationStatus('ไม่พบใบจัดสินค้าที่พร้อมลงทะเบียนสำหรับรหัสนี้');
+    return;
+  }
+  const card = renderAbrCard(host, abr.abrNum, `VMI ${abr.baseId}`,
+    'เลือกใบจัดสินค้า', () => vmiRegistrationOpenAbr(abr));
+  vmiRegistrationStatus(`พบใบจัดสินค้า ${abr.abrNum} · กดเลือกเพื่อดำเนินการ`);
+  if (focusResult) card.querySelector('button').focus();
 }
 
 async function vmiRegistrationOpenAbr(abr) {
@@ -72,7 +88,7 @@ async function vmiRegistrationOpenAbr(abr) {
   vmiRegistration.abr = abr;
   vmiRegistration.detail = response.data;
   vmiRegistration.line = null;
-  document.getElementById('registration-list').hidden = true;
+  document.getElementById('registration-entry').hidden = true;
   document.getElementById('registration-detail').hidden = false;
   document.getElementById('registration-work').hidden = true;
   document.getElementById('registration-abr-title').textContent = abr.abrNum;
@@ -309,14 +325,25 @@ async function vmiRegistrationSave() {
 }
 
 function initVmiRegistration() {
+  const abrScan = document.getElementById('registration-abr-scan');
+  abrScan.addEventListener('input', () => vmiRegistrationFilterPickingList());
+  // Wired scanners append Enter. Keep selection deliberate by focusing the
+  // matching result rather than opening it automatically.
+  abrScan.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    vmiRegistrationFilterPickingList(true);
+  });
   document.getElementById('registration-back').addEventListener('click', () => {
     if (!vmiRegistrationCanLeave()) return;
     vmiRegistration.abr = null;
     vmiRegistration.detail = null;
     vmiRegistration.line = null;
     document.getElementById('registration-detail').hidden = true;
-    document.getElementById('registration-list').hidden = false;
-    vmiRegistrationStatus('เลือก ABR ที่ต้องการลงทะเบียน');
+    document.getElementById('registration-entry').hidden = false;
+    abrScan.value = '';
+    vmiRegistrationFilterPickingList();
+    abrScan.focus();
   });
   document.getElementById('registration-checked').addEventListener('click', vmiRegistrationChecked);
   document.getElementById('registration-lot').addEventListener('keydown', event => {

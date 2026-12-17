@@ -210,6 +210,7 @@ completed-photo progress bar during the four to six image uploads. A saved
 PASSED result shows brief confirmation and returns focus to the empty SN box;
 a saved FAILED result keeps the tire open for replacement. Departure and publication remain
 gray `เร็ว ๆ นี้` states and perform no business writes.
+Saving QC displays a centered blocking loader until the response is handled.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
 admin. The admin confirms and enters a reason. The backend VOIDs the ABR and

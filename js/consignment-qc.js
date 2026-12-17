@@ -156,6 +156,12 @@ async function vmiQcSave(result) {
   vmiQc.requestResult = result;
   vmiQc.busy = true;
   vmiQcStatus('กำลังบันทึก QC...');
+  // A blocking center dialog prevents a second click or navigation while the
+  // Sheet write (and FAILED item refresh) is still in progress.
+  Swal.fire({ title: 'กำลังบันทึก QC...', allowOutsideClick: false,
+    allowEscapeKey: false, showConfirmButton: false,
+    didOpen: () => Swal.showLoading() });
+  let savedResult = null;
   try {
     const response = await safeFetch('saveVmiQcItem', {
       itemId: vmiQc.item.itemId, serial: vmiQc.item.serial,
@@ -171,23 +177,25 @@ async function vmiQcSave(result) {
       document.getElementById('qc-detail').hidden = true;
       const serialInput = document.getElementById('qc-serial');
       serialInput.value = '';
-      serialInput.focus();
       vmiQcStatus('บันทึกผล PASSED แล้ว · สแกน SN เส้นถัดไป');
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success',
-        title: 'บันทึกผล PASSED แล้ว', showConfirmButton: false, timer: 2200 });
-      return;
+    } else {
+      // A failed tire stays open so the QC manager can replace that item.
+      const fresh = await safeFetch('getVmiQcItem', { serial: vmiQc.item.serial });
+      if (!fresh?.success) throw new Error('บันทึกแล้ว แต่โหลดข้อมูลล่าสุดไม่สำเร็จ กรุณาสแกนใหม่');
+      vmiQcRender(fresh.data);
+      vmiQcStatus('บันทึกผล FAILED แล้ว · กดเปลี่ยนชิ้นสินค้าเมื่อต้องการเส้นใหม่');
     }
-    // A failed tire stays open so the QC manager can replace that item.
-    const fresh = await safeFetch('getVmiQcItem', { serial: vmiQc.item.serial });
-    if (!fresh?.success) throw new Error('บันทึกแล้ว แต่โหลดข้อมูลล่าสุดไม่สำเร็จ กรุณาสแกนใหม่');
-    vmiQcRender(fresh.data);
-    vmiQcStatus('บันทึกผล FAILED แล้ว · กดเปลี่ยนชิ้นสินค้าเมื่อต้องการเส้นใหม่');
-    Swal.fire({ toast: true, position: 'top-end', icon: 'success',
-      title: 'บันทึกผล FAILED แล้ว', showConfirmButton: false, timer: 2200 });
+    savedResult = result;
   } catch (error) {
     vmiQcStatus(error.message);
   } finally {
+    Swal.close();
     vmiQc.busy = false;
+  }
+  if (savedResult) {
+    Swal.fire({ toast: true, position: 'top-end', icon: 'success',
+      title: `บันทึกผล ${savedResult} แล้ว`, showConfirmButton: false, timer: 2200 });
+    if (savedResult === 'PASSED') document.getElementById('qc-serial').focus();
   }
 }
 

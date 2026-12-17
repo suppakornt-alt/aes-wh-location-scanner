@@ -365,6 +365,15 @@
 - Known risk: Browser behavior still needs review on the QC scanner device.
 - Next: Synchronize frontend and confirm the PASS-to-next-SN flow in the browser.
 
+## QC save loading state
+
+- Completed: Added a centered blocking loader during the QC Sheet write and
+  FAILED item refresh. It closes on success or error before further input.
+- Changed files: `js/consignment-qc.js`, `docs/UI_DESIGN.md`, and this log.
+- Verification: JavaScript syntax and diff whitespace checks.
+- Known risk: Browser behavior remains to be reviewed on the QC device.
+- Next: Synchronize frontend and confirm the loader covers the full save.
+
 ## Office add-location modal visibility
 
 - Completed: Restored the office page's own modal layout, input controls, and

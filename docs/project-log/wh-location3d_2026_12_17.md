@@ -355,6 +355,16 @@
 - Known risk: Browser and live upload behavior still need worker-device review.
 - Next: Synchronize frontend and check sequential QC entry and upload progress.
 
+## QC save confirmation
+
+- Completed: A saved PASSED result now confirms success and returns to the
+  empty, focused SN box. A saved FAILED result confirms success and keeps the
+  tire open so the manager can choose replacement.
+- Changed files: `js/consignment-qc.js`, `docs/UI_DESIGN.md`, and this log.
+- Verification: JavaScript syntax and diff whitespace checks.
+- Known risk: Browser behavior still needs review on the QC scanner device.
+- Next: Synchronize frontend and confirm the PASS-to-next-SN flow in the browser.
+
 ## Office add-location modal visibility
 
 - Completed: Restored the office page's own modal layout, input controls, and

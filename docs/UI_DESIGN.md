@@ -206,7 +206,9 @@ print preview. Registration starts with a picking-list barcode scan, then
 opens the matching ABR's SKU list and a one-tire form.
 QC now opens an SN-driven tire checklist one field at a time. An optional blank
 field has a `ข้าม` action to reveal the next reading. Registration shows a
-completed-photo progress bar during the four to six image uploads. Departure and publication remain
+completed-photo progress bar during the four to six image uploads. A saved
+PASSED result shows brief confirmation and returns focus to the empty SN box;
+a saved FAILED result keeps the tire open for replacement. Departure and publication remain
 gray `เร็ว ๆ นี้` states and perform no business writes.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse

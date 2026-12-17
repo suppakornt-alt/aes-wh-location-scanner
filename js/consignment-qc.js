@@ -163,9 +163,27 @@ async function vmiQcSave(result) {
       note: document.getElementById('qc-note').value.trim(), measurements
     });
     if (!response?.success) throw new Error(response?.message || 'บันทึก QC ไม่สำเร็จ');
+    if (result === 'PASSED') {
+      // A confirmed pass finishes this tire's QC cycle and returns the wired
+      // scanner to the SN box for the next tire.
+      vmiQc.item = null;
+      vmiQc.dirty = false;
+      document.getElementById('qc-detail').hidden = true;
+      const serialInput = document.getElementById('qc-serial');
+      serialInput.value = '';
+      serialInput.focus();
+      vmiQcStatus('บันทึกผล PASSED แล้ว · สแกน SN เส้นถัดไป');
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success',
+        title: 'บันทึกผล PASSED แล้ว', showConfirmButton: false, timer: 2200 });
+      return;
+    }
+    // A failed tire stays open so the QC manager can replace that item.
     const fresh = await safeFetch('getVmiQcItem', { serial: vmiQc.item.serial });
     if (!fresh?.success) throw new Error('บันทึกแล้ว แต่โหลดข้อมูลล่าสุดไม่สำเร็จ กรุณาสแกนใหม่');
     vmiQcRender(fresh.data);
+    vmiQcStatus('บันทึกผล FAILED แล้ว · กดเปลี่ยนชิ้นสินค้าเมื่อต้องการเส้นใหม่');
+    Swal.fire({ toast: true, position: 'top-end', icon: 'success',
+      title: 'บันทึกผล FAILED แล้ว', showConfirmButton: false, timer: 2200 });
   } catch (error) {
     vmiQcStatus(error.message);
   } finally {

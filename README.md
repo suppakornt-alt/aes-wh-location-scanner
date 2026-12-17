@@ -60,6 +60,15 @@ folder. The Apps Script manifest includes the Drive scope; after pushing,
 authorize that scope and deploy a new web-app version before testing uploads.
 Do not put the folder URL or ID in the repository.
 
+For warehouse ABR cancellation, set `VMI_VOID_ADMIN_EMAILS` in the same Script
+Properties to a comma-separated list of authorized warehouse-admin emails.
+Without it, the cancel action is hidden and the backend denies cancellation.
+Before deploying the current registration backend, add the row-1 header
+`product_type_snapshot` to `WH : VMI รายการสแกน` immediately after
+`product_name_snapshot`; see `docs/VMI.md`. The warehouse-admin cancel action
+can VOID scanned items and photos in one retryable operation. It does not
+cancel a departed or published ABR or an ABR with QC rows.
+
 To open Google's Drive authorization dialog, select `authorizeVmiPhotoDrive`
 in the Apps Script editor's function dropdown and click **Run** while signed
 in as the deploying account. Approve the requested permissions. The helper

@@ -186,8 +186,11 @@ key rules are:
 
 The VMI ABR stage also provides `listVmiAbrWork`, `getVmiBaseForAbr`,
 `createVmiAbr`, and `voidVmiAbr`. `voidVmiAbr` requires a reason, accepts only
-`CREATED` ABRs without scan rows, preserves the ABR as `VOID`, and writes a
-status-history event. A frozen base with only VOID ABRs may receive a new ABR
+`CREATED` ABRs, and requires the actor in `VMI_VOID_ADMIN_EMAILS`. It marks the
+ABR `VOID` first, then all related active scans, photos, and unpublished jobs;
+the final status-history event marks a completed cascade. An interrupted
+cascade is resumable by an authorized admin. Departed, published, and QC-row
+ABRs are rejected before mutation. A frozen base with only VOID ABRs may receive a new ABR
 linked through `replaces_wh_abr_id`; prior ABR codes are never reused.
 
 The Apps Script router currently exposes these actions after authentication:
@@ -237,7 +240,9 @@ than the source line target. Each saved tire needs four uploaded views (inner
 SN, front, two sides); up to two extra views are optional. Failed uploads leave
 that tire incomplete. Save request IDs make retries idempotent and repair a
 missing `ITEM_REGISTERED` history event. QT tabs remain
-read-only. Early ABR cancellation remains blocked once any scan row exists.
+read-only. Each scan copies `product_type_snapshot` from the frozen QT item;
+the new Sheet header is required before deployment. An ABR-wide admin VOID
+preserves all physical rows and files for audit.
 
 ## Known gaps
 

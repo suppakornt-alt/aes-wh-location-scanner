@@ -261,14 +261,18 @@ existing PENDING/COMPLETED statuses and could allow duplicate deductions.
 
 ## DEC-026 — Preserve and replace cancelled ABRs
 
-**Decision:** A `CREATED` ABR with no scan rows may be cancelled with a required
-reason. Keep its row as `VOID` with actor, timestamp and history event. A
-still-`FROZEN` base may then receive a new ABR; the new row references the
-most recent VOID ABR through `replaces_wh_abr_id`. Previously used ABR codes
-stay reserved. ABRs with scans or later statuses require a separate workflow.
+**Decision:** A warehouse admin named in `VMI_VOID_ADMIN_EMAILS` may cancel a
+`CREATED` ABR with a required reason, including after scans. Mark the ABR VOID
+first to block further work; then VOID linked scan, photo, and unpublished job
+rows. Write `ABR_VOIDED` history last so a failed cascade is visible and can
+be resumed without duplicating records. A still-`FROZEN` base may then receive
+a new ABR linked through `replaces_wh_abr_id`, but only after the final VOID
+event confirms the prior cascade is complete. Previously used ABR codes stay
+reserved. Departed, published, and QC-row ABRs need separate correction flows.
 
-**Reason:** An officer can correct a mistaken ERP ABR entry without erasing
-the original record or silently reassigning physical warehouse work.
+**Reason:** One warehouse-admin action removes the whole physical batch from
+active work while preserving the original evidence. The front man must not
+cancel tires individually after an upstream change.
 
 ## DEC-027 — Register VMI physical tires individually
 
@@ -284,3 +288,14 @@ SN uniqueness, quantity, and photo set under the warehouse script lock.
 **Reason:** An incorrect VOID scan must be correctable without losing its
 history. Per-tire saves keep completed work available after a phone refresh
 and avoid retaining a full ABR's images in browser memory.
+
+## DEC-028 — Snapshot the source product type on each VMI scan
+
+**Decision:** Put `product_type_snapshot` after `product_name_snapshot` in
+`WH : VMI รายการสแกน` and copy it from the linked frozen QT item at Save.
+Keep `product_mode_snapshot` separate. Existing scan rows need a reviewed
+backfill before QC uses this field.
+
+**Reason:** Tire subtypes can share one QC checklist while a future wheel
+product requires a different checklist. The physical scan must retain the
+source type even if upstream product data later changes.

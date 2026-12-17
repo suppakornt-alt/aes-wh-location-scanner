@@ -5,7 +5,9 @@ const VMI_ABR_SHEETS = Object.freeze({
   LINES: 'QT : VMI ข้อมูลสินค้า',
   ABR: 'WH : VMI เอกสาร ABR',
   HISTORY: 'WH : VMI ประวัติสถานะ',
-  SCANS: 'WH : VMI รายการสแกน'
+  SCANS: 'WH : VMI รายการสแกน',
+  PHOTOS: 'WH : VMI รูปภาพ',
+  PUBLICATION: 'WH : VMI ส่ง Supabase'
 });
 
 const VMI_BASE_HEADERS = ['vmi_base_id', 'mou_code', 'quotation_number_snapshot',
@@ -19,6 +21,16 @@ const VMI_ABR_HEADERS = ['wh_abr_id', 'vmi_base_id', 'abr_num', 'replaces_wh_abr
 const VMI_HISTORY_HEADERS = ['event_id', 'wh_abr_id', 'vmi_base_id', 'entity_type',
   'entity_id', 'event_type', 'from_status', 'to_status', 'reason', 'request_id',
   'occurred_at', 'occurred_by'];
+const VMI_VOID_CHILD_HEADERS = ['wh_abr_id', 'status', 'voided_at', 'voided_by',
+  'void_reason', 'updated_at', 'updated_by'];
+
+// Only the warehouse admin allowlist may cancel an ABR. This is checked by
+// the backend on every cancel request; hiding the browser button is secondary.
+function vmiCanVoidAbr() {
+  const actor = getCurrentUserEmail().toLowerCase();
+  const configured = PropertiesService.getScriptProperties().getProperty('VMI_VOID_ADMIN_EMAILS') || '';
+  return configured.split(',').some(email => email.trim().toLowerCase() === actor);
+}
 
 function openVmiStaging() {
   const id = PropertiesService.getScriptProperties().getProperty('VMI_SPREADSHEET_ID');
@@ -115,12 +127,10 @@ function listVmiAbrWork() {
   const ss = openVmiStaging();
   const bases = readVmiTable(ss, VMI_ABR_SHEETS.BASE, VMI_BASE_HEADERS);
   const abrs = readVmiTable(ss, VMI_ABR_SHEETS.ABR, VMI_ABR_HEADERS);
-  // A CREATED ABR with physical scan rows is no longer eligible for the early
-  // cancel action, even though its later lifecycle status is not defined yet.
+  // Keep scan presence visible for the office list; cancellation itself now
+  // handles the whole batch instead of refusing scanned ABRs.
   const scans = readVmiTable(ss, VMI_ABR_SHEETS.SCANS, ['wh_abr_id']);
   const scannedAbrs = new Set(scans.rows.map(row => vmiText(scans, row, 'wh_abr_id')));
-  const linked = new Set(abrs.rows.filter(row => vmiText(abrs, row, 'status') !== 'VOID')
-    .map(row => vmiText(abrs, row, 'vmi_base_id')));
   const baseStatus = new Map(bases.rows.map(row => [vmiText(bases, row, 'vmi_base_id'), vmiText(bases, row, 'status')]));
   // Resolve the customer from the linked VMI snapshot so the registration
   // picker can identify the printed document without exposing a base UUID.
@@ -128,9 +138,20 @@ function listVmiAbrWork() {
     vmiText(bases, row, 'vmi_base_id'), vmiText(bases, row, 'customer_name_snapshot')
   ]));
   const zone = ss.getSpreadsheetTimeZone();
+  // A VOID event is written last. Its absence exposes an interrupted cascade
+  // as resumable work to the warehouse admin after a page refresh.
+  const voided = abrs.rows.some(row => vmiText(abrs, row, 'status') === 'VOID');
+  const history = voided ? readVmiTable(ss, VMI_ABR_SHEETS.HISTORY, VMI_HISTORY_HEADERS) : null;
+  const completedVoids = new Set(history ? history.rows
+    .filter(row => vmiText(history, row, 'event_type') === 'ABR_VOIDED')
+    .map(row => vmiText(history, row, 'wh_abr_id')) : []);
+  const linked = new Set(abrs.rows.filter(row => vmiText(abrs, row, 'status') !== 'VOID'
+    || !completedVoids.has(vmiText(abrs, row, 'wh_abr_id')))
+    .map(row => vmiText(abrs, row, 'vmi_base_id')));
   return {
     success: true,
     data: {
+      canVoid: vmiCanVoidAbr(),
       available: bases.rows.filter(row => vmiText(bases, row, 'status') === 'FROZEN'
         && vmiText(bases, row, 'vmi_base_id') && !linked.has(vmiText(bases, row, 'vmi_base_id')))
         .map(row => vmiBaseSummary(bases, row, zone)),
@@ -138,6 +159,9 @@ function listVmiAbrWork() {
         .map(row => ({ ...vmiAbrSummary(abrs, row),
           hasScans: scannedAbrs.has(vmiText(abrs, row, 'wh_abr_id')),
           customerName: baseCustomerName.get(vmiText(abrs, row, 'vmi_base_id')) || '',
+          voidPending: vmiText(abrs, row, 'status') === 'VOID'
+            && !completedVoids.has(vmiText(abrs, row, 'wh_abr_id')),
+          voidReason: vmiText(abrs, row, 'void_reason'),
           baseStatus: baseStatus.get(vmiText(abrs, row, 'vmi_base_id')) || 'UNKNOWN' }))
     }
   };
@@ -217,7 +241,13 @@ function createVmiAbr(payload) {
       return { success: false, message: 'เอกสาร VMI ไม่มีรายการสินค้า' };
     }
     const priorForBase = abrs.rows.filter(row => vmiText(abrs, row, 'vmi_base_id') === baseId);
-    if (priorForBase.some(row => vmiText(abrs, row, 'status') !== 'VOID')) {
+    // Do not release the source for a replacement while any prior ABR's
+    // cross-Sheet VOID cascade is still missing its final history event.
+    const completedVoids = new Set(history.rows
+      .filter(row => vmiText(history, row, 'event_type') === 'ABR_VOIDED')
+      .map(row => vmiText(history, row, 'wh_abr_id')));
+    if (priorForBase.some(row => vmiText(abrs, row, 'status') !== 'VOID'
+      || !completedVoids.has(vmiText(abrs, row, 'wh_abr_id')))) {
       return { success: false, message: 'เอกสาร VMI นี้มี ABR แล้ว กรุณาโหลดรายการใหม่' };
     }
     if (abrs.rows.some(row => vmiText(abrs, row, 'abr_num').toUpperCase() === abrNum.toUpperCase())) {
@@ -245,9 +275,13 @@ function createVmiAbr(payload) {
   }
 }
 
-// Cancel only a newly created ABR. The old row is never deleted, and the
-// scanner guard prevents accidentally releasing a base with physical work.
+// One admin cancellation invalidates the whole ABR cycle. Write the ABR VOID
+// first to block scanners, then cascade across linked rows; the final event
+// marks completion and lets a later request resume an interrupted cascade.
 function voidVmiAbr(payload) {
+  if (!vmiCanVoidAbr()) {
+    return { success: false, message: 'เฉพาะผู้ดูแลคลังที่ได้รับสิทธิ์เท่านั้นที่ยกเลิกใบยืมได้' };
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -258,7 +292,7 @@ function voidVmiAbr(payload) {
       return { success: false, message: 'กรุณาระบุเหตุผลยกเลิก (ไม่เกิน 500 ตัวอักษร)' };
     }
     const ss = openVmiStaging();
-    const abrs = readVmiTable(ss, VMI_ABR_SHEETS.ABR, VMI_ABR_HEADERS);
+    const abrs = readVmiTable(ss, VMI_ABR_SHEETS.ABR, [...VMI_ABR_HEADERS, 'departed_at']);
     const history = readVmiTable(ss, VMI_ABR_SHEETS.HISTORY, VMI_HISTORY_HEADERS);
     const matches = abrs.rows.map((row, index) => ({ row, index }))
       .filter(entry => vmiText(abrs, entry.row, 'wh_abr_id') === abrId);
@@ -267,36 +301,81 @@ function voidVmiAbr(payload) {
     const actor = getCurrentUserEmail();
     const status = vmiText(abrs, row, 'status');
     const baseId = vmiText(abrs, row, 'vmi_base_id');
+    if (status !== 'CREATED' && status !== 'VOID') {
+      return { success: false, message: 'ใบยืมนี้พ้นขั้นตอนที่ยกเลิกได้ กรุณาให้ผู้ดูแลตรวจสอบ' };
+    }
     if (status === 'VOID') {
-      // If the first response was lost after the row write, repair the event
-      // only for the same actor and reason; a new reason cannot rewrite audit.
-      if (vmiText(abrs, row, 'voided_by') !== actor || vmiText(abrs, row, 'void_reason') !== reason) {
+      // Preserve the first cancellation's audit fields on every retry, even
+      // if a different authorized admin resumes after an interrupted write.
+      if (vmiText(abrs, row, 'void_reason') !== reason) {
         return { success: false, message: 'ใบยืมนี้ถูกยกเลิกแล้ว กรุณาโหลดรายการใหม่' };
       }
-      ensureVmiAbrVoidedEvent(history, abrId, baseId, requestId,
-        vmiCell(abrs, row, 'voided_at'), actor, reason);
-      return { success: true, data: { abrId, status: 'VOID' } };
     }
-    if (status !== 'CREATED') {
-      return { success: false, message: 'ยกเลิกได้เฉพาะใบยืมที่ยังไม่เริ่มลงทะเบียนสินค้า' };
+    // Preflight every downstream tab before changing the ABR. A published
+    // batch or an unimplemented QC row must use its own correction workflow.
+    const scans = readVmiTable(ss, VMI_ABR_SHEETS.SCANS, VMI_VOID_CHILD_HEADERS);
+    const photos = readVmiTable(ss, VMI_ABR_SHEETS.PHOTOS, VMI_VOID_CHILD_HEADERS);
+    const jobs = readVmiTable(ss, VMI_ABR_SHEETS.PUBLICATION,
+      [...VMI_VOID_CHILD_HEADERS, 'published_at']);
+    if (jobs.rows.some(job => vmiText(jobs, job, 'wh_abr_id') === abrId
+      && (vmiCell(jobs, job, 'published_at') || vmiText(jobs, job, 'status') === 'PUBLISHED'))
+      || vmiCell(abrs, row, 'departed_at')) {
+      return { success: false, message: 'ใบยืมออกจากคลังหรือส่งข้อมูลแล้ว ต้องใช้ขั้นตอนแก้ไขหลังส่ง' };
     }
-    const scans = readVmiTable(ss, VMI_ABR_SHEETS.SCANS, ['wh_abr_id']);
-    if (scans.rows.some(scan => vmiText(scans, scan, 'wh_abr_id') === abrId)) {
-      return { success: false, message: 'มีรายการสแกนแล้ว กรุณาให้ผู้ดูแลตรวจสอบก่อนยกเลิก' };
+    const qcSheet = ss.getSheetByName('WH : VMI QC');
+    if (qcSheet && qcSheet.getLastRow() > 1) {
+      const qc = readVmiTable(ss, 'WH : VMI QC', ['wh_abr_id']);
+      if (qc.rows.some(entry => vmiText(qc, entry, 'wh_abr_id') === abrId)) {
+        return { success: false, message: 'พบข้อมูล QC ที่ยังไม่มีขั้นตอน VOID กรุณาให้ผู้ดูแลตรวจสอบ' };
+      }
     }
-    const now = new Date();
-    const next = row.slice();
-    const updates = { status: 'VOID', voided_at: now, voided_by: actor,
-      void_reason: reason, updated_at: now, updated_by: actor,
-      record_version: Number(vmiCell(abrs, row, 'record_version') || 0) + 1 };
-    Object.keys(updates).forEach(name => { next[abrs.columns[name]] = updates[name]; });
-    abrs.sheet.getRange(index + 2, 1, 1, abrs.width).setValues([next]);
-    // The same request repairs history if this second Sheet write fails.
-    ensureVmiAbrVoidedEvent(history, abrId, baseId, requestId, now, actor, reason);
-    return { success: true, data: { abrId, status: 'VOID' } };
+    const at = status === 'VOID' ? vmiCell(abrs, row, 'voided_at') : new Date();
+    const voidActor = status === 'VOID' ? vmiText(abrs, row, 'voided_by') : actor;
+    if (status !== 'VOID') {
+      const next = row.slice();
+      const updates = { status: 'VOID', voided_at: at, voided_by: voidActor,
+        void_reason: reason, updated_at: at, updated_by: voidActor,
+        record_version: Number(vmiCell(abrs, row, 'record_version') || 0) + 1 };
+      Object.keys(updates).forEach(name => { next[abrs.columns[name]] = updates[name]; });
+      abrs.sheet.getRange(index + 2, 1, 1, abrs.width).setValues([next]);
+      SpreadsheetApp.flush();
+    }
+    const itemCount = vmiVoidLinkedRows(scans, abrId, at, voidActor, reason);
+    const photoCount = vmiVoidLinkedRows(photos, abrId, at, voidActor, reason);
+    const jobCount = vmiVoidLinkedRows(jobs, abrId, at, voidActor, reason);
+    ensureVmiAbrVoidedEvent(history, abrId, baseId, requestId, at, voidActor, reason);
+    return { success: true, data: { abrId, status: 'VOID', itemCount, photoCount, jobCount } };
   } finally {
     lock.releaseLock();
   }
+}
+
+function vmiVoidLinkedRows(table, abrId, at, actor, reason) {
+  let changed = 0;
+  let batchStart = -1;
+  let batch = [];
+  const flushBatch = () => {
+    if (batch.length) table.sheet.getRange(batchStart + 2, 1, batch.length, table.width)
+      .setValues(batch);
+    batchStart = -1;
+    batch = [];
+  };
+  table.rows.forEach((row, index) => {
+    if (vmiText(table, row, 'wh_abr_id') !== abrId
+      || vmiText(table, row, 'status') === 'VOID') {
+      flushBatch();
+      return;
+    }
+    const next = row.slice();
+    const updates = { status: 'VOID', voided_at: at, voided_by: actor,
+      void_reason: reason, updated_at: at, updated_by: actor };
+    Object.keys(updates).forEach(name => { next[table.columns[name]] = updates[name]; });
+    if (!batch.length) batchStart = index;
+    batch.push(next);
+    changed++;
+  });
+  flushBatch();
+  return changed;
 }
 
 function ensureVmiAbrVoidedEvent(history, abrId, baseId, requestId, at, actor, reason) {

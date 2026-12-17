@@ -2,7 +2,7 @@
 // only the WH scan, photo, and ABR progress tabs are changed here.
 const VMI_REG_SCAN_HEADERS = ['consignment_item_id', 'wh_abr_id', 'vmi_base_id',
   'vmi_base_item_id', 'lot_num', 'product_code_snapshot', 'product_name_snapshot',
-  'product_mode_snapshot', 'serial_num', 'sidewall_name_matches', 'status',
+  'product_type_snapshot', 'product_mode_snapshot', 'serial_num', 'sidewall_name_matches', 'status',
   'scan_request_id', 'scanned_at', 'scanned_by', 'registered_at', 'registered_by',
   'created_at', 'created_by', 'updated_at', 'updated_by'];
 const VMI_REG_PHOTO_HEADERS = ['photo_id', 'consignment_item_id', 'wh_abr_id',
@@ -198,6 +198,9 @@ function uploadVmiRegistrationPhoto(payload) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
+    // Drive creation happens outside the lock. Recheck the ABR under the lock
+    // so an upload racing an admin VOID cannot append an active photo row.
+    vmiRegContext(abrId);
     const latest = readVmiTable(context.ss, 'WH : VMI รูปภาพ', VMI_REG_PHOTO_HEADERS);
     const same = latest.rows.filter(row => vmiText(latest, row, 'upload_request_id') === requestId);
     if (same.length) {
@@ -298,6 +301,7 @@ function saveVmiRegistrationItem(payload) {
       consignment_item_id: itemId, wh_abr_id: abrId, vmi_base_id: context.baseId,
       vmi_base_item_id: lineId, lot_num: lot, product_code_snapshot: line.code,
       product_name_snapshot: line.name,
+      product_type_snapshot: vmiText(context.lines, line.row, 'product_type_snapshot'),
       product_mode_snapshot: vmiText(context.lines, line.row, 'product_mode'),
       serial_num: serial, sidewall_name_matches: true, status: 'REGISTERED',
       scan_request_id: requestId, scanned_at: now, scanned_by: actor,

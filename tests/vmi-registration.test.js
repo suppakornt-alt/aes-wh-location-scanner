@@ -77,7 +77,8 @@ function table(headers, rows = []) {
 
 function scenario({ duplicateStatus = '', missingView = '', target = 2 } = {}) {
   const scanHeaders = ['consignment_item_id', 'wh_abr_id', 'vmi_base_id',
-    'vmi_base_item_id', 'lot_num', 'serial_num', 'status', 'scan_request_id'];
+    'vmi_base_item_id', 'lot_num', 'product_type_snapshot', 'serial_num',
+    'status', 'scan_request_id'];
   const photoHeaders = ['consignment_item_id', 'wh_abr_id', 'view_type',
     'uploaded_by', 'status', 'upload_request_id', 'drive_file_id',
     'updated_at', 'updated_by'];
@@ -90,10 +91,11 @@ function scenario({ duplicateStatus = '', missingView = '', target = 2 } = {}) {
     'scan_completed_at', 'scan_completed_by', 'record_version', 'updated_at', 'updated_by'],
   [[abrId, '', '', '', '', 1, '', '']]);
   const lines = table(['vmi_base_item_id', 'product_code', 'target_quantity',
-    'product_name_snapshot', 'product_mode'], [['line-1', 'SKU-1', target, 'Tire', 'EXISTING']]);
+    'product_name_snapshot', 'product_type_snapshot', 'product_mode'],
+  [['line-1', 'SKU-1', target, 'Tire', 'ยางนอกเรเดียล', 'EXISTING']]);
   if (duplicateStatus) {
     scans.rows.push(['old-item', 'other-abr', 'base-2', 'line-2', '2605004',
-      'tn51s8166f', duplicateStatus, 'old-request']);
+      'ยางนอก', 'tn51s8166f', duplicateStatus, 'old-request']);
   }
   for (const view of ['INNER_SN', 'FRONT', 'SIDE_1', 'SIDE_2']) {
     if (view !== missingView) photos.rows.push([itemId, abrId, view,
@@ -139,6 +141,7 @@ function scenario({ duplicateStatus = '', missingView = '', target = 2 } = {}) {
   const first = sandbox.saveVmiRegistrationItem(payload);
   assert.equal(first.success, true);
   assert.equal(scans.rows.length, 2);
+  assert.equal(scans.rows[1][scans.columns.product_type_snapshot], 'ยางนอกเรเดียล');
   assert.ok(photos.rows.every(row => row[photos.columns.status] === 'ACTIVE'));
   const replay = sandbox.saveVmiRegistrationItem(payload);
   assert.equal(replay.success, true);
@@ -191,6 +194,31 @@ function scenario({ duplicateStatus = '', missingView = '', target = 2 } = {}) {
   assert.equal(sandbox.uploadVmiRegistrationPhoto(upload).success, true);
   assert.equal(filesCreated, 1);
   assert.equal(photos.rows.length, 1);
+}
+
+// If the ABR is voided while Drive creates a file, the locked Sheet append
+// must reject the race instead of reviving an active photo row.
+{
+  const { sandbox, photos } = scenario();
+  photos.rows.length = 0;
+  let checks = 0;
+  const currentContext = sandbox.vmiRegContext;
+  sandbox.vmiRegContext = id => {
+    checks++;
+    if (checks === 2) throw new Error('ABR is VOID');
+    return currentContext(id);
+  };
+  sandbox.PropertiesService = { getScriptProperties: () => ({ getProperty: () => 'photo-folder' }) };
+  sandbox.Utilities.base64Decode = () => [255, 216, 255, 1];
+  sandbox.Utilities.newBlob = () => ({});
+  sandbox.DriveApp = { getFolderById: () => ({
+    getFilesByName: () => ({ hasNext: () => false }),
+    createFile: () => ({ getId: () => 'drive-file-1' })
+  }) };
+  assert.throws(() => sandbox.uploadVmiRegistrationPhoto({
+    abrId, itemId, requestId, viewType: 'FRONT', imageBase64: '/9j/AQ=='
+  }), /VOID/);
+  assert.equal(photos.rows.length, 0);
 }
 
 // The editor helper must exercise createFile, the same Drive permission used

@@ -132,13 +132,15 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-ABR-008 | Enter a numeric suffix in the ABR form | Saved `abr_num` starts with `ABR` followed by the entered digits | NOT_RUN |
 | VMI-ABR-009 | Submit `ARB`, letters, punctuation, or an empty suffix directly to backend | Save rejected; no ABR row or event written | NOT_RUN |
 | VMI-ABR-010 | List an existing nonconforming ABR | Warning is visible; stored ABR is not rewritten | NOT_RUN |
-| VMI-ABR-011 | Cancel a `CREATED` ABR with a reason | Same row becomes `VOID`, void audit fields and `ABR_VOIDED` event are written | NOT_RUN |
-| VMI-ABR-012 | Cancel without a reason, or cancel an ABR with scan rows | Backend rejects with no status change | NOT_RUN |
+| VMI-ABR-011 | Allowed admin cancels a `CREATED` ABR with a reason | ABR becomes `VOID`, linked non-VOID scans/photos/unpublished jobs become `VOID`, and one final `ABR_VOIDED` event is written | NOT_RUN |
+| VMI-ABR-012 | Cancel without a reason or as a user outside `VMI_VOID_ADMIN_EMAILS` | Backend rejects with no status change; unauthorized user has no cancel button | NOT_RUN |
 | VMI-ABR-013 | Create a new ABR after VOID while source is `FROZEN` | New row links `replaces_wh_abr_id` to prior VOID row; old row remains | NOT_RUN |
-| VMI-ABR-014 | Retry cancellation after uncertain response | Returns VOID without another event or row | NOT_RUN |
+| VMI-ABR-014 | Retry cancellation after uncertain response or partial child write | VOID ABR remains blocked and source cannot get a replacement; allowed admin resumes remaining rows using stored reason; one final event, no duplicate rows | NOT_RUN |
 | VMI-ABR-015 | Reuse a VOID ABR code, or replace from an `INACTIVE` base | Creation is rejected | NOT_RUN |
 | VMI-ABR-016 | Tap cancel twice or tap while the confirmation/request is open | Only one dialog/request starts for that ABR; button stays disabled until resolved | NOT_RUN |
-| VMI-ABR-017 | Cancel request fails or response is lost after Sheet write | Error is visible and list reloads before another cancellation is offered | NOT_RUN |
+| VMI-ABR-017 | Cancel request fails or response is lost after Sheet write | Error is visible; list reloads and offers `ดำเนินการยกเลิกต่อ` when final event is absent | NOT_RUN |
+| VMI-ABR-018 | Cancel an ABR with active and staged photos and scans from other ABRs | Only linked non-VOID rows are voided; Drive files and unrelated rows remain | NOT_RUN |
+| VMI-ABR-019 | Cancel a departed or published ABR, or one with QC rows | Backend rejects before any row changes; separate correction flow is required | NOT_RUN |
 
 ## VMI picking paper
 
@@ -158,6 +160,7 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-REG-001 | Scan the picking-list ABR barcode, click the exact match, choose a SKU, then begin each tire | Blank, partial, and unknown codes reveal no ABR; the match shows ABR code and customer name rather than the VMI ID; scanner Enter focuses it without opening it; CHECKED sidewall confirmation is required before each tire's Lot scan | NOT_RUN |
 | VMI-REG-002 | Scan a seven-digit Lot that resolves to the selected SKU | Lot lookup matches the original Stock By Lot product code and enables the SN step | NOT_RUN |
 | VMI-REG-002A | Save a Lot beginning with zero | `lot_num` is written to a plain-text Sheet cell and reloads with all seven digits | NOT_RUN |
+| VMI-REG-002B | Save an item with QT product type | `product_type_snapshot` copies the linked frozen QT line value; `product_mode_snapshot` remains separate | NOT_RUN |
 | VMI-REG-003 | Scan a malformed Lot or a Lot for another SKU | Backend rejects the scan and leaves the tire unsaved | NOT_RUN |
 | VMI-REG-004 | Scan an alphanumeric SN QR | Serial text is preserved; Lot-only numeric validation is not applied to the SN | NOT_RUN |
 | VMI-REG-005 | Save a tire with missing photos or failed Drive upload | Tire remains incomplete and does not increase the saved SKU count | NOT_RUN |

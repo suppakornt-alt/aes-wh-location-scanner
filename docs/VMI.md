@@ -31,22 +31,29 @@ and ABR creation are implemented locally. The other five views are placeholders.
   sheet, plus `ABR_CREATED` to the status-history sheet. A stable
   `creation_request_id` makes repeated saves return the same ABR and repair a
   missing history event after an interrupted two-sheet write.
-- A `CREATED` ABR with no scan rows can be cancelled with a required reason.
-  The backend changes that same row to `VOID`, fills the void audit columns,
-  increments `record_version`, and appends `ABR_VOIDED` to history. No ABR row
-  is deleted. A `FROZEN` base with only VOID ABRs becomes available again;
+- A warehouse admin listed in Script Property `VMI_VOID_ADMIN_EMAILS` (comma-
+  separated emails) can cancel a `CREATED` ABR with a required reason, even
+  after scanning starts. The backend sets the ABR `VOID` first, then marks all
+  related non-VOID scan, photo, and unpublished outbox rows `VOID` with the
+  original reason, actor, and timestamp. `ABR_VOIDED` history is written last.
+  If a Sheet write fails, the VOID ABR stays blocked and the admin can resume
+  the cascade from the list; retries skip rows already VOID and do not add a
+  second event. Its source remains unavailable for a replacement until the
+  final history event exists. Rows and Drive files remain for audit. A
+  `FROZEN` base with only fully VOID ABRs becomes available again;
   the next ABR has a new ID and code, and `replaces_wh_abr_id` references the
   most recent VOID ABR. Prior ABR codes remain reserved, including VOID codes.
-  Later statuses and any ABR with scan rows require a separate cancellation
-  workflow; the early cancel action rejects them.
+  A departed or published ABR is rejected. Until the QC row contract is
+  approved, an ABR with QC rows is rejected before any status change. Missing
+  admin configuration hides the button and denies the backend action.
 - The cancel button is disabled from the first tap through confirmation and
   request completion. If the response is uncertain, the browser reloads the
   ABR list and shows the error rather than offering a blind second action.
 - QT and WH are separate Apps Script projects; their script locks do not
   coordinate. A QT inactivation racing the WH create check remains a known
   cross-project boundary to settle before live operational use. Inactivation
-  after ABR creation is currently flagged in the list; automated VOID of a
-  created or scanned ABR is a later stage.
+  after ABR creation is flagged in the list; the warehouse admin must invoke
+  the ABR-wide VOID action. Automatic QT-to-WH cancellation remains later work.
 
 ## Boundary and workflow
 
@@ -146,12 +153,11 @@ tested with the live stock workbook, Sheets, shared Drive, or wired scanner.
   records and mark the affected ABR, scans, photos, QC, and publication job
   `VOID`. A replacement base starts a new cycle and requires a fresh scan.
   Corrections after publication need a separate design.
-  The warehouse admin must invoke one ABR-wide cancellation, never ask the
-  front man to void each tire. The eventual backend operation must block new
-  work immediately, update every related active item and photo with one reason,
-  actor, and timestamp, append audit history, and be safe to retry after a
-  partial Sheet write. This cascade is agreed behavior but is not implemented;
-  the current early ABR cancel action rejects any ABR with scan rows.
+  The warehouse admin invokes one ABR-wide cancellation; the front man never
+  voids each tire. This cascade is implemented for the current scan/photo tabs.
+  A photo upload already in progress may create an unreferenced Drive file
+  before its locked Sheet append detects the VOID; such files need later
+  orphan cleanup. QC rows and published batches use separate future workflows.
 
 ## Confirmed tab names and headers
 
@@ -187,8 +193,17 @@ wh_abr_id vmi_base_id abr_num replaces_wh_abr_id picking_note_snapshot status fr
 ### `WH : VMI รายการสแกน` (WH-owned)
 
 ```text
-consignment_item_id wh_abr_id vmi_base_id vmi_base_item_id lot_num product_code_snapshot product_name_snapshot product_mode_snapshot serial_num sidewall_name_matches status qc_result scan_request_id scanned_at scanned_by registered_at registered_by voided_at voided_by void_reason created_at created_by updated_at updated_by
+consignment_item_id wh_abr_id vmi_base_id vmi_base_item_id lot_num product_code_snapshot product_name_snapshot product_type_snapshot product_mode_snapshot serial_num sidewall_name_matches status qc_result scan_request_id scanned_at scanned_by registered_at registered_by voided_at voided_by void_reason created_at created_by updated_at updated_by
 ```
+
+Add `product_type_snapshot` immediately after `product_name_snapshot` in the
+physical scan Sheet's row 1 before deploying this backend version. It copies
+the frozen QT line's `product_type_snapshot` for each newly saved item.
+`product_mode_snapshot` remains a separate quotation mode. Tire values such
+as `ยางนอก` and `ยางนอกเรเดียล` will share the tire QC checklist; `กระทะ`
+will use a wheel checklist when that stage is defined. Existing scan rows
+remain blank in the new column until an audited backfill from their frozen
+QT line is performed. Do not infer their type from `product_mode_snapshot`.
 
 `qc_result` is a newly requested item-level field. The owner must add that
 header to the existing Sheet after `status` before backend implementation.

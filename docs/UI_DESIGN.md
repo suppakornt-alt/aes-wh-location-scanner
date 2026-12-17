@@ -205,9 +205,11 @@ opens the matching ABR's SKU list and a one-tire form.
 QC, departure, and publication show a gray `เร็ว ๆ นี้` state and perform no
 business writes.
 
-An existing `CREATED` ABR shows `ยกเลิกใบยืม`. The officer confirms and enters
-a reason. The ABR remains visible as `VOID`; a still-frozen VMI base returns to
-the available list for a replacement ABR. The browser never deletes a row.
+An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
+admin. The admin confirms and enters a reason. The backend VOIDs the ABR and
+all related scanned items and photos; a still-frozen VMI base returns to the
+available list for a replacement ABR. An interrupted cascade appears with a
+`ดำเนินการยกเลิกต่อ` button. The browser never deletes a row.
 
 `สร้างใบจัดสินค้า` lists printable ABRs and opens a separate A4 portrait
 preview page. Each list card shows the ABR code and customer name snapshot

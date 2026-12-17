@@ -256,3 +256,35 @@
   leading-zero round trip remain to be checked after deployment.
 - Next: Design the idempotent ABR-wide VOID and retry path before enabling
   cancellation of scanned ABRs; confirm existing numeric Lot cells separately.
+
+## Scanned ABR VOID cascade and product type snapshot
+
+- Completed: An allowlisted warehouse admin can cancel a `CREATED` ABR after
+  scanning. The backend marks the ABR VOID first, then related non-VOID scan,
+  photo, and unpublished outbox rows. It writes the ABR history event last.
+  A missing event exposes a resume action, and retries skip already VOID rows.
+  A frozen source stays unavailable for a new ABR until that event exists.
+  A locked photo append rechecks the ABR after Drive creation to prevent a
+  concurrent cancellation from reviving an active photo row.
+- Completed: New scan rows copy `product_type_snapshot` from the frozen QT item.
+  Add that physical scan Sheet header after `product_name_snapshot` and before
+  `product_mode_snapshot` before deploying. Existing rows need separate
+  backfill before QC uses product type.
+- Decision: Use Script Property `VMI_VOID_ADMIN_EMAILS` as a backend allowlist.
+  Reject departed, published, and existing QC-row ABRs before mutation because
+  their correction contract is not yet implemented. QT's INACTIVE action does
+  not automatically cancel WH; the admin invokes the WH action.
+- Changed files: `backend/consignment-abr.js`,
+  `backend/consignment-registration.js`, `js/consignment.js`,
+  `tests/vmi-abr-void.test.js`, `tests/vmi-registration.test.js`, `README.md`,
+  `docs/VMI.md`, `docs/DECISIONS.md`, `docs/BUSINESS_RULES.md`, `docs/UI_DESIGN.md`,
+  `docs/TEST_PLAN.md`, `VMI_HANDOFF_PLAN.md`, and this log.
+- Verification: Local cascade tests cover full VOID, unrelated rows, retry
+  after a simulated Sheet failure, unauthorized caller, published job, and QC
+  row. Registration tests cover product type snapshot and photo/VOID race.
+  JavaScript syntax and diff checks passed. Live Sheets,
+  Drive, and UI behavior remain unverified.
+- Known risk: An upload racing ABR VOID can create a Drive file before the
+  locked append rejects it; that unreferenced file needs later orphan cleanup.
+- Next: Add the Sheet header and admin allowlist, deploy a new Apps Script
+  version, and test the admin cascade with a controlled ABR and scanned tires.

@@ -58,11 +58,15 @@ async function loadAbrWork() {
   if (!existing.length) existingHost.append(abrNode('p', 'consignment-abr-empty', 'ยังไม่มีใบยืมที่บันทึก'));
   existing.forEach(abr => {
     const card = renderAbrCard(existingHost, abr.abrNum,
-    `สถานะ ${abr.status} · VMI ${abr.baseId}`
+    `สถานะ ${abr.status} · ${abr.customerName || 'ไม่พบชื่อลูกค้า'}`
       + (abr.baseStatus === 'INACTIVE' ? ' · ต้นทางปิดใช้งาน ต้องตรวจสอบ' : '')
+      + (abr.voidPending ? ' · ยกเลิกค้างอยู่ ต้องดำเนินการต่อ' : '')
       + (!/^ABR[0-9]+$/.test(abr.abrNum) ? ' · รูปแบบ ABR ไม่ถูกต้อง ต้องตรวจสอบ' : ''));
-    if (abr.status === 'CREATED' && !abr.hasScans) {
-      const cancel = abrNode('button', 'btn btn-outline consignment-abr-cancel', 'ยกเลิกใบยืม');
+    // Only allowed warehouse admins see the action. The backend repeats the
+    // allowlist check and can resume a cascade whose final event is missing.
+    if (response.data.canVoid && (abr.status === 'CREATED' || abr.voidPending)) {
+      const cancel = abrNode('button', 'btn btn-outline consignment-abr-cancel',
+        abr.voidPending ? 'ดำเนินการยกเลิกต่อ' : 'ยกเลิกใบยืม');
       cancel.type = 'button';
       cancel.addEventListener('click', () => cancelAbr(abr, cancel));
       card.append(cancel);
@@ -93,12 +97,15 @@ async function cancelAbr(abr, button) {
   try {
     const choice = await Swal.fire({
       icon: 'warning',
-      title: `ยกเลิก ${abr.abrNum}?`,
-      text: 'ใบยืมเดิมจะถูกเก็บเป็นประวัติ และสามารถสร้างใบยืมใหม่จาก VMI เดิมได้หากต้นทางยังพร้อมใช้งาน',
-      input: 'textarea',
+      title: abr.voidPending ? `ดำเนินการยกเลิก ${abr.abrNum} ต่อ?` : `ยกเลิก ${abr.abrNum}?`,
+      text: abr.voidPending
+        ? 'ระบบจะดำเนินการ VOID รายการสแกนและรูปภาพที่ยังค้าง โดยใช้เหตุผลเดิม'
+        : 'ใบยืม รายการสแกน และรูปภาพทั้งหมดจะถูก VOID และเก็บเป็นประวัติ กรุณาหยุดจัดสินค้าของใบนี้',
+      input: abr.voidPending ? undefined : 'textarea',
       inputLabel: 'เหตุผลที่ยกเลิก',
       inputAttributes: { maxlength: '500' },
-      inputValidator: value => !String(value || '').trim() ? 'กรุณาระบุเหตุผล' : undefined,
+      inputValidator: abr.voidPending ? undefined
+        : value => !String(value || '').trim() ? 'กรุณาระบุเหตุผล' : undefined,
       showCancelButton: true,
       confirmButtonText: 'ยืนยันยกเลิกใบยืม',
       cancelButtonText: 'กลับ'
@@ -106,7 +113,9 @@ async function cancelAbr(abr, button) {
     if (!choice.isConfirmed) return;
     setAbrStatus('กำลังยกเลิกใบยืม...');
     const response = await safeFetch('voidVmiAbr', {
-      abrId: abr.abrId, reason: String(choice.value).trim(), requestId: crypto.randomUUID()
+      abrId: abr.abrId,
+      reason: abr.voidPending ? abr.voidReason : String(choice.value).trim(),
+      requestId: crypto.randomUUID()
     });
     if (!response?.success) {
       // A timeout can happen after the Sheet write. Refresh first so the

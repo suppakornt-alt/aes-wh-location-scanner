@@ -45,11 +45,16 @@ decision. The existing six-section UI shell is navigation only.
   `ARB`; the application flags such existing records for review and does not
   rewrite them. The owner recalls `EXISTING` as a QT `product_mode` value; the
   complete source value set remains unconfirmed.
-- The first ABR stage now supports cancelling only `CREATED` records with no
-  scans. The existing WH row becomes `VOID` with actor, timestamp, reason and
-  history event. A still-`FROZEN` base can receive a new ABR linked through
+- The WH admin cancel stage supports `CREATED` ABRs with or without scans;
+  authorization comes from the WH Script Property `VMI_VOID_ADMIN_EMAILS`.
+  The backend marks the ABR, linked scans, photos, and unpublished jobs `VOID`
+  with an audit event written last. A failed cascade can be resumed from WH.
+  Only after that final event can a still-`FROZEN` base receive a new ABR linked through
   `replaces_wh_abr_id`; old ABR codes are not reused. Later cancellation and
   post-departure correction need their own workflows.
+- Each new WH scan row copies `product_type_snapshot` from its QT product line.
+  Add that header after `product_name_snapshot` in the scan Sheet before
+  deploying the WH writer. This type is separate from `product_mode_snapshot`.
 
 ## Read this before building
 

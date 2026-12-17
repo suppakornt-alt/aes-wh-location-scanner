@@ -189,3 +189,21 @@
   and mobile layout remain to be checked after GitHub publication.
 - Blocker: None for this UI change. Next: Check a printed ABR barcode with
   the wired scanner, then continue the registration and QC workflow.
+
+## Registration card customer name update
+
+- Completed: The barcode result card now shows the ABR code and the customer
+  name snapshot instead of an internal VMI base ID. The ABR list API supplies
+  that name from the linked VMI header; the registration eligibility guard and
+  selection behavior are unchanged.
+- Decision: Display a clear missing-name fallback if a linked VMI header has
+  no customer name. Keep the name as text content so Sheet values are not
+  interpreted as HTML.
+- Changed files: `backend/consignment-abr.js`, `js/consignment-registration.js`,
+  `tests/vmi-registration.test.js`, `docs/VMI.md`, `docs/UI_DESIGN.md`,
+  `docs/TEST_PLAN.md`, and this log.
+- Verification: Registration test, JavaScript syntax checks, and
+  `git diff --check` passed. Live deployment and card review on the worker
+  device are pending.
+- Next: Push the backend and update the Apps Script web-app deployment version
+  before checking the customer name in the live scanned result.

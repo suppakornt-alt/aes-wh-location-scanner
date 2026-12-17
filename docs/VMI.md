@@ -13,6 +13,8 @@ and ABR creation are implemented locally. The other five views are placeholders.
 
 - `listVmiAbrWork` reads `FROZEN` bases without an ABR and lists existing ABRs.
   It flags an existing ABR whose upstream base is now `INACTIVE` for review.
+  Existing ABR summaries include the linked VMI customer-name snapshot for the
+  picking-list scan result; the worker sees that name instead of a base UUID.
 - `getVmiBaseForAbr` rereads a frozen header and its product lines for a
   read-only officer review. `createVmiAbr` rechecks the frozen status and
   quotation version under a warehouse script lock, then enforces unique

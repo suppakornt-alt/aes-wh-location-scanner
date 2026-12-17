@@ -26,14 +26,14 @@ const scanUi = vm.createContext({
     return { 'registration-abr-scan': scanInput, 'registration-status': scanStatus,
       'registration-list': scanList }[id];
   } },
-  renderAbrCard(host, title) {
-    const card = { title, querySelector: () => ({ focus() { resultFocused = true; } }) };
+  renderAbrCard(host, title, details) {
+    const card = { title, details, querySelector: () => ({ focus() { resultFocused = true; } }) };
     host.append(card);
     return card;
   }
 });
 vm.runInContext(registrationUi, scanUi);
-vm.runInContext("renderVmiRegistrationAbrList([{ abrId: 'one', abrNum: 'ABR0811455879', baseId: 'base' }])", scanUi);
+vm.runInContext("renderVmiRegistrationAbrList([{ abrId: 'one', abrNum: 'ABR0811455879', baseId: 'base', customerName: 'Acme Company' }])", scanUi);
 assert.equal(scanList.children.length, 0);
 scanInput.value = 'ABR0811';
 vm.runInContext('vmiRegistrationFilterPickingList(true)', scanUi);
@@ -45,6 +45,7 @@ scanInput.value = ' abr0811455879 ';
 vm.runInContext('vmiRegistrationFilterPickingList(true)', scanUi);
 assert.equal(scanList.children.length, 1);
 assert.equal(scanList.children[0].title, 'ABR0811455879');
+assert.equal(scanList.children[0].details, 'Acme Company');
 assert.equal(resultFocused, true);
 
 function table(headers, rows = []) {

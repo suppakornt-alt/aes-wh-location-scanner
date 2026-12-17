@@ -71,7 +71,9 @@ function vmiRegistrationFilterPickingList(focusResult = false) {
     vmiRegistrationStatus('ไม่พบใบจัดสินค้าที่พร้อมลงทะเบียนสำหรับรหัสนี้');
     return;
   }
-  const card = renderAbrCard(host, abr.abrNum, `VMI ${abr.baseId}`,
+  // Show the customer snapshot next to the ABR instead of an internal UUID;
+  // textContent in renderAbrCard keeps the customer name safe in the DOM.
+  const card = renderAbrCard(host, abr.abrNum, abr.customerName || 'ไม่พบชื่อลูกค้า',
     'เลือกใบจัดสินค้า', () => vmiRegistrationOpenAbr(abr));
   vmiRegistrationStatus(`พบใบจัดสินค้า ${abr.abrNum} · กดเลือกเพื่อดำเนินการ`);
   if (focusResult) card.querySelector('button').focus();

@@ -217,7 +217,9 @@ print output. The next print-layout iteration follows owner review.
 
 For registration, the front man scans the ABR barcode printed on the picking
 list. Only an exact eligible match appears as a clickable `เลือกใบจัดสินค้า`
-result. Scanner Enter focuses that result without opening it. The front man
+result. The card shows the ABR code and customer name from the VMI snapshot,
+not the internal VMI identifier. Scanner Enter focuses that result without
+opening it. The front man
 clicks it and chooses a SKU. Each tire starts with
 a sidewall-name check and CHECKED action, then a seven-digit Lot scan, an
 alphanumeric SN QR scan, required photos, and a one-tire Save. Wired scanners

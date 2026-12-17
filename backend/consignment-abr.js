@@ -122,6 +122,11 @@ function listVmiAbrWork() {
   const linked = new Set(abrs.rows.filter(row => vmiText(abrs, row, 'status') !== 'VOID')
     .map(row => vmiText(abrs, row, 'vmi_base_id')));
   const baseStatus = new Map(bases.rows.map(row => [vmiText(bases, row, 'vmi_base_id'), vmiText(bases, row, 'status')]));
+  // Resolve the customer from the linked VMI snapshot so the registration
+  // picker can identify the printed document without exposing a base UUID.
+  const baseCustomerName = new Map(bases.rows.map(row => [
+    vmiText(bases, row, 'vmi_base_id'), vmiText(bases, row, 'customer_name_snapshot')
+  ]));
   const zone = ss.getSpreadsheetTimeZone();
   return {
     success: true,
@@ -132,6 +137,7 @@ function listVmiAbrWork() {
       existing: abrs.rows.filter(row => vmiText(abrs, row, 'wh_abr_id'))
         .map(row => ({ ...vmiAbrSummary(abrs, row),
           hasScans: scannedAbrs.has(vmiText(abrs, row, 'wh_abr_id')),
+          customerName: baseCustomerName.get(vmiText(abrs, row, 'vmi_base_id')) || '',
           baseStatus: baseStatus.get(vmiText(abrs, row, 'vmi_base_id')) || 'UNKNOWN' }))
     }
   };

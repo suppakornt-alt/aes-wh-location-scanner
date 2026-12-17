@@ -155,7 +155,7 @@ NOT_RUN | PASS | FAIL | BLOCKED
 
 | ID | Scenario | Expected result | Status |
 | --- | --- | --- | --- |
-| VMI-REG-001 | Scan the picking-list ABR barcode, click the exact match, choose a SKU, then begin each tire | Blank, partial, and unknown codes reveal no ABR; scanner Enter focuses the eligible result without opening it; CHECKED sidewall confirmation is required before each tire's Lot scan | NOT_RUN |
+| VMI-REG-001 | Scan the picking-list ABR barcode, click the exact match, choose a SKU, then begin each tire | Blank, partial, and unknown codes reveal no ABR; the match shows ABR code and customer name rather than the VMI ID; scanner Enter focuses it without opening it; CHECKED sidewall confirmation is required before each tire's Lot scan | NOT_RUN |
 | VMI-REG-002 | Scan a seven-digit Lot that resolves to the selected SKU | Lot lookup matches the original Stock By Lot product code and enables the SN step | NOT_RUN |
 | VMI-REG-003 | Scan a malformed Lot or a Lot for another SKU | Backend rejects the scan and leaves the tire unsaved | NOT_RUN |
 | VMI-REG-004 | Scan an alphanumeric SN QR | Serial text is preserved; Lot-only numeric validation is not applied to the SN | NOT_RUN |

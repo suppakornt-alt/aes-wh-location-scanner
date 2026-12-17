@@ -202,8 +202,8 @@ VMI bases and saved ABRs, opens read-only source product lines, and accepts the
 ERP ABR code and a whole-ABR picking note. `สร้างใบจัดสินค้า` opens the live
 print preview. Registration starts with a picking-list barcode scan, then
 opens the matching ABR's SKU list and a one-tire form.
-QC, departure, and publication show a gray `เร็ว ๆ นี้` state and perform no
-business writes.
+QC now opens an SN-driven tire checklist. Departure and publication remain
+gray `เร็ว ๆ นี้` states and perform no business writes.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
 admin. The admin confirms and enters a reason. The backend VOIDs the ABR and

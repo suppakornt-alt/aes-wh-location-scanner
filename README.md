@@ -49,7 +49,8 @@ navigation shell is present. The ABR section now reads frozen VMI bases and
 creates warehouse ABRs and opens a separate A4 picking-paper preview. Item
 registration now handles picking-list barcode lookup, ABR/SKU selection,
 wired Lot and SN scans, per-tire
-photos, and one-tire saves. QC, departure, and publication status remain
+photos, and one-tire saves. Tire QC supports SN lookup, measurements,
+pass/fail, and failed-item replacement. Departure and publication remain
 placeholders. The module reuses the same internal
 sign-in session. See `docs/VMI.md` for the current implementation boundary.
 
@@ -67,7 +68,9 @@ Before deploying the current registration backend, add the row-1 header
 `product_type_snapshot` to `WH : VMI รายการสแกน` immediately after
 `product_name_snapshot`; see `docs/VMI.md`. The warehouse-admin cancel action
 can VOID scanned items and photos in one retryable operation. It does not
-cancel a departed or published ABR or an ABR with QC rows.
+cancel a departed or published ABR; related QC rows join the VOID cascade.
+Create `WH : VMI QC` with the exact row-1 headers in `docs/VMI.md` before
+deploying this QC backend. Wheel QC awaits its checklist.
 
 To open Google's Drive authorization dialog, select `authorizeVmiPhotoDrive`
 in the Apps Script editor's function dropdown and click **Run** while signed

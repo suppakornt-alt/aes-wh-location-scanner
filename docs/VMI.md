@@ -43,8 +43,7 @@ and ABR creation are implemented locally. The other five views are placeholders.
   `FROZEN` base with only fully VOID ABRs becomes available again;
   the next ABR has a new ID and code, and `replaces_wh_abr_id` references the
   most recent VOID ABR. Prior ABR codes remain reserved, including VOID codes.
-  A departed or published ABR is rejected. Until the QC row contract is
-  approved, an ABR with QC rows is rejected before any status change. Missing
+  A departed or published ABR is rejected. QC rows join the VOID cascade. Missing
   admin configuration hides the button and denies the backend action.
 - The cancel button is disabled from the first tap through confirmation and
   request completion. If the response is uncertain, the browser reloads the
@@ -205,12 +204,10 @@ will use a wheel checklist when that stage is defined. Existing scan rows
 remain blank in the new column until an audited backfill from their frozen
 QT line is performed. Do not infer their type from `product_mode_snapshot`.
 
-`qc_result` is a newly requested item-level field. The owner must add that
-header to the existing Sheet after `status` before backend implementation.
-Use blank while QC is pending, then `PASSED` or `FAILED` only after an explicit
+`qc_result` must exist in the scan Sheet after `status`. Use blank while QC is
+pending, then `PASSED` or `FAILED` only after an explicit
 QC manager action. The separate `status` field still describes the scan/item
-lifecycle; `qc_result` must not replace it. The complete QC attempts and
-measurements belong in `WH : VMI QC` once its schema is agreed.
+lifecycle; `qc_result` must not replace it. Measurements live in `WH : VMI QC`.
 
 For a failed physical tire, the QC manager records `FAILED` and then voids
 that item's active registration with a reason. Do not physically delete its
@@ -218,12 +215,10 @@ Sheet row or Drive photos. Tell the front man which product line needs one
 replacement; that worker chooses the ABR and SKU, then repeats sidewall CHECKED
 → Lot scan → new serial → required photos for **that tire only**. The other
 accepted items retain their records and QC decisions. The replacement receives
-a new item ID and
-begins with blank `qc_result`. Before an ABR advances, the backend must count
-only non-VOID items, require each target quantity exactly, and require every
-active item to have `qc_result = PASSED`. The QC manager's final completion
-action must recheck these conditions. The exact QC attempt/result columns and
-button wording remain to be finalized with the wheel checklist.
+a new item ID and begins with blank `qc_result`. The backend recomputes QC
+completion from non-VOID items: each SKU must have its target quantity and
+each active item must have `qc_result = PASSED`. Replacing an item clears
+completion and lets the front man register a new tire.
 
 ### `WH : VMI รูปภาพ` (WH-owned)
 
@@ -243,7 +238,7 @@ event_id wh_abr_id vmi_base_id entity_type entity_id event_type from_status to_s
 publication_job_id wh_abr_id vmi_base_id abr_num publication_request_id payload_hash status attempt_count last_attempt_at next_retry_at last_http_status last_error supabase_batch_id published_at voided_at voided_by void_reason created_at created_by updated_at updated_by
 ```
 
-### `WH : VMI QC` (WH-owned, pending)
+### `WH : VMI QC` (WH-owned tire version)
 
 The owner supplied the following tire QC header order. Rename the original
 `manufacturing_year` field to `manufacturing_week_year` before creating the
@@ -262,8 +257,7 @@ later attempt-history design is requested. `qc_type` is `TIRE` for source
 for `กระทะ`. `status` is `ACTIVE` or `VOID`, while `result` is `PASSED` or
 `FAILED`. A failed item and its QC row become VOID when the manager chooses
 `เปลี่ยนชิ้นสินค้า`; the replacement gets a new item and QC row. ABR-wide
-VOID must also cascade to all related QC rows before QC goes live. The current
-ABR cancellation backend rejects ABRs that already have QC rows.
+VOID also cascades to all related QC rows through the ABR cancellation backend.
 
 Every numeric QC input should request the mobile number pad. Store optional
 `manufacturing_week_year` as **text**, exactly four digits `WWYY` (for example
@@ -281,7 +275,7 @@ decimal precision and allowed ranges for the millimetre fields remain open.
 These are requested measurement field names and worker-facing Thai labels.
 Millimetre precision and measurement ranges still need confirmation. The two
 averages are derived from their four source readings and must be recomputed
-and validated on the server when QC is implemented.
+and validated on the server when QC is saved.
 
 | Field | Label | Rule |
 | --- | --- | --- |
@@ -301,7 +295,12 @@ and validated on the server when QC is implemented.
 | `tire_skid_depth_4` | ความลึกดอก 4 | Measured input |
 | `tire_skid_depth_average` | ค่าเฉลี่ยความลึกดอก | Average of `tire_skid_depth_1` through `_4` |
 
-Wheel QC is expected but its checklist is pending. Use the saved
+The first tire QC implementation uses `backend/consignment-qc.js` and
+`js/consignment-qc.js`. It finds an active registered item by SN, saves one
+QC row per item, copies PASSED or FAILED to the scan row, and sets
+`qc_completed_at` only when all required active items pass. A failed item
+can be replaced: its scan, QC, and photo rows become VOID, and a new item
+must be registered and measured. Wheel QC is expected but its checklist is pending. Use the saved
 `product_type_snapshot` to select the checklist; `product_mode` is not the
 tire/wheel discriminator. Revisit the schema and validation when wheel
 specifications arrive.

@@ -322,13 +322,7 @@ function voidVmiAbr(payload) {
       || vmiCell(abrs, row, 'departed_at')) {
       return { success: false, message: 'ใบยืมออกจากคลังหรือส่งข้อมูลแล้ว ต้องใช้ขั้นตอนแก้ไขหลังส่ง' };
     }
-    const qcSheet = ss.getSheetByName('WH : VMI QC');
-    if (qcSheet && qcSheet.getLastRow() > 1) {
-      const qc = readVmiTable(ss, 'WH : VMI QC', ['wh_abr_id']);
-      if (qc.rows.some(entry => vmiText(qc, entry, 'wh_abr_id') === abrId)) {
-        return { success: false, message: 'พบข้อมูล QC ที่ยังไม่มีขั้นตอน VOID กรุณาให้ผู้ดูแลตรวจสอบ' };
-      }
-    }
+    const qc = readVmiTable(ss, VMI_QC_SHEET, VMI_QC_HEADERS);
     const at = status === 'VOID' ? vmiCell(abrs, row, 'voided_at') : new Date();
     const voidActor = status === 'VOID' ? vmiText(abrs, row, 'voided_by') : actor;
     if (status !== 'VOID') {
@@ -343,8 +337,9 @@ function voidVmiAbr(payload) {
     const itemCount = vmiVoidLinkedRows(scans, abrId, at, voidActor, reason);
     const photoCount = vmiVoidLinkedRows(photos, abrId, at, voidActor, reason);
     const jobCount = vmiVoidLinkedRows(jobs, abrId, at, voidActor, reason);
+    const qcCount = vmiVoidLinkedRows(qc, abrId, at, voidActor, reason);
     ensureVmiAbrVoidedEvent(history, abrId, baseId, requestId, at, voidActor, reason);
-    return { success: true, data: { abrId, status: 'VOID', itemCount, photoCount, jobCount } };
+    return { success: true, data: { abrId, status: 'VOID', itemCount, photoCount, jobCount, qcCount } };
   } finally {
     lock.releaseLock();
   }

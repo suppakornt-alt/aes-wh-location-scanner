@@ -268,7 +268,8 @@ rows. Write `ABR_VOIDED` history last so a failed cascade is visible and can
 be resumed without duplicating records. A still-`FROZEN` base may then receive
 a new ABR linked through `replaces_wh_abr_id`, but only after the final VOID
 event confirms the prior cascade is complete. Previously used ABR codes stay
-reserved. Departed, published, and QC-row ABRs need separate correction flows.
+reserved. QC rows join the cascade; departed and published ABRs need separate
+correction flows.
 
 **Reason:** One warehouse-admin action removes the whole physical batch from
 active work while preserving the original evidence. The front man must not

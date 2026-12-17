@@ -228,6 +228,17 @@ function doPost(e) {
         result = saveVmiRegistrationItem(payload);
         break;
 
+      // QC uses the same verified session and WH script lock as registration.
+      case 'getVmiQcItem':
+        result = getVmiQcItem(payload);
+        break;
+      case 'saveVmiQcItem':
+        result = saveVmiQcItem(payload);
+        break;
+      case 'replaceVmiQcItem':
+        result = replaceVmiQcItem(payload);
+        break;
+
       default:
         result = {
           success: false,

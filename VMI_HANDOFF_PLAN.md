@@ -24,8 +24,9 @@ decision. The existing six-section UI shell is navigation only.
   bases, reviews product lines, and creates WH ABRs with an audit event and a
   retry key. The other five views remain placeholders.
 - The owner supplied row-1 headers for two QT-owned and five WH-owned tabs in
-  the VMI staging workbook. `WH : VMI QC` is reserved without a finalized
-  header. Exact spellings and ownership are in `docs/VMI.md`.
+  the VMI staging workbook. The tire version of `WH : VMI QC` now has a
+  documented header and local implementation. Exact spellings and ownership
+  are in `docs/VMI.md`; wheel fields remain pending.
 - The owner supplied 14 tire QC field names: four general measurements, four
   wear-bar readings and their calculated average, and four skid-depth readings
   and their calculated average. The tire QC row order and version-one rules
@@ -50,7 +51,7 @@ decision. The existing six-section UI shell is navigation only.
   complete source value set remains unconfirmed.
 - The WH admin cancel stage supports `CREATED` ABRs with or without scans;
   authorization comes from the WH Script Property `VMI_VOID_ADMIN_EMAILS`.
-  The backend marks the ABR, linked scans, photos, and unpublished jobs `VOID`
+  The backend marks the ABR, linked scans, photos, QC rows, and unpublished jobs `VOID`
   with an audit event written last. A failed cascade can be resumed from WH.
   Only after that final event can a still-`FROZEN` base receive a new ABR linked through
   `replaces_wh_abr_id`; old ABR codes are not reused. Later cancellation and

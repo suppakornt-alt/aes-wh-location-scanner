@@ -226,6 +226,18 @@
 .registration-saved { display: grid; gap: 8px; margin-top: 10px; }
 .registration-saved-item { padding: 8px 10px; border-radius: 8px; background: var(--bg-card-subtle); }
 
+/* QC fields follow the scanner result in one vertical reading order. */
+#view-qc label { display: block; margin: 12px 0 5px; font-weight: 600; }
+.qc-input, .qc-fields input, #qc-note {
+  box-sizing: border-box; width: 100%; min-height: 46px; padding: 8px 12px;
+  border: 1px solid var(--border-color); border-radius: 8px;
+  background: var(--input-bg); color: var(--text-primary); font: inherit;
+}
+#qc-detail { max-width: 800px; margin-top: 18px; }
+.qc-fields { display: grid; gap: 6px; }
+.qc-fields input[readonly] { background: var(--bg-card-subtle); }
+.qc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
 @media (max-width: 600px) {
   .consignment-abr-heading,
   .consignment-abr-card { align-items: stretch; flex-direction: column; }

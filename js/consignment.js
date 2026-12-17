@@ -232,6 +232,7 @@ function switchConsignmentView(viewName) {
   // Protect the current tire's uncommitted scan and selected photos when a
   // worker switches modules without a full browser navigation.
   if (viewName !== 'registration' && !vmiRegistrationCanLeave()) return;
+  if (viewName !== 'qc' && !vmiQcCanLeave()) return;
   const selectedView = document.getElementById(`view-${viewName}`);
   if (!selectedView) return;
 
@@ -253,6 +254,7 @@ function switchConsignmentView(viewName) {
   if (viewName === 'registration' && !document.getElementById('registration-entry').hidden) {
     document.getElementById('registration-abr-scan').focus();
   }
+  if (viewName === 'qc') document.getElementById('qc-serial').focus();
 }
 
 function wireConsignmentShell() {
@@ -275,6 +277,7 @@ function wireConsignmentShell() {
   // submitted values are unchanged after an uncertain network response.
   document.getElementById('abr-form').addEventListener('input', () => { pendingAbrRequestId = null; });
   initVmiRegistration();
+  initVmiQc();
 }
 
 window.addEventListener('load', async () => {

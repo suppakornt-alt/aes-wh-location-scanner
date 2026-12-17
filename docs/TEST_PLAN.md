@@ -140,7 +140,7 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-ABR-016 | Tap cancel twice or tap while the confirmation/request is open | Only one dialog/request starts for that ABR; button stays disabled until resolved | NOT_RUN |
 | VMI-ABR-017 | Cancel request fails or response is lost after Sheet write | Error is visible; list reloads and offers `ดำเนินการยกเลิกต่อ` when final event is absent | NOT_RUN |
 | VMI-ABR-018 | Cancel an ABR with active and staged photos and scans from other ABRs | Only linked non-VOID rows are voided; Drive files and unrelated rows remain | NOT_RUN |
-| VMI-ABR-019 | Cancel a departed or published ABR, or one with QC rows | Backend rejects before any row changes; separate correction flow is required | NOT_RUN |
+| VMI-ABR-019 | Cancel a departed or published ABR | Backend rejects before any row changes; related QC rows on eligible ABRs become VOID | NOT_RUN |
 
 ## VMI picking paper
 
@@ -178,6 +178,8 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-QC-003 | Enter manufacturing week/year and weight | `manufacturing_week_year` stays four-digit text `WWYY`; numeric inputs open number pads; weight is kg with at most two decimals | NOT_RUN |
 | VMI-QC-004 | Correct QC for the same physical item | One row per `consignment_item_id` is updated; no second attempt row is appended | NOT_RUN |
 | VMI-QC-005 | Cancel an ABR after QC exists | ABR-wide VOID also marks its QC rows VOID and preserves them for audit | NOT_RUN |
+| VMI-QC-006 | Save FAILED, then choose `เปลี่ยนชิ้นสินค้า` with a reason | Scan, QC, and photos become VOID; SKU count falls by one; replacement registration and QC are required | NOT_RUN |
+| VMI-QC-007 | Retry replacement after an uncertain response | Remaining linked rows and the single replacement history event are repaired without deleting evidence | NOT_RUN |
 
 ## Office warehouse picking allocation
 

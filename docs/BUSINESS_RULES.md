@@ -190,7 +190,8 @@ The VMI ABR stage also provides `listVmiAbrWork`, `getVmiBaseForAbr`,
 ABR `VOID` first, then all related active scans, photos, and unpublished jobs;
 the final status-history event marks a completed cascade. An interrupted
 cascade is resumable by an authorized admin. Departed, published, and QC-row
-ABRs are rejected before mutation. A frozen base with only VOID ABRs may receive a new ABR
+ABRs are rejected before mutation. Related QC rows join the VOID cascade.
+A frozen base with only VOID ABRs may receive a new ABR
 linked through `replaces_wh_abr_id`; prior ABR codes are never reused.
 
 The Apps Script router currently exposes these actions after authentication:
@@ -221,6 +222,9 @@ checkVmiRegistrationLot
 checkVmiRegistrationSn
 uploadVmiRegistrationPhoto
 saveVmiRegistrationItem
+getVmiQcItem
+saveVmiQcItem
+replaceVmiQcItem
 ```
 
 `assign` creates a new location row and is logged as `รับเข้า (RECEIVE)`.
@@ -243,6 +247,12 @@ missing `ITEM_REGISTERED` history event. QT tabs remain
 read-only. Each scan copies `product_type_snapshot` from the frozen QT item;
 the new Sheet header is required before deployment. An ABR-wide admin VOID
 preserves all physical rows and files for audit.
+
+Tire QC resolves an active registered SN, requires four wear-bar and four
+skid-depth measurements, computes both averages on the backend, and saves one
+QC row per item. The manager explicitly chooses PASSED or FAILED. Replacing a
+FAILED item VOIDs its scan, QC, and photo rows; the SKU count and ABR
+completion are recomputed. ABR-wide VOID also marks linked QC rows VOID.
 
 ## Known gaps
 

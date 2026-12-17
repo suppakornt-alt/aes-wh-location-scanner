@@ -174,13 +174,25 @@
       </section>
 
       <section id="view-qc" class="app-view scroll-view" data-title="ตรวจสอบคุณภาพสินค้า" hidden>
-        <div class="page-wrap consignment-page-wrap">
-          <div class="consignment-placeholder">
-            <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-check"/></svg></span>
-            <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>ตรวจสอบคุณภาพสินค้า</h2>
-            <p>ส่วน QC จะเริ่มหลังจากยืนยันรายการตรวจสำหรับยางและกระทะล้อ รวมถึงคอลัมน์ที่ต้องบันทึกครบถ้วนแล้ว</p>
-          </div>
+        <div class="page-wrap consignment-abr-wrap">
+          <h2>ตรวจสอบคุณภาพสินค้า</h2>
+          <label for="qc-serial">สแกน SN QR ของสินค้าที่ลงทะเบียนแล้ว</label>
+          <input id="qc-serial" class="qc-input" type="text" autocomplete="off" maxlength="100" placeholder="สแกนแล้วกด Enter">
+          <p id="qc-status" role="status" class="consignment-abr-status"></p>
+          <section id="qc-detail" hidden>
+            <h3 id="qc-item-title"></h3>
+            <p id="qc-item-info" class="registration-hint"></p>
+            <form id="qc-form">
+              <div id="qc-fields" class="qc-fields"></div>
+              <label for="qc-note">หมายเหตุ QC</label>
+              <textarea id="qc-note" maxlength="2000" rows="3"></textarea>
+              <div class="qc-actions">
+                <button type="button" id="qc-pass" class="btn btn-primary">PASSED</button>
+                <button type="button" id="qc-fail" class="btn btn-outline">FAILED</button>
+                <button type="button" id="qc-replace" class="btn btn-outline" hidden>เปลี่ยนชิ้นสินค้า</button>
+              </div>
+            </form>
+          </section>
         </div>
       </section>
 
@@ -212,6 +224,7 @@
   <script src="../js/auth.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/consignment-registration.js"></script>
+  <script src="../js/consignment-qc.js"></script>
   <script src="../js/consignment.js"></script>
 </body>
 </html>

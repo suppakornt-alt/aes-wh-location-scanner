@@ -57,6 +57,8 @@ Backend responsibilities are split as follows:
   picking paper.
 - `backend/consignment-registration.js`: VMI Lot/SN validation, per-tire Drive
   evidence, idempotent registration saves, and ABR scan progress.
+- `backend/consignment-qc.js`: registered SN lookup, tire QC measurements,
+  pass/fail saves, failed-item replacement, and QC completion.
 
 ## Current workflow
 

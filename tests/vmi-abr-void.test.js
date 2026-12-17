@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const source = fs.readFileSync('backend/consignment-abr.js', 'utf8');
+const qcSource = fs.readFileSync('backend/consignment-qc.js', 'utf8');
 const abrId = '11111111-1111-4111-8111-111111111111';
 
 function table(headers, objects) {
@@ -83,7 +84,6 @@ function scenario({ published = false, qc = false, empty = false } = {}) {
     },
     getSpreadsheetTimeZone: () => 'Asia/Bangkok'
   };
-  if (qc) tables['WH : VMI QC'] = table(['wh_abr_id'], [{ wh_abr_id: abrId }]);
   const sandbox = {
     Date, console,
     getCurrentUserEmail: () => actor,
@@ -94,6 +94,10 @@ function scenario({ published = false, qc = false, empty = false } = {}) {
   };
   vm.createContext(sandbox);
   vm.runInContext(source, sandbox);
+  vm.runInContext(qcSource, sandbox);
+  const qcHeaders = vm.runInContext('VMI_QC_HEADERS', sandbox);
+  tables['WH : VMI QC'] = table(qcHeaders, qc
+    ? [{ wh_abr_id: abrId, consignment_item_id: 'item-1', status: 'ACTIVE' }] : []);
   sandbox.openVmiStaging = () => ss;
   sandbox.readVmiTable = (_, name, required) => {
     const result = tables[name];
@@ -103,7 +107,7 @@ function scenario({ published = false, qc = false, empty = false } = {}) {
     }
     return result;
   };
-  return { sandbox, abrs, scans, photos, jobs, history,
+  return { sandbox, abrs, scans, photos, jobs, history, qcRows: tables['WH : VMI QC'],
     setActor: value => { actor = value; }, setAdmins: value => { admins = value; } };
 }
 
@@ -183,10 +187,16 @@ const request = { abrId, reason: 'Source corrected', requestId: 'request-1' };
   assert.equal(sandbox.voidVmiAbr(request).success, false);
 }
 
-for (const options of [{ published: true }, { qc: true }]) {
+for (const options of [{ published: true }]) {
   const { sandbox, abrs } = scenario(options);
   assert.equal(sandbox.voidVmiAbr(request).success, false);
   assert.equal(record(abrs, 0, 'status'), 'CREATED');
+}
+
+{
+  const { sandbox, qcRows } = scenario({ qc: true });
+  assert.equal(sandbox.voidVmiAbr(request).success, true);
+  assert.equal(record(qcRows, 0, 'status'), 'VOID');
 }
 
 console.log('VMI ABR cascade scenarios passed');

@@ -308,3 +308,29 @@
 - Open: Millimetre precision, valid measurement ranges, wheel QC checklist,
   and the QC-aware ABR VOID implementation. Revisit the schema and validations
   when wheel specifications arrive.
+
+## Tire QC implementation
+
+- Completed: Added SN-driven tire QC screen, vertical measurement inputs,
+  server-side required depth validation and averages, one QC row per item,
+  explicit PASSED/FAILED, failed-item replacement, and ABR QC completion
+  timestamps. ABR-wide VOID now includes QC rows.
+- Decisions: `ยางนอก` and `ยางนอกเรเดียล` use TIRE; `กระทะ` is shown as
+  unsupported until wheel fields are supplied. The eight depth readings are
+  required; optional values stay blank. WWYY is formatted as text.
+- Changed files: `backend/consignment-qc.js`, `backend/consignment-abr.js`,
+  `backend/Code.js`, `js/consignment-qc.js`, `js/consignment.js`,
+  `pages/consignment.html`, `css/consignment.css`, `AGENTS.md`, `README.md`,
+  `docs/VMI.md`, `docs/UI_DESIGN.md`, `docs/BUSINESS_RULES.md`,
+  `docs/DECISIONS.md`, `docs/TEST_PLAN.md`, `VMI_HANDOFF_PLAN.md`,
+  `tests/vmi-qc.test.js`, `tests/vmi-abr-void.test.js`, and this log.
+- Verification: JavaScript syntax, `git diff --check`, registration, ABR VOID,
+  and focused tire QC save/replacement checks passed locally. Live Sheet and
+  scanner checks remain pending.
+  The exact QC header must exist before deployment.
+- Final review: A changed PASSED/FAILED decision now gets a new retry key;
+  repeated submissions of the same decision retain their key.
+- Known risk: A correction overwrites the prior QC row by agreement, so prior
+  measurements are not retained as separate attempts. Wheel QC remains open.
+- Next: Create the QC header in the staging workbook, deploy a new web-app
+  version, test a tire pass, failure/replacement, and ABR-wide VOID with QC.

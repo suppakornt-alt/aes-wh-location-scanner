@@ -217,7 +217,9 @@ is complete. Ready ABRs open a separate A4 portrait delivery paper. Above it,
 the manager can edit the address and note; the paper updates immediately.
 The print button displays a nonbinding two-copy reminder. Departure is a
 separate confirmed action and shows a blocking save state. The five signature
-lines stay on one horizontal row. Publication status is a later section.
+lines stay on one horizontal row. The product table reserves a tall blank area
+even for a single SKU, with only vertical column separators and normal sized
+print text. Publication status is a later section.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
 admin. The admin confirms and enters a reason. The backend VOIDs the ABR and

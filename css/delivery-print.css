@@ -27,7 +27,9 @@
 .delivery-meta dl > div { display: grid; grid-template-columns: 25mm 1fr; gap: 2mm; margin-bottom: 2mm; }
 .delivery-meta dt { font-weight: 600; }
 .delivery-meta dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.delivery-products { border-collapse: collapse; width: 100%; table-layout: fixed; border: 1px solid #222; font-size: 11pt; }
+/* Reserve the full product writing area even for one SKU, matching the paper
+   reference while keeping all column separators and signatures in place. */
+.delivery-products { border-collapse: collapse; width: 100%; height: 160mm; table-layout: fixed; border: 1px solid #222; font-size: 11pt; }
 .delivery-products th, .delivery-products td { padding: 1.1mm 2mm; border-left: 1px solid #444; vertical-align: top; overflow-wrap: anywhere; }
 .delivery-products th:first-child, .delivery-products td:first-child { border-left: 0; }
 .delivery-products th { border-bottom: 1px solid #222; text-align: left; font-weight: 600; }

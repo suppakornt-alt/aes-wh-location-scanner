@@ -27,3 +27,15 @@
   writes, and concurrency still need release checks on real devices.
 - Next: Add headers, push backend, deploy a new Apps Script web-app version,
   inspect a full 20-SKU paper, and test departure before publication work.
+
+## Delivery paper proportions
+
+- Completed: Expanded the product table to a fixed tall writing area so a
+  one-SKU paper matches the approved reference. Kept normal print font size,
+  vertical-only product separators, and five signatures on one row.
+- Changed files: `css/delivery-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None for this presentation change.
+- Known risk: Physical printer margins and 20-SKU fit need preview on a real
+  printer or PDF before release.
+- Next: Review the A4 paper against the reference at print scale.

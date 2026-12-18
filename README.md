@@ -73,6 +73,10 @@ can VOID scanned items and photos in one retryable operation. It does not
 cancel a departed or published ABR; related QC rows join the VOID cascade.
 Create `WH : VMI QC` with the exact row-1 headers in `docs/VMI.md` before
 deploying this QC backend. Wheel QC awaits its checklist.
+The VMI delivery section now prints an A4 delivery note after complete tire
+QC, then separately confirms departure. Add the four delivery columns listed
+in `docs/VMI.md` to the ABR tab before deploying. Confirmation queues a
+PENDING publication row; Supabase transfer is a later implementation.
 
 To open Google's Drive authorization dialog, select `authorizeVmiPhotoDrive`
 in the Apps Script editor's function dropdown and click **Run** while signed

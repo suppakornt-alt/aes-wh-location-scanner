@@ -255,6 +255,7 @@ function switchConsignmentView(viewName) {
     document.getElementById('registration-abr-scan').focus();
   }
   if (viewName === 'qc') document.getElementById('qc-serial').focus();
+  if (viewName === 'departure') loadVmiDeliveryList();
 }
 
 function wireConsignmentShell() {

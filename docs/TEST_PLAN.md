@@ -241,7 +241,21 @@ baseline log snapshots.
 | OFF-041 | Finalize a partial round, then withdraw the remainder next day | Both status and allocation rounds remain traceable; total never exceeds ORD quantity | NOT_RUN |
 | OFF-042 | Retry the same round after an uncertain response | Same round ID is rejected without duplicate allocation rows | NOT_RUN |
 
+## VMI delivery acceptance scenarios
+
+| ID | Scenario | Expected result | Status |
+| --- | --- | --- | --- |
+| VMI-DEL-001 | QC has an incomplete SKU | Delivery card stays locked; direct preview request is rejected | NOT_RUN |
+| VMI-DEL-002 | All active scans have PASSED and match target counts | Delivery preview opens with ABR, customer, and source SKUs | NOT_RUN |
+| VMI-DEL-003 | Edit address and note, then print twice | Paper reflects both edits; browser shows 2/2; no Sheet write occurs | NOT_RUN |
+| VMI-DEL-004 | Replace a passed item after the delivery list loaded | Print refresh and departure confirmation reject stale readiness | NOT_RUN |
+| VMI-DEL-005 | Confirm departure as warehouse admin | ABR becomes DEPARTED with final address, note, document date, actor, time, and one PENDING publication job | NOT_RUN |
+| VMI-DEL-006 | Retry the same confirmation after an uncertain response | No duplicate ABR transition, history event, or publication job | NOT_RUN |
+| VMI-DEL-007 | Confirm as a user outside the admin allowlist | Backend rejects the write | NOT_RUN |
+| VMI-DEL-008 | Print a 20-SKU paper on A4 portrait | One page, legible text, five signatures on one row | NOT_RUN |
+
 ## Release evidence
+
 
 Before a production change is called ready, record:
 

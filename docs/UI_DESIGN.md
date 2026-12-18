@@ -212,6 +212,13 @@ a saved FAILED result keeps the tire open for replacement. Departure and publica
 gray `เร็ว ๆ นี้` states and perform no business writes.
 Saving QC displays a centered blocking loader until the response is handled.
 
+The delivery section lists ABRs with customer names and indicates whether QC
+is complete. Ready ABRs open a separate A4 portrait delivery paper. Above it,
+the manager can edit the address and note; the paper updates immediately.
+The print button displays a nonbinding two-copy reminder. Departure is a
+separate confirmed action and shows a blocking save state. The five signature
+lines stay on one horizontal row. Publication status is a later section.
+
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
 admin. The admin confirms and enters a reason. The backend VOIDs the ABR and
 all related scanned items and photos; a still-frozen VMI base returns to the

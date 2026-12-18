@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ใบส่งของ · AES Warehouse</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/delivery-print.css">
+</head>
+<body class="delivery-body">
+  <main class="delivery-wrap">
+    <nav class="delivery-toolbar">
+      <a class="btn btn-outline" href="consignment.html">กลับไประบบฝากขาย</a>
+      <span id="delivery-status" role="status">กำลังโหลดใบส่งของ...</span>
+    </nav>
+    <!-- Edits remain a browser draft until the manager explicitly confirms departure. -->
+    <section id="delivery-editor" class="delivery-editor" hidden>
+      <h2>ตรวจสอบข้อมูลก่อนพิมพ์</h2>
+      <label for="delivery-address">สถานที่จัดส่ง</label>
+      <textarea id="delivery-address" maxlength="1000" required rows="3"></textarea>
+      <label for="delivery-note">หมายเหตุ</label>
+      <textarea id="delivery-note" maxlength="2000" rows="2"></textarea>
+      <p>พิมพ์ 2 ฉบับ: สำหรับลูกค้าและสำหรับบริษัท (จำนวนที่แสดงเป็นเพียงตัวช่วยจำ)</p>
+    </section>
+    <article id="delivery-paper" class="delivery-paper" hidden>
+      <header class="delivery-header">
+        <div class="delivery-company">
+          <img src="../assets/aes-logo-transparent.png" alt="AES" width="58" height="58">
+          <div><strong>บริษัท เอ.อี.เอส.เอ็นเตอร์ไพรส์เซส จำกัด</strong>
+            <div>222/70 ถนนราชพฤกษ์ แขวงบางจาก เขตภาษีเจริญ กรุงเทพมหานคร 10160</div>
+            <div>เลขประจำตัวผู้เสียภาษี 0105562158956</div></div>
+        </div>
+        <h1>ใบส่งของ</h1>
+      </header>
+      <div class="delivery-meta">
+        <dl><div><dt>ชื่อลูกค้า</dt><dd id="paper-customer"></dd></div>
+          <div><dt>สถานที่จัดส่ง</dt><dd id="paper-address"></dd></div>
+          <div><dt>หมายเหตุ</dt><dd id="paper-note"></dd></div></dl>
+        <dl><div><dt>วันที่</dt><dd id="paper-date"></dd></div>
+          <div><dt>เลขที่เอกสาร</dt><dd id="paper-abr"></dd></div>
+          <div><dt>วิธีการจัดส่ง</dt><dd>รถบริษัทจัดส่ง</dd></div></dl>
+      </div>
+      <table class="delivery-products"><thead><tr><th>รหัสสินค้า</th><th>รายการสินค้า</th><th>จำนวน</th><th>หน่วย</th></tr></thead>
+        <tbody id="delivery-products-body"></tbody></table>
+      <section class="delivery-signatures" aria-label="ช่องลงชื่อ">
+        <div><span class="delivery-sign-line"></span><strong>ผู้จัดทำ</strong><span>วันที่ ...../...../.....</span></div>
+        <div><span class="delivery-sign-line"></span><strong>ผู้ตรวจสอบ</strong><span>วันที่ ...../...../.....</span></div>
+        <div><span class="delivery-sign-line"></span><strong>ผู้ส่งสินค้า</strong><span>วันที่ ...../...../.....</span></div>
+        <div><span class="delivery-sign-line"></span><strong>ผู้รับสินค้า</strong><span>วันที่ ...../...../.....</span></div>
+        <div><span class="delivery-sign-line"></span><strong>หัวหน้าคลังสินค้า</strong><span>วันที่ ...../...../.....</span></div>
+      </section>
+    </article>
+    <div id="delivery-actions" class="delivery-actions" hidden>
+      <button id="delivery-print" type="button" class="btn btn-primary">พิมพ์ใบส่งของ · 0/2</button>
+      <button id="delivery-confirm" type="button" class="btn btn-outline">ยืนยันออกจากคลัง</button>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/consignment-delivery-print.js"></script>
+</body>
+</html>

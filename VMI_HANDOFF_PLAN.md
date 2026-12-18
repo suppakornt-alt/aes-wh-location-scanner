@@ -235,6 +235,11 @@ This is a WH-app module, not a second QT page or a new standalone GAS project.
 
 ### 4. Dispatch and Supabase publication
 
+The warehouse delivery stage now prints a portrait A4 paper after full QC,
+then separately confirms departure. Confirmation stores the final address,
+note, and document date on the ABR header and queues one PENDING publication
+job. Actual Supabase transfer remains pending its endpoint and payload contract.
+
 - After WH has checked the complete batch and the vehicle departs, a WH admin
   confirms departure with a button. Keep the frozen payload and a pending
   transfer state in the VMI staging file until Supabase acknowledges it.

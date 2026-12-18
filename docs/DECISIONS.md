@@ -327,3 +327,14 @@ ABR-wide VOID will include QC rows once the QC stage is implemented.
 **Reason:** One row limits Sheet writes in the first QC version while keeping
 the physical item as the durable link. Wheel fields and validation will be
 revisited when the owner supplies the wheel checklist.
+
+## DEC-030 — Print delivery paper before recording departure
+
+**Decision:** Use `qc_completed_at` as the delivery list gate, then recount
+active PASSED items before preview and confirmation. Print two paper copies
+with only a browser reminder. Store the final editable address, note, document
+date, and departure request ID on the existing ABR row only when departure is
+confirmed. Set ABR status to `DEPARTED` and enqueue a PENDING publication job.
+
+**Reason:** Printing does not prove physical shipment. The ABR is the one-to-one
+owner of the final delivery details, and a request ID allows safe retries.

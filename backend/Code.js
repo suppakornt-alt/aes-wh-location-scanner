@@ -239,6 +239,18 @@ function doPost(e) {
         result = replaceVmiQcItem(payload);
         break;
 
+      // Delivery reads are non-mutating; only explicit confirmation writes
+      // the final destination and departure snapshot under the script lock.
+      case 'listVmiDeliveryWork':
+        result = listVmiDeliveryWork();
+        break;
+      case 'getVmiDeliveryPaper':
+        result = getVmiDeliveryPaper(payload);
+        break;
+      case 'confirmVmiDeparture':
+        result = confirmVmiDeparture(payload);
+        break;
+
       default:
         result = {
           success: false,

@@ -60,7 +60,7 @@
         <button type="button" class="nav-item consignment-nav-item" data-view="picking-paper"><svg class="ic"><use href="#i-print"/></svg><span>สร้างใบจัดสินค้า</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="registration"><svg class="ic"><use href="#i-scan"/></svg><span>ลงทะเบียนสินค้า</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="qc"><svg class="ic"><use href="#i-check"/></svg><span>ตรวจสอบคุณภาพสินค้า</span></button>
-        <button type="button" class="nav-item consignment-nav-item" data-view="departure"><svg class="ic"><use href="#i-truck"/></svg><span>ดำเนินการขนส่ง</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
+        <button type="button" class="nav-item consignment-nav-item" data-view="departure"><svg class="ic"><use href="#i-truck"/></svg><span>ดำเนินการขนส่ง</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="publication"><svg class="ic"><use href="#i-cloud"/></svg><span>ยืนยันสถานะข้อมูล</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
       </nav>
     </div>
@@ -200,13 +200,11 @@
       </section>
 
       <section id="view-departure" class="app-view scroll-view" data-title="ดำเนินการขนส่ง" hidden>
-        <div class="page-wrap consignment-page-wrap">
-          <div class="consignment-placeholder">
-            <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-truck"/></svg></span>
-            <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>ดำเนินการขนส่ง</h2>
-            <p>ส่วนสำหรับตรวจความครบถ้วน พิมพ์เอกสารส่งสินค้า และยืนยันรถออกจากคลังจะเปิดใช้เมื่อขั้นตอนก่อนหน้าพร้อมแล้ว</p>
-          </div>
+        <div class="page-wrap consignment-abr-wrap">
+          <h2>ดำเนินการขนส่ง</h2>
+          <p>ใบยืมที่ QC ผ่านครบแล้วสามารถเปิดใบส่งของได้</p>
+          <p id="delivery-list-status" role="status"></p>
+          <div id="delivery-list" class="consignment-abr-list"></div>
         </div>
       </section>
 
@@ -228,6 +226,7 @@
   <script src="../js/api.js"></script>
   <script src="../js/consignment-registration.js"></script>
   <script src="../js/consignment-qc.js"></script>
+  <script src="../js/consignment-delivery.js"></script>
   <script src="../js/consignment.js"></script>
 </body>
 </html>

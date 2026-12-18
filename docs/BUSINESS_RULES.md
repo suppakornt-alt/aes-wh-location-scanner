@@ -255,6 +255,16 @@ QC row per item. The manager explicitly chooses PASSED or FAILED. Replacing a
 FAILED item VOIDs its scan, QC, and photo rows; the SKU count and ABR
 completion are recomputed. ABR-wide VOID also marks linked QC rows VOID.
 
+VMI delivery paper unlocks only for an active ABR with `qc_completed_at`.
+Preview and departure recount active scans per source line and require all
+items PASSED, and require the QT base to remain FROZEN. Printing creates no
+Sheet record; the two-copy count is a browser reminder. Explicit departure
+under the script lock snapshots the final address, note, and document date,
+marks the ABR DEPARTED, appends a history event, and queues one PENDING
+publication job. The request ID supports interrupted retries.
+Departure confirmation uses the existing warehouse-admin email allowlist in
+`VMI_VOID_ADMIN_EMAILS`; the backend enforces it independently of the button.
+
 ## Known gaps
 
 - Cleanup recovery back to `ACTIVE` is not implemented.

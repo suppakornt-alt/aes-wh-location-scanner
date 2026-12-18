@@ -1,0 +1,29 @@
+# wh-location3d project log — 2026-12-18
+
+## Delivery paper and departure
+
+- Completed: Added the live delivery list, A4 portrait paper with the approved
+  transparent AES logo, editable delivery address and note, and five signature
+  spaces on one row. The print count is a browser reminder.
+- Completed: Added server recount of active registered PASSED items against
+  frozen source quantities before preview and confirmation. Confirming departure
+  saves the final ABR snapshot, history event, and one pending publication job.
+- Decisions: Print writes nothing. Final address, note, document date, and
+  request ID live on the ABR header. Supabase transfer waits for its endpoint
+  and payload contract.
+- Changed files: `AGENTS.md`, `backend/Code.js`, `backend/consignment-departure.js`,
+  `pages/consignment.html`, `pages/consignment-delivery-print.html`,
+  `js/consignment.js`, `js/consignment-delivery.js`,
+  `js/consignment-delivery-print.js`, `css/delivery-print.css`,
+  `assets/aes-logo-transparent.png`, `README.md`, `docs/VMI.md`,
+  `docs/BUSINESS_RULES.md`, `docs/UI_DESIGN.md`, `docs/DECISIONS.md`,
+  `docs/TEST_PLAN.md`, `VMI_HANDOFF_PLAN.md`,
+  `tests/vmi-departure.test.js`, and this log.
+- Verification: Focused local readiness, confirmation, retry, and permission
+  scenarios passed. JavaScript syntax and `git diff --check` passed.
+- Blockers: Add four new row-1 ABR headers before deploying. Supabase endpoint
+  and final publication payload are not yet defined.
+- Known risks: Browser print count is only a reminder. Live A4 printing, Sheet
+  writes, and concurrency still need release checks on real devices.
+- Next: Add headers, push backend, deploy a new Apps Script web-app version,
+  inspect a full 20-SKU paper, and test departure before publication work.

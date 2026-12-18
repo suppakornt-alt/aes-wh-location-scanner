@@ -186,7 +186,7 @@ not yet confirmed. Preserve it without using it to decide scanning or QC.
 ### `WH : VMI เอกสาร ABR` (WH-owned)
 
 ```text
-wh_abr_id vmi_base_id abr_num replaces_wh_abr_id picking_note_snapshot status frontman_email frontman_started_at scan_completed_at scan_completed_by qc_completed_at qc_completed_by departed_at departed_by voided_at voided_by void_reason creation_request_id record_version created_at created_by updated_at updated_by
+wh_abr_id vmi_base_id abr_num replaces_wh_abr_id picking_note_snapshot status frontman_email frontman_started_at scan_completed_at scan_completed_by qc_completed_at qc_completed_by departed_at departed_by voided_at voided_by void_reason creation_request_id record_version created_at created_by updated_at updated_by delivery_address_snapshot delivery_note_snapshot delivery_document_date departure_request_id
 ```
 
 ### `WH : VMI รายการสแกน` (WH-owned)
@@ -304,6 +304,29 @@ must be registered and measured. Wheel QC is expected but its checklist is pendi
 `product_type_snapshot` to select the checklist; `product_mode` is not the
 tire/wheel discriminator. Revisit the schema and validation when wheel
 specifications arrive.
+
+## Delivery paper and departure
+
+The delivery list shows ABR and customer name. `qc_completed_at` enables its
+paper action; preview and confirmation independently recount every active scan
+against every frozen source line and require `qc_result = PASSED`. The A4
+portrait paper uses the approved transparent AES logo and company details, a
+small Thai font, four product columns with only vertical separators, and five
+signature lines on one row. Its date is the Bangkok date when the preview
+opens. The manager can edit delivery address and note in the browser before
+printing. The print count is a reminder only and is not a departure gate.
+
+At explicit departure confirmation, the backend writes `DEPARTED`,
+`departed_at`, `departed_by`, `delivery_address_snapshot`,
+`delivery_note_snapshot`, `delivery_document_date`, and
+`departure_request_id` to the ABR header. These four new header names must be
+added to row 1 before deploying the backend. No print action writes to Sheets.
+The backend also appends one `PENDING` publication job to
+`WH : VMI ส่ง Supabase`, repairing a missed append on an idempotent retry.
+No Supabase HTTP transfer occurs yet; its payload and endpoint contract remain
+for the publication stage.
+The existing warehouse-admin allowlist `VMI_VOID_ADMIN_EMAILS` authorizes
+departure confirmation; other signed-in staff can view the paper.
 
 ## Still to decide before later stages
 

@@ -59,6 +59,8 @@ Backend responsibilities are split as follows:
   evidence, idempotent registration saves, and ABR scan progress.
 - `backend/consignment-qc.js`: registered SN lookup, tire QC measurements,
   pass/fail saves, failed-item replacement, and QC completion.
+- `backend/consignment-departure.js`: delivery readiness, paper data,
+  departure confirmation, and pending publication jobs.
 
 ## Current workflow
 

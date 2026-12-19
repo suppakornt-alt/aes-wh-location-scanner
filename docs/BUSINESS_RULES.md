@@ -264,6 +264,12 @@ marks the ABR DEPARTED, appends a history event, and queues one PENDING
 publication job. The request ID supports interrupted retries.
 Departure confirmation uses the existing warehouse-admin email allowlist in
 `VMI_VOID_ADMIN_EMAILS`; the backend enforces it independently of the button.
+The separate customer QC paper requires the same live delivery readiness plus
+one active `PASSED` tire QC row per active passed scan. Duplicate or missing
+QC rows block it. Min/max depth figures summarize saved per-tire averages.
+An optional attribute check appears only when every tire has that measurement;
+it is not an attribute-specific pass decision. QC printing creates no Sheet row
+and does not affect the delivery note copy reminder.
 
 ## Known gaps
 

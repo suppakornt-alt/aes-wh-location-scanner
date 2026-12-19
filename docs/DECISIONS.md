@@ -338,3 +338,15 @@ confirmed. Set ABR status to `DEPARTED` and enqueue a PENDING publication job.
 
 **Reason:** Printing does not prove physical shipment. The ABR is the one-to-one
 owner of the final delivery details, and a request ID allows safe retries.
+
+## DEC-031 — Build a read-only customer QC paper from passed items
+
+**Decision:** Put the tire-only QC confirmation beside the delivery note on
+the print page. Aggregate one row per source SKU from active passed scans and
+their active passed QC rows. Show four optional measurement checks only when
+all tires have recorded values, and show wear/skid min/max from per-tire
+averages. Revalidate on preview and print. Printing does not write to Sheets
+or increment the delivery note copy reminder.
+
+**Reason:** A customer paper must represent current accepted physical goods.
+The QC schema has one overall result, not per-attribute pass decisions.

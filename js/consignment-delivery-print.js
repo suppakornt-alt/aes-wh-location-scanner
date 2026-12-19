@@ -1,6 +1,7 @@
 // The paper is a browser draft until departure. All dynamic text is rendered
 // as textContent; the backend rechecks QC before printing and confirmation.
-const delivery = { abrId: '', data: null, count: 0, busy: false, requestId: null };
+const delivery = { abrId: '', data: null, count: 0, busy: false,
+  requestId: null, paper: 'delivery' };
 
 function deliveryText(id, value) {
   document.getElementById(id).textContent = String(value ?? '').trim() || '-';
@@ -31,6 +32,82 @@ function deliveryRenderDraft() {
   const draft = deliveryDraft();
   deliveryText('paper-address', draft.address);
   deliveryText('paper-note', draft.note);
+  // Both customer papers use the same unsaved shipment draft.
+  deliveryText('qc-address', draft.address);
+  deliveryText('qc-note', draft.note);
+}
+
+function deliveryShowPaper(kind) {
+  delivery.paper = kind;
+  document.getElementById('delivery-paper').hidden = kind !== 'delivery';
+  document.getElementById('qc-paper').hidden = kind !== 'qc';
+  document.getElementById('delivery-print').hidden = kind !== 'delivery';
+  document.getElementById('qc-print').hidden = kind !== 'qc';
+  document.getElementById('show-delivery').setAttribute('aria-pressed', kind === 'delivery');
+  document.getElementById('show-qc').setAttribute('aria-pressed', kind === 'qc');
+}
+
+function deliveryRenderQcProducts(products) {
+  const body = document.getElementById('qc-products-body');
+  body.replaceChildren();
+  products.forEach(product => {
+    const row = document.createElement('tr');
+    const values = [product.code, product.name, product.quantity,
+      ...product.checked.map(value => value ? '✓' : '–'),
+      product.wearMin, product.wearMax, product.skidMin, product.skidMax];
+    values.forEach((value, index) => {
+      const cell = document.createElement('td');
+      cell.textContent = index >= 7 ? Number(value).toFixed(2) : String(value ?? '');
+      if (index >= 3 && index <= 6) cell.className = 'qc-mark';
+      row.append(cell);
+    });
+    body.append(row);
+  });
+}
+
+async function deliveryCheckQcReady() {
+  const response = await safeFetch('getVmiQcPaper', { abrId: delivery.abrId });
+  if (!response?.success) throw new Error(response?.message || 'เอกสาร QC ไม่พร้อมพิมพ์');
+  deliveryText('qc-customer', response.data.customerName);
+  deliveryText('qc-abr', response.data.abrNum);
+  deliveryRenderQcProducts(response.data.products);
+}
+
+async function deliverySwitchQc() {
+  if (delivery.busy) return;
+  delivery.busy = true;
+  const button = document.getElementById('show-qc');
+  button.disabled = true;
+  try {
+    await deliveryCheckQcReady();
+    deliveryRenderDraft();
+    deliveryShowPaper('qc');
+    deliveryText('delivery-status', 'ตรวจสอบเอกสารยืนยัน QC ก่อนพิมพ์');
+  } catch (error) {
+    deliveryText('delivery-status', error.message);
+  } finally {
+    delivery.busy = false;
+    button.disabled = false;
+  }
+}
+
+async function deliveryPrintQc() {
+  if (delivery.busy) return;
+  delivery.busy = true;
+  const button = document.getElementById('qc-print');
+  button.disabled = true;
+  try {
+    // Re-read active QC rows at print time, so replacement and ABR VOID
+    // cannot leave a stale customer confirmation on the screen.
+    await deliveryCheckQcReady();
+    deliveryRenderDraft();
+    window.print();
+  } catch (error) {
+    deliveryText('delivery-status', error.message);
+  } finally {
+    delivery.busy = false;
+    button.disabled = false;
+  }
 }
 
 function deliveryRenderProducts(products) {
@@ -134,6 +211,7 @@ window.addEventListener('load', async () => {
     const dateNode = document.getElementById('paper-date');
     dateNode.dataset.isoDate = date;
     dateNode.textContent = date.split('-').reverse().join('/');
+    deliveryText('qc-date', dateNode.textContent);
     deliveryText('paper-abr', data.abrNum);
     deliveryText('paper-customer', data.customerName);
     deliveryRenderProducts(data.products);
@@ -144,8 +222,14 @@ window.addEventListener('load', async () => {
     ['delivery-address', 'delivery-note'].forEach(id =>
       document.getElementById(id).addEventListener('input', deliverySaveDraft));
     document.getElementById('delivery-print').addEventListener('click', deliveryPrint);
+    document.getElementById('qc-print').addEventListener('click', deliveryPrintQc);
+    document.getElementById('show-delivery').addEventListener('click', () => {
+      if (!delivery.busy) deliveryShowPaper('delivery');
+    });
+    document.getElementById('show-qc').addEventListener('click', deliverySwitchQc);
     document.getElementById('delivery-confirm').addEventListener('click', deliveryConfirm);
     document.getElementById('delivery-editor').hidden = false;
+    document.getElementById('paper-switch').hidden = false;
     document.getElementById('delivery-paper').hidden = false;
     document.getElementById('delivery-actions').hidden = false;
     document.getElementById('delivery-confirm').hidden = !data.canConfirm;

@@ -20,6 +20,8 @@ const sheets = { ABR: 'ABR', BASE: 'BASE', LINES: 'LINES', SCANS: 'SCANS',
   HISTORY: 'HISTORY', PUBLICATION: 'PUBLICATION' };
 const sandbox = {
   Date, console, VMI_ABR_SHEETS: sheets,
+  VMI_QC_SHEET: 'QC',
+  vmiQcType: value => ['ยางนอก', 'ยางนอกเรเดียล'].includes(value) ? 'TIRE' : 'WHEEL',
   VMI_ABR_HEADERS: [], VMI_BASE_HEADERS: [], VMI_LINE_HEADERS: [],
   VMI_HISTORY_HEADERS: [],
   vmiRegId: value => String(value || ''),
@@ -44,10 +46,15 @@ const abr = table(['wh_abr_id', 'vmi_base_id', 'abr_num', 'status',
 const base = table(['vmi_base_id', 'status', 'customer_name_snapshot', 'customer_address_snapshot'],
   [['base-1', 'FROZEN', 'Customer', 'Default address']]);
 const lines = table(['vmi_base_id', 'vmi_base_item_id', 'target_quantity',
-  'product_code', 'product_name_snapshot', 'unit'],
-  [['base-1', 'line-1', 2, 'SKU1', 'Tire', 'เส้น']]);
-const scans = table(['wh_abr_id', 'vmi_base_item_id', 'status', 'qc_result'],
-  [['abr-1', 'line-1', 'REGISTERED', 'PASSED']]);
+  'product_code', 'product_name_snapshot', 'unit', 'product_type_snapshot'],
+  [['base-1', 'line-1', 2, 'SKU1', 'Tire', 'เส้น', 'ยางนอก']]);
+const scans = table(['consignment_item_id', 'wh_abr_id', 'vmi_base_item_id',
+  'product_type_snapshot', 'status', 'qc_result'],
+  [['item-1', 'abr-1', 'line-1', 'ยางนอก', 'REGISTERED', 'PASSED']]);
+const qc = table(['consignment_item_id', 'wh_abr_id', 'qc_type', 'result', 'status',
+  'tire_overall_diameter', 'tire_section_width', 'tire_treads_num', 'tire_weight',
+  'tire_wear_bar_average', 'tire_skid_depth_average'],
+  [['item-1', 'abr-1', 'TIRE', 'PASSED', 'ACTIVE', 100, 50, 8, '', 8.25, 12.5]]);
 const history = table(['event_id', 'wh_abr_id', 'vmi_base_id', 'entity_type',
   'entity_id', 'event_type', 'from_status', 'to_status', 'request_id',
   'occurred_at', 'occurred_by'], []);
@@ -55,7 +62,7 @@ const publication = table(['publication_job_id', 'wh_abr_id', 'vmi_base_id',
   'abr_num', 'publication_request_id', 'payload_hash', 'status',
   'attempt_count', 'created_at', 'created_by', 'updated_at', 'updated_by'], []);
 const tables = { ABR: abr, BASE: base, LINES: lines, SCANS: scans,
-  HISTORY: history, PUBLICATION: publication };
+  QC: qc, HISTORY: history, PUBLICATION: publication };
 sandbox.readVmiTable = (_, name, required) => {
   const source = tables[name];
   for (const field of required) assert.ok(field in source.columns, field);
@@ -63,8 +70,26 @@ sandbox.readVmiTable = (_, name, required) => {
 };
 assert.equal(deliveryFields.includes('departure_request_id'), true);
 assert.equal(sandbox.vmiDeliveryData({}, 'abr-1').ready, false);
-scans.rows.push(['abr-1', 'line-1', 'REGISTERED', 'PASSED']);
+scans.rows.push(['item-2', 'abr-1', 'line-1', 'ยางนอก', 'REGISTERED', 'PASSED']);
 assert.equal(sandbox.vmiDeliveryData({}, 'abr-1').ready, true);
+// The paper counts only active passed tires and takes the extrema of saved
+// per-tire averages; optional fields need every tire before showing a tick.
+assert.throws(() => sandbox.getVmiQcPaper({ abrId: 'abr-1' }), /ข้อมูล QC/);
+qc.rows.push(['item-2', 'abr-1', 'TIRE', 'PASSED', 'ACTIVE', 101, 51, 9, 45.21, 7.5, 13.75]);
+scans.rows.push(['item-old', 'abr-1', 'line-1', 'ยางนอก', 'VOID', 'FAILED']);
+qc.rows.push(['item-old', 'abr-1', 'TIRE', 'FAILED', 'VOID', 100, 50, 8, 44, 0, 99]);
+const qcPaper = sandbox.getVmiQcPaper({ abrId: 'abr-1' });
+assert.equal(qcPaper.success, true);
+assert.equal(qcPaper.data.products.length, 1);
+assert.equal(qcPaper.data.products[0].quantity, 2);
+assert.equal(qcPaper.data.products[0].wearMin, 7.5);
+assert.equal(qcPaper.data.products[0].wearMax, 8.25);
+assert.equal(qcPaper.data.products[0].skidMin, 12.5);
+assert.equal(qcPaper.data.products[0].skidMax, 13.75);
+assert.deepEqual(Array.from(qcPaper.data.products[0].checked), [true, true, true, false]);
+qc.rows[1][qc.columns.status] = 'VOID';
+assert.throws(() => sandbox.getVmiQcPaper({ abrId: 'abr-1' }), /ข้อมูล QC/);
+qc.rows[1][qc.columns.status] = 'ACTIVE';
 const payload = { abrId: 'abr-1', requestId: 'request-1',
   address: 'Final address', note: 'Call first', documentDate: '2026-12-18' };
 assert.equal(sandbox.confirmVmiDeparture(payload).success, true);

@@ -253,6 +253,10 @@ baseline log snapshots.
 | VMI-DEL-006 | Retry the same confirmation after an uncertain response | No duplicate ABR transition, history event, or publication job | NOT_RUN |
 | VMI-DEL-007 | Confirm as a user outside the admin allowlist | Backend rejects the write | NOT_RUN |
 | VMI-DEL-008 | Print a 20-SKU paper on A4 portrait | One page, legible text, five signatures on one row | NOT_RUN |
+| VMI-DEL-009 | Open QC paper for passed tires | One row per tire SKU; quantity, optional checks, and wear/skid min/max from per-tire averages match live QC rows | NOT_RUN |
+| VMI-DEL-010 | Optional measurement missing on one passed tire | Corresponding gray check is a dash; other checks and depth figures remain accurate | NOT_RUN |
+| VMI-DEL-011 | QC row is missing, voided, duplicated, or failed after preview | Server blocks QC paper refresh and print; voided scans do not contribute to quantity or range | NOT_RUN |
+| VMI-DEL-012 | Print QC paper with enough SKUs for two A4 pages | Table headings repeat, complete names are visible, five signatures stay together on the last page, delivery copy count is unchanged | NOT_RUN |
 
 ## Release evidence
 

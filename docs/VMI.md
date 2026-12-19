@@ -328,6 +328,19 @@ for the publication stage.
 The existing warehouse-admin allowlist `VMI_VOID_ADMIN_EMAILS` authorizes
 departure confirmation; other signed-in staff can view the paper.
 
+The same print page also offers a sticky switch to a customer QC confirmation
+paper. It is read-only and uses Sarabun, the approved logo, the same shipment
+draft, and the five signature spaces. Only tire source lines appear, one row
+per SKU, with quantity and four gray measurement checks. A check means that
+every active tire in the line has that optional measurement recorded and an
+overall `PASSED` QC result; it does not certify a separate attribute threshold.
+Missing optional values show a dash. Wear and skid minimum/maximum values in
+millimetres come from the saved **per-tire averages** among active passed items.
+The server checks the ABR and each linked scan/QC row again before preview and
+print. Voided, missing, duplicate, or failed QC evidence blocks the paper. The
+QC print button does not change the delivery note's two-copy reminder or write
+to Sheets. Table headings repeat if the customer paper spans A4 pages.
+
 ## Still to decide before later stages
 
 - Later ABR status transitions and cross-project cancellation guard when a

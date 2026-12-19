@@ -1,9 +1,16 @@
 /* Compact A4 portrait delivery note. The five signers stay on one row. */
 .delivery-body { height: auto; overflow: auto; background: #e8e8e8; color: #111; }
 .delivery-wrap { padding: 18px 12px 30px; }
-.delivery-toolbar, .delivery-editor, .delivery-actions {
+.delivery-toolbar, .delivery-editor, .delivery-actions, .paper-switch {
   width: min(100%, 190mm); margin: 0 auto 14px;
 }
+.paper-switch { position: sticky; top: 0; z-index: 5; display: flex;
+  padding: 7px; box-sizing: border-box; gap: 7px; background: #e8e8e8; }
+.paper-switch[hidden] { display: none; }
+.paper-switch button { flex: 1; border: 1px solid #555; border-radius: 6px;
+  background: #fff; color: #111; padding: 8px 12px; font: inherit; cursor: pointer; }
+.paper-switch button[aria-pressed="true"] { background: #111; color: #fff; }
+.paper-switch button:focus-visible { outline: 3px solid #555; outline-offset: 2px; }
 .delivery-toolbar, .delivery-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 /* Use the picking paper's readable controls against the light preview surface. */
 .delivery-toolbar .btn-ghost, .delivery-actions .btn-outline {
@@ -58,17 +65,43 @@
 .delivery-sign-line { display: block; height: 9mm; border-bottom: 1px solid #111; }
 .delivery-signatures strong { white-space: nowrap; font-weight: 600; }
 .delivery-signatures span:last-child { white-space: nowrap; }
+/* QC has its own natural page length. The table header repeats when its tire
+   rows continue onto another A4 sheet; the five signatures stay together. */
+.qc-paper { display: block; height: auto; }
+.qc-paper .delivery-header h1 { font-size: 22pt; }
+.qc-products { width: 100%; border-collapse: collapse; table-layout: fixed;
+  border: 1px solid #222; font-size: 12pt; }
+.qc-products .qc-code { width: 18%; }
+.qc-products .qc-name { width: 24%; }
+.qc-products .qc-quantity { width: 6%; }
+.qc-products .qc-check { width: 4%; }
+.qc-products .qc-depth { width: 9%; }
+.qc-products th, .qc-products td { border-left: 1px solid #555;
+  padding: 1mm; vertical-align: top; overflow-wrap: anywhere; }
+.qc-products th:first-child, .qc-products td:first-child { border-left: 0; }
+.qc-products th { border-bottom: 1px solid #222; text-align: left; font-weight: 600; }
+.qc-products th:nth-child(n+3), .qc-products td:nth-child(n+3) { text-align: center; }
+.qc-products .qc-vertical { height: 50mm; vertical-align: bottom; padding: 1mm 0; }
+.qc-products .qc-vertical span { display: inline-block; writing-mode: vertical-rl;
+  transform: rotate(180deg); white-space: nowrap; font-size: 9pt; }
+.qc-products tbody tr { break-inside: avoid; page-break-inside: avoid; }
+.qc-products .qc-mark { color: #555; font-size: 13pt; }
+.qc-paper .delivery-signatures { margin-top: 12mm; break-inside: avoid;
+  page-break-inside: avoid; }
 .delivery-actions { margin-top: 14px; justify-content: center; }
 .delivery-actions [hidden] { display: none; }
 @media screen and (max-width: 760px) {
   .delivery-wrap { overflow-x: auto; }
-  .delivery-toolbar, .delivery-editor, .delivery-actions { min-width: 190mm; }
+  .delivery-toolbar, .delivery-editor, .delivery-actions, .paper-switch { min-width: 190mm; }
 }
 @page { size: A4 portrait; margin: 10mm; }
 @media print {
   .delivery-body { background: #fff; }
   .delivery-wrap { padding: 0; }
-  .delivery-toolbar, .delivery-editor, .delivery-actions { display: none !important; }
+  .delivery-toolbar, .delivery-editor, .delivery-actions, .paper-switch { display: none !important; }
   .delivery-paper { width: auto; height: 277mm; min-height: 0; padding: 0; box-shadow: none; }
+  .delivery-paper[hidden] { display: none !important; }
+  .qc-paper { display: block; height: auto; }
+  .qc-products thead { display: table-header-group; }
   .delivery-products tr { break-inside: avoid; }
 }

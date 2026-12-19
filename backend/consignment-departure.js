@@ -78,6 +78,87 @@ function getVmiDeliveryPaper(payload) {
   } };
 }
 
+// Build customer QC evidence from live passed physical items. A missing,
+// duplicate, or voided QC row blocks the paper instead of implying a pass.
+function getVmiQcPaper(payload) {
+  const abrId = vmiRegId(payload.abrId);
+  if (!abrId) return { success: false, message: 'กรุณาเลือกใบยืม' };
+  const data = vmiDeliveryData(openVmiStaging(), abrId);
+  if (vmiText(data.abrs, data.abr.row, 'status') !== 'CREATED' || !data.ready) {
+    return { success: false, message: 'QC ยังไม่ครบหรือใบยืมไม่พร้อมพิมพ์' };
+  }
+  const scans = readVmiTable(data.ss, VMI_ABR_SHEETS.SCANS,
+    ['consignment_item_id', 'wh_abr_id', 'vmi_base_item_id',
+      'product_type_snapshot', 'status', 'qc_result']);
+  const qc = readVmiTable(data.ss, VMI_QC_SHEET,
+    ['consignment_item_id', 'wh_abr_id', 'qc_type', 'result', 'status',
+      'tire_overall_diameter', 'tire_section_width', 'tire_treads_num',
+      'tire_weight', 'tire_wear_bar_average', 'tire_skid_depth_average']);
+  const byItem = new Map();
+  qc.rows.forEach(row => {
+    if (vmiText(qc, row, 'wh_abr_id') !== abrId) return;
+    const itemId = vmiText(qc, row, 'consignment_item_id');
+    if (byItem.has(itemId)) throw new Error('พบข้อมูล QC ซ้ำสำหรับสินค้าเส้นนี้');
+    byItem.set(itemId, row);
+  });
+  const byLine = new Map();
+  scans.rows.forEach(row => {
+    if (vmiText(scans, row, 'wh_abr_id') !== abrId
+      || vmiText(scans, row, 'status') === 'VOID') return;
+    const lineId = vmiText(scans, row, 'vmi_base_item_id');
+    if (!byLine.has(lineId)) byLine.set(lineId, []);
+    byLine.get(lineId).push(row);
+  });
+  const attributes = ['tire_overall_diameter', 'tire_section_width',
+    'tire_treads_num', 'tire_weight'];
+  const products = data.products.filter(line =>
+    vmiQcType(vmiText(data.lines, line, 'product_type_snapshot')) === 'TIRE')
+    .map(line => {
+      const lineId = vmiText(data.lines, line, 'vmi_base_item_id');
+      const items = byLine.get(lineId) || [];
+      const records = items.map(item => {
+        const itemId = vmiText(scans, item, 'consignment_item_id');
+        const record = byItem.get(itemId);
+        if (!record || vmiText(scans, item, 'qc_result') !== 'PASSED'
+          || vmiText(qc, record, 'status') !== 'ACTIVE'
+          || vmiText(qc, record, 'result') !== 'PASSED'
+          || vmiText(qc, record, 'qc_type') !== 'TIRE'
+          || vmiQcType(vmiText(scans, item, 'product_type_snapshot')) !== 'TIRE') {
+          throw new Error('ข้อมูล QC ของสินค้าไม่ครบหรือไม่ผ่าน กรุณาตรวจสอบอีกครั้ง');
+        }
+        return record;
+      });
+      if (records.length !== Number(vmiCell(data.lines, line, 'target_quantity'))) {
+        throw new Error('จำนวนสินค้า QC ไม่ตรงกับใบยืม');
+      }
+      const numeric = name => records.map(row => {
+        const value = vmiCell(qc, row, name);
+        if (value === '' || value === null || value === undefined
+          || !Number.isFinite(Number(value))) throw new Error('ข้อมูลค่าความลึก QC ไม่ครบ');
+        return Number(value);
+      });
+      const wear = numeric('tire_wear_bar_average');
+      const skid = numeric('tire_skid_depth_average');
+      return { code: vmiText(data.lines, line, 'product_code'),
+        name: vmiText(data.lines, line, 'product_name_snapshot'),
+        quantity: records.length,
+        // The check means every tire has a recorded measurement and an
+        // overall PASSED result; no per-attribute threshold exists yet.
+        checked: attributes.map(name => records.every(row => {
+          const value = vmiCell(qc, row, name);
+          return value !== '' && value !== null && value !== undefined
+            && Number.isFinite(Number(value));
+        })),
+        wearMin: Math.min(...wear), wearMax: Math.max(...wear),
+        skidMin: Math.min(...skid), skidMax: Math.max(...skid) };
+    });
+  if (!products.length) return { success: false, message: 'ใบยืมนี้ไม่มีสินค้ายางสำหรับเอกสาร QC' };
+  return { success: true, data: { abrId,
+    abrNum: vmiText(data.abrs, data.abr.row, 'abr_num'),
+    customerName: vmiText(data.bases, data.base, 'customer_name_snapshot'),
+    products } };
+}
+
 function vmiDeliveryQueuePublication(data, requestId, at, actor) {
   const fields = ['publication_job_id', 'wh_abr_id', 'vmi_base_id', 'abr_num',
     'publication_request_id', 'payload_hash', 'status', 'attempt_count',

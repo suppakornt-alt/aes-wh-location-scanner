@@ -17,6 +17,11 @@
       <a class="btn btn-ghost" href="consignment.html">กลับไประบบฝากขาย</a>
       <span id="delivery-status" role="status">กำลังโหลดใบส่งของ...</span>
     </nav>
+    <!-- The document switch stays reachable while reviewing either paper. -->
+    <nav id="paper-switch" class="paper-switch" aria-label="เลือกเอกสาร" hidden>
+      <button id="show-delivery" type="button" aria-pressed="true">ใบส่งของ</button>
+      <button id="show-qc" type="button" aria-pressed="false">เอกสารยืนยัน QC</button>
+    </nav>
     <!-- Edits remain a browser draft until the manager explicitly confirms departure. -->
     <section id="delivery-editor" class="delivery-editor" hidden>
       <h2>ตรวจสอบข้อมูลก่อนพิมพ์</h2>
@@ -54,8 +59,51 @@
         <div><span class="delivery-sign-line"></span><strong>หัวหน้าคลังสินค้า</strong><span>วันที่ ...../...../.....</span></div>
       </section>
     </article>
+    <!-- QC uses the same company, shipment details, and five signers. Only
+         tire rows are filled from passed active QC records on the server. -->
+    <article id="qc-paper" class="delivery-paper qc-paper" hidden>
+      <header class="delivery-header">
+        <div class="delivery-company">
+          <img src="../assets/aes-logo-transparent.png" alt="AES" width="58" height="58">
+          <div><strong>บริษัท เอ.อี.เอส.เอ็นเตอร์ไพรส์เซส จำกัด</strong>
+            <div>222/70 ถนนราชพฤกษ์ แขวงบางจาก เขตภาษีเจริญ กรุงเทพมหานคร 10160</div>
+            <div>เลขประจำตัวผู้เสียภาษี 0105562158956</div></div>
+        </div>
+        <h1>เอกสารยืนยัน QC</h1>
+      </header>
+      <div class="delivery-meta">
+        <dl><div><dt>ชื่อลูกค้า</dt><dd id="qc-customer"></dd></div>
+          <div><dt>สถานที่จัดส่ง</dt><dd id="qc-address"></dd></div>
+          <div><dt>หมายเหตุ</dt><dd id="qc-note"></dd></div></dl>
+        <dl><div><dt>วันที่</dt><dd id="qc-date"></dd></div>
+          <div><dt>เลขที่เอกสาร</dt><dd id="qc-abr"></dd></div>
+          <div><dt>วิธีการจัดส่ง</dt><dd>รถบริษัทจัดส่ง</dd></div></dl>
+      </div>
+      <table class="qc-products"><colgroup>
+        <col class="qc-code"><col class="qc-name"><col class="qc-quantity">
+        <col span="4" class="qc-check"><col span="4" class="qc-depth">
+      </colgroup><thead><tr>
+        <th scope="col">รหัสสินค้า</th><th scope="col">ชื่อสินค้า</th><th scope="col">จำนวน</th>
+        <th scope="col" class="qc-vertical"><span>เส้นผ่านศูนย์กลาง</span></th>
+        <th scope="col" class="qc-vertical"><span>ความกว้างหน้ายาง</span></th>
+        <th scope="col" class="qc-vertical"><span>จำนวนบั้ง</span></th>
+        <th scope="col" class="qc-vertical"><span>น้ำหนัก</span></th>
+        <th scope="col" class="qc-vertical"><span>ความลึกดอกบริเวณสะพาน (ต่ำสุด)</span></th>
+        <th scope="col" class="qc-vertical"><span>ความลึกดอกบริเวณสะพาน (สูงสุด)</span></th>
+        <th scope="col" class="qc-vertical"><span>ความลึกดอก (ต่ำสุด)</span></th>
+        <th scope="col" class="qc-vertical"><span>ความลึกดอก (สูงสุด)</span></th>
+      </tr></thead><tbody id="qc-products-body"></tbody></table>
+      <section class="delivery-signatures" aria-label="ช่องลงชื่อ">
+        <div><span class="delivery-sign-line"></span><strong>ผู้จัดทำ</strong><span>วันที่ ...../...../.....</span></div>
+        <div><span class="delivery-sign-line"></span><strong>ผู้ตรวจสอบ</strong><span>วันที่ ...../...../.....</span></div>
+        <div><span class="delivery-sign-line"></span><strong>ผู้ส่งสินค้า</strong><span>วันที่ ...../...../.....</span></div>
+        <div><span class="delivery-sign-line"></span><strong>ผู้รับสินค้า</strong><span>วันที่ ...../...../.....</span></div>
+        <div><span class="delivery-sign-line"></span><strong>หัวหน้าคลังสินค้า</strong><span>วันที่ ...../...../.....</span></div>
+      </section>
+    </article>
     <div id="delivery-actions" class="delivery-actions" hidden>
       <button id="delivery-print" type="button" class="btn btn-primary">พิมพ์ใบส่งของ · 0/2</button>
+      <button id="qc-print" type="button" class="btn btn-primary" hidden>พิมพ์เอกสารยืนยัน QC</button>
       <button id="delivery-confirm" type="button" class="btn btn-outline">ยืนยันออกจากคลัง</button>
     </div>
   </main>

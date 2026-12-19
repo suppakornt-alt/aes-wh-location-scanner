@@ -247,6 +247,10 @@ function doPost(e) {
       case 'getVmiDeliveryPaper':
         result = getVmiDeliveryPaper(payload);
         break;
+      case 'getVmiQcPaper':
+        // Serve the separate customer QC paper through the verified session.
+        result = getVmiQcPaper(payload);
+        break;
       case 'confirmVmiDeparture':
         result = confirmVmiDeparture(payload);
         break;

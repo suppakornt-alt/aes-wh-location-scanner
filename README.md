@@ -77,6 +77,9 @@ The VMI delivery section now prints an A4 delivery note after complete tire
 QC, then separately confirms departure. Add the four delivery columns listed
 in `docs/VMI.md` to the ABR tab before deploying. Confirmation queues a
 PENDING publication row; Supabase transfer is a later implementation.
+The same print page also offers a read-only tire QC confirmation paper. It
+requires live passed scan/QC evidence and can continue over multiple A4 pages;
+its print action is separate from the delivery note two-copy reminder.
 
 To open Google's Drive authorization dialog, select `authorizeVmiPhotoDrive`
 in the Apps Script editor's function dropdown and click **Run** while signed

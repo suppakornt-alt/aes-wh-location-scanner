@@ -73,11 +73,11 @@
 .qc-paper .delivery-company { min-width: 0; }
 .qc-products { width: 100%; border-collapse: collapse; table-layout: fixed;
   border: 1px solid #222; font-size: 12pt; }
-.qc-products .qc-code { width: 16%; }
-.qc-products .qc-name { width: 25%; }
+.qc-products .qc-code { width: 15%; }
+.qc-products .qc-name { width: 24%; }
 .qc-products .qc-quantity { width: 9%; }
-.qc-products .qc-check { width: 4%; }
-.qc-products .qc-depth { width: 8.5%; }
+.qc-products .qc-check { width: 3.5%; }
+.qc-products .qc-depth { width: 9.5%; }
 .qc-products th, .qc-products td { border-left: 1px solid #555;
   padding: 1mm; vertical-align: top; overflow-wrap: anywhere; }
 .qc-products th:first-child, .qc-products td:first-child { border-left: 0; }
@@ -86,10 +86,16 @@
 .qc-products th:nth-child(-n+3) { vertical-align: middle; text-align: center;
   white-space: nowrap; overflow-wrap: normal; }
 .qc-products th:nth-child(n+3), .qc-products td:nth-child(n+3) { text-align: center; }
-.qc-products .qc-vertical { height: 39mm; vertical-align: middle; padding: 1mm 0; }
+/* Let the tallest two-line label set the row height. Attribute headings use
+   the same 12 pt as the ordinary headings, without the old empty 39 mm box. */
+.qc-products .qc-vertical { height: auto; vertical-align: middle; padding: 1.5mm 0; }
 .qc-products .qc-vertical span { display: inline-block; writing-mode: vertical-rl;
-  transform: rotate(180deg); white-space: nowrap; font-size: 9pt;
+  transform: rotate(180deg); white-space: nowrap; font-size: 12pt;
   line-height: 1.05; text-align: center; }
+.qc-products th:nth-child(n+4):nth-child(-n+7),
+.qc-products td:nth-child(n+4):nth-child(-n+7) { padding-inline: 0.5mm; }
+/* Saved depth averages must remain legible as complete values on the paper. */
+.qc-products td:nth-child(n+8) { white-space: nowrap; overflow-wrap: normal; }
 .qc-products tbody tr { break-inside: avoid; page-break-inside: avoid; }
 .qc-products .qc-mark { color: #555; font-size: 13pt; }
 .qc-paper .delivery-signatures { margin-top: 12mm; break-inside: avoid;

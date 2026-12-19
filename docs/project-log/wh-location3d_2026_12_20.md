@@ -37,3 +37,17 @@
 - Known risk: Final A4 print geometry depends on the browser and actual font
   loading, so the owner should inspect a fresh print preview after deployment.
 - Next: Synchronize GitHub and open a live A4 preview with a real ABR.
+
+## QC header density and type size
+
+- Completed: Matched all QC table header fonts at 12 pt and let the tallest
+  vertical label determine header height. Rebalanced column widths so depth
+  averages no longer split across lines in the paper preview.
+- Decision: Keep the established labels, two-line depth headings, and QC data
+  rules unchanged.
+- Changed files: `css/delivery-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None.
+- Known risk: Browser font metrics may vary; inspect the live A4 preview after
+  pushing the frontend change.
+- Next: Review the revised QC paper with the same ABR used in the screenshot.

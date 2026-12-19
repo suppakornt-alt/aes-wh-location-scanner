@@ -239,6 +239,9 @@ The QC title stays on one line at the top right. `รหัสสินค้า
 and `จำนวน` are centered vertically and horizontally in their header cells,
 with `จำนวน` on one line. The four longer depth headings use no more than
 two vertical lines so the header row stays compact like the approved mockup.
+All QC column headings now use the same 12 pt size. The header height follows
+the longest label instead of reserving a fixed blank area. Depth columns have
+enough width to keep their numeric min/max values on one line.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
 admin. The admin confirms and enters a reason. The backend VOIDs the ABR and

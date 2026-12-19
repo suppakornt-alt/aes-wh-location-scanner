@@ -64,3 +64,14 @@
 - Known risk: Long customer addresses and 20 wrapped SKU names could require
   print spacing adjustment after a real PDF preview.
 - Next: Review one-SKU and 20-SKU print previews at A4 size.
+
+## Delivery note type scale refinement
+
+- Completed: Reduced Sarabun customer and product text to 14 pt, kept the
+  company name at 16 pt, and set the title to 22 pt. Kept Thai-only labels to
+  preserve space on the domestic one-page delivery form.
+- Changed files: `css/delivery-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None for this type scale change.
+- Known risk: Real printer margins and long item names still need A4 review.
+- Next: Compare a printed copy with the owner's reference.

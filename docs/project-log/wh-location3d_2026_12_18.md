@@ -39,3 +39,15 @@
 - Known risk: Physical printer margins and 20-SKU fit need preview on a real
   printer or PDF before release.
 - Next: Review the A4 paper against the reference at print scale.
+
+## Delivery paper font and controls
+
+- Completed: Matched the delivery page to the picking paper's loaded Kanit
+  font, normal print sizes, and dark-on-light back/print/confirm controls.
+- Changed files: `pages/consignment-delivery-print.html`,
+  `css/delivery-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None for this style correction.
+- Known risk: The final printed result depends on browser font loading and
+  printer margins; review the preview at A4 scale.
+- Next: Compare the loaded delivery note against the picking paper on desktop.

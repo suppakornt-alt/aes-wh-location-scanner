@@ -104,3 +104,14 @@
 - Blockers: None.
 - Known risk: Longer localized titles may need extra width beside the barcode.
 - Next: Review the picking paper at A4 print scale.
+
+## Chakra Petch delivery paper trial
+
+- Completed: Switched the A4 delivery paper font from Sarabun to the web font
+  Chakra Petch while keeping Kanit on editing controls.
+- Changed files: `pages/consignment-delivery-print.html`,
+  `css/delivery-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None.
+- Known risk: Chakra Petch may paginate differently; review an A4 preview.
+- Next: Compare the trial paper with the previous Sarabun version.

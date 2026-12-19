@@ -51,3 +51,16 @@
 - Known risk: The final printed result depends on browser font loading and
   printer margins; review the preview at A4 scale.
 - Next: Compare the loaded delivery note against the picking paper on desktop.
+
+## Formal delivery paper typography
+
+- Completed: Changed only the A4 delivery paper to Sarabun with 16 pt body,
+  14 pt product table, 20 pt title, and compact signatures. Kanit remains on
+  the editing controls and buttons.
+- Changed files: `pages/consignment-delivery-print.html`,
+  `css/delivery-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None for typography; live font loading and A4 pagination need review.
+- Known risk: Long customer addresses and 20 wrapped SKU names could require
+  print spacing adjustment after a real PDF preview.
+- Next: Review one-SKU and 20-SKU print previews at A4 size.

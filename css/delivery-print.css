@@ -23,15 +23,16 @@
   box-sizing: border-box; width: 190mm; min-height: 277mm; padding: 8mm;
   margin: 0 auto; background: #fff; color: #111; box-shadow: 0 2px 12px #0002;
   display: flex; flex-direction: column;
-  /* Match the picking list's loaded Kanit face and normal document scale. */
-  font-family: 'Kanit', sans-serif; font-size: 11pt;
+  /* Sarabun gives the paper a formal document face; app controls keep Kanit. */
+  font-family: 'Sarabun', 'TH Sarabun New', sans-serif; font-size: 16pt;
+  line-height: 1.2;
 }
 .delivery-paper[hidden], .delivery-editor[hidden], .delivery-actions[hidden] { display: none; }
 .delivery-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 5mm; padding-bottom: 3mm; border-bottom: 1px solid #111; }
 .delivery-company { display: flex; align-items: center; gap: 3mm; line-height: 1.2; }
 .delivery-company img { width: 15mm; height: 15mm; object-fit: contain; }
-.delivery-company strong { display: block; font-size: 11pt; }
-.delivery-header h1 { margin: 0; white-space: nowrap; font-size: 19pt; font-weight: 600; }
+.delivery-company strong { display: block; font-size: 16pt; }
+.delivery-header h1 { margin: 0; white-space: nowrap; font-size: 20pt; font-weight: 600; }
 .delivery-meta { display: grid; grid-template-columns: 58% 42%; margin: 5mm 0; }
 .delivery-meta dl { margin: 0; padding-right: 4mm; }
 .delivery-meta dl + dl { border-left: 1px solid #555; padding-left: 4mm; padding-right: 0; }
@@ -40,7 +41,7 @@
 .delivery-meta dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Reserve the full product writing area even for one SKU, matching the paper
    reference while keeping all column separators and signatures in place. */
-.delivery-products { border-collapse: collapse; width: 100%; height: 160mm; table-layout: fixed; border: 1px solid #222; font-size: 9pt; }
+.delivery-products { border-collapse: collapse; width: 100%; height: 160mm; table-layout: fixed; border: 1px solid #222; font-size: 14pt; }
 .delivery-products th, .delivery-products td { padding: 1.1mm 2mm; border-left: 1px solid #444; vertical-align: top; overflow-wrap: anywhere; }
 .delivery-products th:first-child, .delivery-products td:first-child { border-left: 0; }
 .delivery-products th { border-bottom: 1px solid #222; text-align: left; font-weight: 600; }
@@ -49,7 +50,7 @@
 .delivery-products th:nth-child(3) { width: 11%; }
 .delivery-products th:nth-child(4) { width: 13%; }
 .delivery-products th:nth-child(3), .delivery-products td:nth-child(3) { text-align: right; }
-.delivery-signatures { margin-top: auto; padding-top: 10mm; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3mm; text-align: center; font-size: 9pt; }
+.delivery-signatures { margin-top: auto; padding-top: 10mm; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3mm; text-align: center; font-size: 11pt; }
 .delivery-signatures > div { min-width: 0; display: grid; gap: 1mm; }
 .delivery-sign-line { display: block; height: 9mm; border-bottom: 1px solid #111; }
 .delivery-signatures strong { white-space: nowrap; font-weight: 600; }

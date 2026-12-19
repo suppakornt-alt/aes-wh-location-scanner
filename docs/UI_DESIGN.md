@@ -219,8 +219,9 @@ The print button displays a nonbinding two-copy reminder. Departure is a
 separate confirmed action and shows a blocking save state. The five signature
 lines stay on one horizontal row. The product table reserves a tall blank area
 even for a single SKU, with only vertical column separators and normal sized
-print text. It loads the same Kanit font and dark-on-light button styling as
-the picking paper. Publication status is a later section.
+print text. The paper uses formal Sarabun at 16 pt body, 14 pt table, and
+20 pt title. The editing controls retain Kanit and the picking paper's
+dark-on-light button styling. Publication status is a later section.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
 admin. The admin confirms and enters a reason. The backend VOIDs the ABR and

@@ -35,11 +35,12 @@
 /* Keep legal details readable but secondary to the company name. */
 .delivery-company > div > div { font-size: 10pt; }
 .delivery-header h1 { margin: 0; white-space: nowrap; font-size: 22pt; font-weight: 600; }
-.delivery-meta { display: grid; grid-template-columns: 58% 42%; margin: 5mm 0; }
+.delivery-meta { display: grid; grid-template-columns: 56% 44%; margin: 5mm 0; }
 .delivery-meta dl { margin: 0; padding-right: 4mm; }
 .delivery-meta dl + dl { border-left: 1px solid #555; padding-left: 4mm; padding-right: 0; }
-.delivery-meta dl > div { display: grid; grid-template-columns: 25mm 1fr; gap: 2mm; margin-bottom: 2mm; }
-.delivery-meta dt { font-weight: 600; }
+.delivery-meta dl > div { display: grid; grid-template-columns: 32mm minmax(0, 1fr); gap: 2mm; margin-bottom: 2mm; }
+/* Keep customer and document labels intact; long values wrap in their own column. */
+.delivery-meta dt { font-weight: 600; white-space: nowrap; }
 .delivery-meta dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Reserve the full product writing area even for one SKU, matching the paper
    reference while keeping all column separators and signatures in place. */

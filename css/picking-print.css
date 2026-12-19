@@ -42,7 +42,8 @@
   font-size: 11pt;
 }
 .picking-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10mm; }
-.picking-sheet-head h1 { font-size: 19pt; font-weight: 600; }
+/* Give the picking document title stronger print hierarchy. */
+.picking-sheet-head h1 { font-size: 25pt; font-weight: 600; }
 .picking-barcode-block { min-width: 48mm; max-width: 65mm; text-align: center; }
 .picking-barcode-block svg { max-width: 100%; height: 16mm; }
 .picking-barcode-block strong { display: block; font-size: 11pt; overflow-wrap: anywhere; }

@@ -85,3 +85,22 @@
 - Blockers: None.
 - Known risk: Review the 10 pt legal details on the actual office printer.
 - Next: Inspect the header at A4 print scale.
+
+## Delivery detail label alignment
+
+- Completed: Widened the customer and document label tracks to 32 mm and
+  prevented label wrapping; long values still wrap in their own column.
+- Changed files: `css/delivery-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None.
+- Known risk: Very long customer names may use more lines than before.
+- Next: Review the one-page A4 preview with long customer details.
+
+## Picking paper title size
+
+- Completed: Increased the A4 picking paper title to 25 pt.
+- Changed files: `css/picking-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None.
+- Known risk: Longer localized titles may need extra width beside the barcode.
+- Next: Review the picking paper at A4 print scale.

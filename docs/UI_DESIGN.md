@@ -224,6 +224,8 @@ print text. The paper uses formal Sarabun at 14 pt customer and product text,
 only; company address and tax ID use 10 pt as secondary legal details.
 The editing controls retain Kanit and the picking paper's
 dark-on-light button styling. Publication status is a later section.
+Customer and document labels reserve enough width to stay on one line, while
+long names and addresses wrap only in the value column.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
 admin. The admin confirms and enters a reason. The backend VOIDs the ABR and
@@ -232,7 +234,8 @@ available list for a replacement ABR. An interrupted cascade appears with a
 `ดำเนินการยกเลิกต่อ` button. The browser never deletes a row.
 
 `สร้างใบจัดสินค้า` lists printable ABRs and opens a separate A4 portrait
-preview page. Each list card shows the ABR code and customer name snapshot
+preview page. The paper title is 25 pt for clearer print hierarchy. Each list
+card shows the ABR code and customer name snapshot
 instead of the internal VMI ID. The sheet is monochrome with a top-right Code 128 ABR barcode,
 customer details, six product/Lot columns, note, and printer/preparer/accounting
 signature areas. The Print button appears below the preview and disappears in

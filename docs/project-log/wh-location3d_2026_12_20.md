@@ -51,3 +51,16 @@
 - Known risk: Browser font metrics may vary; inspect the live A4 preview after
   pushing the frontend change.
 - Next: Review the revised QC paper with the same ABR used in the screenshot.
+
+## QC paper depth units
+
+- Completed: Added `(ต่ำสุด - มม.)` and `(สูงสุด - มม.)` to the four wear/skid
+  depth headings while retaining their two-line vertical format.
+- Decision: No change to QC calculations or numeric values.
+- Changed files: `pages/consignment-delivery-print.html`, `docs/UI_DESIGN.md`,
+  and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None.
+- Known risk: The longer labels may slightly increase header height in the
+  live A4 print preview.
+- Next: Check the customer paper in print preview after the frontend update.

@@ -242,6 +242,8 @@ two vertical lines so the header row stays compact like the approved mockup.
 All QC column headings now use the same 12 pt size. The header height follows
 the longest label instead of reserving a fixed blank area. Depth columns have
 enough width to keep their numeric min/max values on one line.
+The four depth headings explicitly show `มม.`; their measured numbers remain
+the saved millimetre values from QC.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
 admin. The admin confirms and enters a reason. The backend VOIDs the ABR and

@@ -32,6 +32,8 @@
 .delivery-company { display: flex; align-items: center; gap: 3mm; line-height: 1.2; }
 .delivery-company img { width: 15mm; height: 15mm; object-fit: contain; }
 .delivery-company strong { display: block; font-size: 16pt; }
+/* Keep legal details readable but secondary to the company name. */
+.delivery-company > div > div { font-size: 10pt; }
 .delivery-header h1 { margin: 0; white-space: nowrap; font-size: 22pt; font-weight: 600; }
 .delivery-meta { display: grid; grid-template-columns: 58% 42%; margin: 5mm 0; }
 .delivery-meta dl { margin: 0; padding-right: 4mm; }

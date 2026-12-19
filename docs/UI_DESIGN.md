@@ -221,7 +221,8 @@ lines stay on one horizontal row. The product table reserves a tall blank area
 even for a single SKU, with only vertical column separators and normal sized
 print text. The paper uses formal Sarabun at 14 pt customer and product text,
 16 pt company name, and 22 pt title. Product and customer headers remain Thai
-for the domestic delivery form. The editing controls retain Kanit and the picking paper's
+only; company address and tax ID use 10 pt as secondary legal details.
+The editing controls retain Kanit and the picking paper's
 dark-on-light button styling. Publication status is a later section.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse

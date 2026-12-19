@@ -75,3 +75,13 @@
 - Blockers: None for this type scale change.
 - Known risk: Real printer margins and long item names still need A4 review.
 - Next: Compare a printed copy with the owner's reference.
+
+## Delivery header legal details
+
+- Completed: Reduced only the company address and tax ID to 10 pt; the
+  company name remains 16 pt.
+- Changed files: `css/delivery-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None.
+- Known risk: Review the 10 pt legal details on the actual office printer.
+- Next: Inspect the header at A4 print scale.

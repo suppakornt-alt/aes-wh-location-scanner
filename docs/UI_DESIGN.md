@@ -244,6 +244,8 @@ the longest label instead of reserving a fixed blank area. Depth columns have
 enough width to keep their numeric min/max values on one line.
 The four depth headings explicitly show `มม.`; their measured numbers remain
 the saved millimetre values from QC.
+Both the delivery note and QC product tables use a subtle light gray header
+fill in the screen preview and printed paper to separate labels from data.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
 admin. The admin confirms and enters a reason. The backend VOIDs the ABR and

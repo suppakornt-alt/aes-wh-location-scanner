@@ -82,6 +82,10 @@
   padding: 1mm; vertical-align: top; overflow-wrap: anywhere; }
 .qc-products th:first-child, .qc-products td:first-child { border-left: 0; }
 .qc-products th { border-bottom: 1px solid #222; text-align: left; font-weight: 600; }
+/* A restrained gray fill distinguishes both document headers when skimming
+   the screen or the printed A4 copy. */
+.delivery-products thead th, .qc-products thead th { background: #f1f1f1;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 /* Keep the three ordinary headings centered and on one horizontal line. */
 .qc-products th:nth-child(-n+3) { vertical-align: middle; text-align: center;
   white-space: nowrap; overflow-wrap: normal; }

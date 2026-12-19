@@ -64,3 +64,15 @@
 - Known risk: The longer labels may slightly increase header height in the
   live A4 print preview.
 - Next: Check the customer paper in print preview after the frontend update.
+
+## Document table header contrast
+
+- Completed: Applied the same restrained light gray fill to the delivery note
+  and QC product table header rows, including A4 print styling.
+- Decision: Keep data rows white and preserve the existing table borders.
+- Changed files: `css/delivery-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None.
+- Known risk: A printer or browser with background printing disabled may omit
+  the gray fill; the header border and bold labels still distinguish the row.
+- Next: Inspect both A4 print previews after the frontend update.

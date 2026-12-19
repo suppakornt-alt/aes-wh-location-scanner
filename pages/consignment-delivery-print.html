@@ -20,7 +20,7 @@
     <!-- The document switch stays reachable while reviewing either paper. -->
     <nav id="paper-switch" class="paper-switch" aria-label="เลือกเอกสาร" hidden>
       <button id="show-delivery" type="button" aria-pressed="true">ใบส่งของ</button>
-      <button id="show-qc" type="button" aria-pressed="false">เอกสารยืนยัน QC</button>
+      <button id="show-qc" type="button" aria-pressed="false">ผลการตรวจสอบสินค้า</button>
     </nav>
     <!-- Edits remain a browser draft until the manager explicitly confirms departure. -->
     <section id="delivery-editor" class="delivery-editor" hidden>
@@ -69,7 +69,7 @@
             <div>222/70 ถนนราชพฤกษ์ แขวงบางจาก เขตภาษีเจริญ กรุงเทพมหานคร 10160</div>
             <div>เลขประจำตัวผู้เสียภาษี 0105562158956</div></div>
         </div>
-        <h1>เอกสารยืนยัน QC</h1>
+        <h1>ผลการตรวจสอบสินค้า</h1>
       </header>
       <div class="delivery-meta">
         <dl><div><dt>ชื่อลูกค้า</dt><dd id="qc-customer"></dd></div>
@@ -88,10 +88,10 @@
         <th scope="col" class="qc-vertical"><span>ความกว้างหน้ายาง</span></th>
         <th scope="col" class="qc-vertical"><span>จำนวนบั้ง</span></th>
         <th scope="col" class="qc-vertical"><span>น้ำหนัก</span></th>
-        <th scope="col" class="qc-vertical"><span>ความลึกดอกบริเวณสะพาน (ต่ำสุด)</span></th>
-        <th scope="col" class="qc-vertical"><span>ความลึกดอกบริเวณสะพาน (สูงสุด)</span></th>
-        <th scope="col" class="qc-vertical"><span>ความลึกดอก (ต่ำสุด)</span></th>
-        <th scope="col" class="qc-vertical"><span>ความลึกดอก (สูงสุด)</span></th>
+        <th scope="col" class="qc-vertical"><span>ความลึกดอกบริเวณ<br>สะพาน (ต่ำสุด)</span></th>
+        <th scope="col" class="qc-vertical"><span>ความลึกดอกบริเวณ<br>สะพาน (สูงสุด)</span></th>
+        <th scope="col" class="qc-vertical"><span>ความลึกดอก<br>(ต่ำสุด)</span></th>
+        <th scope="col" class="qc-vertical"><span>ความลึกดอก<br>(สูงสุด)</span></th>
       </tr></thead><tbody id="qc-products-body"></tbody></table>
       <section class="delivery-signatures" aria-label="ช่องลงชื่อ">
         <div><span class="delivery-sign-line"></span><strong>ผู้จัดทำ</strong><span>วันที่ ...../...../.....</span></div>
@@ -103,7 +103,7 @@
     </article>
     <div id="delivery-actions" class="delivery-actions" hidden>
       <button id="delivery-print" type="button" class="btn btn-primary">พิมพ์ใบส่งของ · 0/2</button>
-      <button id="qc-print" type="button" class="btn btn-primary" hidden>พิมพ์เอกสารยืนยัน QC</button>
+      <button id="qc-print" type="button" class="btn btn-primary" hidden>พิมพ์ผลการตรวจสอบสินค้า</button>
       <button id="delivery-confirm" type="button" class="btn btn-outline">ยืนยันออกจากคลัง</button>
     </div>
   </main>

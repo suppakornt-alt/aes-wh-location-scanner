@@ -82,7 +82,7 @@ async function deliverySwitchQc() {
     await deliveryCheckQcReady();
     deliveryRenderDraft();
     deliveryShowPaper('qc');
-    deliveryText('delivery-status', 'ตรวจสอบเอกสารยืนยัน QC ก่อนพิมพ์');
+    deliveryText('delivery-status', 'ตรวจสอบข้อมูล QC ก่อนพิมพ์');
   } catch (error) {
     deliveryText('delivery-status', error.message);
   } finally {

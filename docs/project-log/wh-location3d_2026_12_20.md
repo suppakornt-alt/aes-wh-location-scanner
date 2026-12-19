@@ -22,3 +22,18 @@
   confirm multi-page pagination, rotated headings, and long product names.
 - Next: Review print preview on A4, then synchronize GitHub and Apps Script and
   publish a new web-app deployment version for the new API action.
+
+## QC paper heading alignment
+
+- Completed: Renamed the customer paper to `ผลการตรวจสอบสินค้า`, kept its
+  title on one line, widened the quantity column, centered the three ordinary
+  table headings, and split long rotated depth headings into at most two lines.
+- Decision: Keep the QC measurements and backend aggregation unchanged.
+- Changed files: `pages/consignment-delivery-print.html`,
+  `css/delivery-print.css`, `js/consignment-delivery-print.js`,
+  `docs/UI_DESIGN.md`, and this log.
+- Verification: `node --check` for project JavaScript and `git diff --check`.
+- Blockers: None.
+- Known risk: Final A4 print geometry depends on the browser and actual font
+  loading, so the owner should inspect a fresh print preview after deployment.
+- Next: Synchronize GitHub and open a live A4 preview with a real ABR.

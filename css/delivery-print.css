@@ -68,22 +68,28 @@
 /* QC has its own natural page length. The table header repeats when its tire
    rows continue onto another A4 sheet; the five signatures stay together. */
 .qc-paper { display: block; height: auto; }
-.qc-paper .delivery-header h1 { font-size: 22pt; }
+/* Fit the full customer-facing title beside the existing company block. */
+.qc-paper .delivery-header h1 { flex: none; font-size: 19pt; white-space: nowrap; }
+.qc-paper .delivery-company { min-width: 0; }
 .qc-products { width: 100%; border-collapse: collapse; table-layout: fixed;
   border: 1px solid #222; font-size: 12pt; }
-.qc-products .qc-code { width: 18%; }
-.qc-products .qc-name { width: 24%; }
-.qc-products .qc-quantity { width: 6%; }
+.qc-products .qc-code { width: 16%; }
+.qc-products .qc-name { width: 25%; }
+.qc-products .qc-quantity { width: 9%; }
 .qc-products .qc-check { width: 4%; }
-.qc-products .qc-depth { width: 9%; }
+.qc-products .qc-depth { width: 8.5%; }
 .qc-products th, .qc-products td { border-left: 1px solid #555;
   padding: 1mm; vertical-align: top; overflow-wrap: anywhere; }
 .qc-products th:first-child, .qc-products td:first-child { border-left: 0; }
 .qc-products th { border-bottom: 1px solid #222; text-align: left; font-weight: 600; }
+/* Keep the three ordinary headings centered and on one horizontal line. */
+.qc-products th:nth-child(-n+3) { vertical-align: middle; text-align: center;
+  white-space: nowrap; overflow-wrap: normal; }
 .qc-products th:nth-child(n+3), .qc-products td:nth-child(n+3) { text-align: center; }
-.qc-products .qc-vertical { height: 50mm; vertical-align: bottom; padding: 1mm 0; }
+.qc-products .qc-vertical { height: 39mm; vertical-align: middle; padding: 1mm 0; }
 .qc-products .qc-vertical span { display: inline-block; writing-mode: vertical-rl;
-  transform: rotate(180deg); white-space: nowrap; font-size: 9pt; }
+  transform: rotate(180deg); white-space: nowrap; font-size: 9pt;
+  line-height: 1.05; text-align: center; }
 .qc-products tbody tr { break-inside: avoid; page-break-inside: avoid; }
 .qc-products .qc-mark { color: #555; font-size: 13pt; }
 .qc-paper .delivery-signatures { margin-top: 12mm; break-inside: avoid;

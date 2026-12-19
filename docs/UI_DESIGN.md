@@ -228,13 +228,17 @@ Customer and document labels reserve enough width to stay on one line, while
 long names and addresses wrap only in the value column.
 
 The delivery print page has a sticky two-button switch between `ใบส่งของ` and
-`เอกสารยืนยัน QC`. The QC paper keeps the company/customer header and five
+`ผลการตรวจสอบสินค้า`. The QC paper keeps the company/customer header and five
 signatures, uses an 11-column tire-only table at 12 pt, and rotates the eight
 attribute headings upward. One row represents one SKU; check marks indicate
 recorded measurements for all passed tires, while min/max depth values show
 the saved per-tire average range in mm. The QC button prints only that paper;
 the delivery button retains its separate two-copy reminder. The backend
 refreshes active passed evidence before opening or printing QC.
+The QC title stays on one line at the top right. `รหัสสินค้า`, `ชื่อสินค้า`,
+and `จำนวน` are centered vertically and horizontally in their header cells,
+with `จำนวน` on one line. The four longer depth headings use no more than
+two vertical lines so the header row stays compact like the approved mockup.
 
 An existing `CREATED` ABR shows `ยกเลิกใบยืม` only to an allowed warehouse
 admin. The admin confirms and enters a reason. The backend VOIDs the ABR and

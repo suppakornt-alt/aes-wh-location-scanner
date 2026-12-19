@@ -219,7 +219,7 @@ The print button displays a nonbinding two-copy reminder. Departure is a
 separate confirmed action and shows a blocking save state. The five signature
 lines stay on one horizontal row. The product table reserves a tall blank area
 even for a single SKU, with only vertical column separators and normal sized
-print text. The paper trials Chakra Petch at 14 pt customer and product text,
+print text. The paper uses Sarabun at 14 pt customer and product text,
 16 pt company name, and 22 pt title. Product and customer headers remain Thai
 only; company address and tax ID use 10 pt as secondary legal details.
 The editing controls retain Kanit and the picking paper's

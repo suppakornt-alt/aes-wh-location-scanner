@@ -115,3 +115,14 @@
 - Blockers: None.
 - Known risk: Chakra Petch may paginate differently; review an A4 preview.
 - Next: Compare the trial paper with the previous Sarabun version.
+
+## Delivery paper font restored
+
+- Completed: Restored Sarabun for the A4 delivery paper after the owner
+  rejected the Chakra Petch print trial. Kanit remains on the controls.
+- Changed files: `pages/consignment-delivery-print.html`,
+  `css/delivery-print.css`, `docs/UI_DESIGN.md`, and this log.
+- Verification: `git diff --check` passed.
+- Blockers: None.
+- Known risk: Review actual A4 pagination after synchronization.
+- Next: Continue with the agreed QC confirmation document design.

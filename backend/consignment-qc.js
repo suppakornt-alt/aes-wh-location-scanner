@@ -86,8 +86,10 @@ function vmiQcMeasurements(input) {
   }
   values.manufacturing_week_year = weekYear;
   VMI_QC_FIELDS.filter(name => !name.endsWith('_average')).forEach(name => {
+    // Match the approved customer record precision: every measured value
+    // has at most two decimals, while tread count remains whole-number only.
     values[name] = vmiQcNumber(input[name], VMI_QC_REQUIRED.includes(name),
-      name === 'tire_treads_num', name === 'tire_weight' ? 2 : 4);
+      name === 'tire_treads_num', 2);
   });
   for (const [prefix, average] of [
     ['tire_wear_bar_', 'tire_wear_bar_average'],

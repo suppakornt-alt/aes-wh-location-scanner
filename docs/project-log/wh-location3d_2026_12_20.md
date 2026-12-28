@@ -76,3 +76,21 @@
 - Known risk: A printer or browser with background printing disabled may omit
   the gray fill; the header border and bold labels still distinguish the row.
 - Next: Inspect both A4 print previews after the frontend update.
+
+## Document design handoff for the next chat
+
+- Completed: Added `docs/PRINT_DOCUMENT_HANDOFF.md` with a copy-ready prompt,
+  the current delivery/QC layouts, typography, print behavior, code map,
+  backend boundaries, and open questions for withdrawal/warranty forms.
+- Decision: Reuse the visual system as a reference; define customer-app
+  withdrawal and warranty business rules from the target repository and owner.
+- Changed files: `docs/PRINT_DOCUMENT_HANDOFF.md`, `README.md`, and this log.
+- Verification: Checked the handoff against the current HTML, CSS, JS,
+  Apps Script route/data functions, and VMI handoff notes; `git diff --check`.
+- Blockers: New document data models and owner reference images belong to the
+  next design conversation.
+- Known risks: The warehouse A4 layouts still need live print-preview checks
+  with long names and many rows; copied styles may need adjustment in the
+  target application's browser and paper context.
+- Next: Attach this file and the new reference images in the next chat, then
+  confirm the two new forms' fields and workflow before code changes.

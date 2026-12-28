@@ -61,7 +61,7 @@
         <button type="button" class="nav-item consignment-nav-item" data-view="registration"><svg class="ic"><use href="#i-scan"/></svg><span>ลงทะเบียนสินค้า</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="qc"><svg class="ic"><use href="#i-check"/></svg><span>ตรวจสอบคุณภาพสินค้า</span></button>
         <button type="button" class="nav-item consignment-nav-item" data-view="departure"><svg class="ic"><use href="#i-truck"/></svg><span>ดำเนินการขนส่ง</span></button>
-        <button type="button" class="nav-item consignment-nav-item" data-view="publication"><svg class="ic"><use href="#i-cloud"/></svg><span>ยืนยันสถานะข้อมูล</span><span class="coming-soon-badge">เร็ว ๆ นี้</span></button>
+        <button type="button" class="nav-item consignment-nav-item" data-view="publication"><svg class="ic"><use href="#i-cloud"/></svg><span>ยืนยันสถานะข้อมูล</span></button>
       </nav>
     </div>
 
@@ -210,12 +210,10 @@
 
       <section id="view-publication" class="app-view scroll-view" data-title="ยืนยันสถานะข้อมูล" hidden>
         <div class="page-wrap consignment-page-wrap">
-          <div class="consignment-placeholder">
-            <span class="consignment-placeholder-icon"><svg class="ic"><use href="#i-cloud"/></svg></span>
-            <span class="coming-soon-pill"><svg class="ic ic-sm"><use href="#i-clock"/></svg>เร็ว ๆ นี้</span>
-            <h2>ยืนยันสถานะข้อมูล</h2>
-            <p>ส่วนสำหรับติดตามการส่งข้อมูล ABR ที่ออกจากคลังไปยัง Supabase และการลองส่งใหม่จะพัฒนาเป็นขั้นตอนสุดท้าย</p>
-          </div>
+          <h2>ยืนยันสถานะข้อมูล</h2>
+          <p>ติดตามการส่งข้อมูลใบยืมที่ออกจากคลังไปยังระบบฝากขาย</p>
+          <p id="publication-status" role="status"></p>
+          <div id="publication-list" class="consignment-abr-list"></div>
         </div>
       </section>
     </div>
@@ -227,6 +225,7 @@
   <script src="../js/consignment-registration.js"></script>
   <script src="../js/consignment-qc.js"></script>
   <script src="../js/consignment-delivery.js"></script>
+  <script src="../js/consignment-publication.js"></script>
   <script src="../js/consignment.js"></script>
 </body>
 </html>

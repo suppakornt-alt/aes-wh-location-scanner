@@ -180,6 +180,7 @@ NOT_RUN | PASS | FAIL | BLOCKED
 | VMI-QC-005 | Cancel an ABR after QC exists | ABR-wide VOID also marks its QC rows VOID and preserves them for audit | NOT_RUN |
 | VMI-QC-006 | Save FAILED, then choose `เปลี่ยนชิ้นสินค้า` with a reason | Scan, QC, and photos become VOID; SKU count falls by one; replacement registration and QC are required | NOT_RUN |
 | VMI-QC-007 | Retry replacement after an uncertain response | Remaining linked rows and the single replacement history event are repaired without deleting evidence | NOT_RUN |
+| VMI-QC-009 | Enter too many QC decimals or a fractional tread count | Form and backend reject more than two decimal places for any measurement; tread count accepts only integers | NOT_RUN |
 
 ## Office warehouse picking allocation
 

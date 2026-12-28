@@ -57,6 +57,12 @@ const readings = Object.fromEntries([
 ].map(name => [name, '4.25']));
 assert.throws(() => sandbox.vmiQcMeasurements({ tire_wear_bar_1: '1' }), /ตัวเลข/);
 assert.throws(() => sandbox.vmiQcMeasurements({ ...readings,
+  tire_wear_bar_1: '4.256' }), /ตัวเลข/);
+assert.throws(() => sandbox.vmiQcMeasurements({ ...readings,
+  tire_overall_diameter: '100.001' }), /ตัวเลข/);
+assert.throws(() => sandbox.vmiQcMeasurements({ ...readings,
+  tire_treads_num: '12.5' }), /ตัวเลข/);
+assert.throws(() => sandbox.vmiQcMeasurements({ ...readings,
   manufacturing_week_year: '0026' }), /WWYY/);
 const payload = { itemId: 'item-1', serial: 'SN1', requestId: 'request-1',
   result: 'PASSED', note: '', measurements: { ...readings,

@@ -93,6 +93,15 @@ function vmiQcRender(item) {
     input.required = required;
     input.readOnly = name.endsWith('_average');
     if (name === 'manufacturing_week_year') input.maxLength = 4;
+    // Show the same precision rule in the form before the backend validates
+    // it, so a QC worker can correct an extra decimal without a failed save.
+    if (name === 'tire_treads_num') {
+      input.pattern = '[0-9]+';
+      input.title = 'กรอกจำนวนเต็มเท่านั้น';
+    } else if (name !== 'manufacturing_week_year' && !input.readOnly) {
+      input.pattern = '[0-9]+(?:\\.[0-9]{1,2})?';
+      input.title = 'กรอกตัวเลขไม่เกิน 2 ตำแหน่งทศนิยม';
+    }
     input.value = String(item.measurements?.[name] ?? '');
     input.addEventListener('input', () => {
       vmiQc.dirty = true;

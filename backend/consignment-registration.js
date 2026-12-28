@@ -95,8 +95,10 @@ function vmiRegStockLot(lot) {
 }
 
 function vmiRegSerial(value) {
-  const serial = String(value || '').trim();
-  if (!/^[A-Z0-9]{1,100}$/i.test(serial)) throw new Error('SN ต้องเป็นตัวอักษรหรือตัวเลข');
+  // Supabase requires one canonical ten-character tire SN. Normalize the
+  // wired scanner's case before duplicate checks and persistence.
+  const serial = String(value || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{10}$/.test(serial)) throw new Error('SN ต้องมี 10 ตัว เป็นตัวอักษรภาษาอังกฤษหรือตัวเลข');
   return serial;
 }
 

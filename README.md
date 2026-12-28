@@ -240,6 +240,8 @@ After deploying the Lot-reconciliation enhancement, run
 - `docs/DATA_MODEL.md`: Sheets, headers, relationships, and identifiers.
 - `docs/OFFICE_WAREHOUSE.md`: ORD location allocation requirements and behavior.
 - `docs/VMI.md`: warehouse consignment flow, staging headers, QC checklist, and open decisions.
+- `docs/PRINT_DOCUMENT_HANDOFF.md`: current delivery/QC paper style and code map for later document design.
+- `docs/VMI_SUPABASE_PUBLICATION_HANDOFF.md`: confirmed warehouse publication scope, five-table source mapping, and open design decisions.
 - `VMI_HANDOFF_PLAN.md`: quotation-to-warehouse handoff and later publication boundary.
 - `docs/BUSINESS_RULES.md`: validation, lifecycle, quantity, and authorization rules.
 - `docs/UI_DESIGN.md`: current screens, labels, devices, and interaction rules.

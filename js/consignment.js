@@ -256,6 +256,7 @@ function switchConsignmentView(viewName) {
   }
   if (viewName === 'qc') document.getElementById('qc-serial').focus();
   if (viewName === 'departure') loadVmiDeliveryList();
+  if (viewName === 'publication') loadVmiPublicationList();
 }
 
 function wireConsignmentShell() {

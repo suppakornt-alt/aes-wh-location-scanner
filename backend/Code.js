@@ -254,6 +254,14 @@ function doPost(e) {
       case 'confirmVmiDeparture':
         result = confirmVmiDeparture(payload);
         break;
+      // The publication center reads the WH outbox and retries the same
+      // frozen batch after the normal session check above.
+      case 'listVmiPublicationJobs':
+        result = listVmiPublicationJobs();
+        break;
+      case 'retryVmiPublication':
+        result = retryVmiPublication(payload);
+        break;
 
       default:
         result = {

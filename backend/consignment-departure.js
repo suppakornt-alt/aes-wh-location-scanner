@@ -161,7 +161,7 @@ function getVmiQcPaper(payload) {
 
 function vmiDeliveryQueuePublication(data, requestId, at, actor) {
   const fields = ['publication_job_id', 'wh_abr_id', 'vmi_base_id', 'abr_num',
-    'publication_request_id', 'payload_hash', 'status', 'attempt_count',
+    'publication_request_id', 'payload_drive_file_id', 'payload_hash', 'status', 'attempt_count',
     'created_at', 'created_by', 'updated_at', 'updated_by'];
   const jobs = readVmiTable(data.ss, VMI_ABR_SHEETS.PUBLICATION, fields);
   if (jobs.rows.some(row => vmiText(jobs, row, 'wh_abr_id') ===
@@ -178,7 +178,7 @@ function vmiDeliveryQueuePublication(data, requestId, at, actor) {
       updated_at: at, updated_by: actor })]);
 }
 
-function confirmVmiDeparture(payload) {
+function recordVmiDeparture(payload) {
   // The existing warehouse-admin allowlist also owns the irreversible
   // departure confirmation; every other signed-in user may only review.
   if (!vmiCanVoidAbr()) return { success: false, message: 'ไม่มีสิทธิ์ยืนยันออกจากคลัง' };
@@ -247,4 +247,22 @@ function confirmVmiDeparture(payload) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function confirmVmiDeparture(payload) {
+  // Release the departure lock before the remote request. Departure remains
+  // confirmed even when publication needs an automatic retry.
+  const recorded = recordVmiDeparture(payload);
+  if (!recorded.success) return recorded;
+  const jobs = readVmiTable(openVmiStaging(), VMI_ABR_SHEETS.PUBLICATION, VMI_PUB_FIELDS);
+  const job = jobs.rows.find(row => vmiText(jobs, row, 'wh_abr_id') === recorded.data.abrId);
+  if (!job) return recorded;
+  try {
+    const sent = vmiPublishJob(vmiText(jobs, job, 'publication_job_id'), false);
+    recorded.data.publicationStatus = sent.success ? 'PUBLISHED' : 'PENDING';
+  } catch (error) {
+    recorded.data.publicationStatus = 'PENDING';
+    console.error('VMI publication queued for retry:', error);
+  }
+  return recorded;
 }

@@ -235,7 +235,7 @@ event_id wh_abr_id vmi_base_id entity_type entity_id event_type from_status to_s
 ### `WH : VMI ส่ง Supabase` (WH-owned local outbox)
 
 ```text
-publication_job_id wh_abr_id vmi_base_id abr_num publication_request_id payload_hash status attempt_count last_attempt_at next_retry_at last_http_status last_error supabase_batch_id published_at voided_at voided_by void_reason created_at created_by updated_at updated_by
+publication_job_id wh_abr_id vmi_base_id abr_num publication_request_id payload_hash status attempt_count last_attempt_at next_retry_at last_http_status last_error supabase_batch_id published_at voided_at voided_by void_reason created_at created_by updated_at updated_by payload_drive_file_id
 ```
 
 ### `WH : VMI QC` (WH-owned tire version)
@@ -263,17 +263,19 @@ Every numeric QC input should request the mobile number pad. Store optional
 `manufacturing_week_year` as **text**, exactly four digits `WWYY` (for example
 `1526`); its week must be `01`–`53`. Keep leading zeroes. Tire diameter,
 section width, wear-bar depths, and skid depths use millimetres. Tire weight
-uses kilograms with at most two decimal places. `tire_treads_num` is a count.
+uses kilograms with at most two decimal places. All other numeric measurements
+also permit at most two decimal places; `tire_treads_num` is an integer count.
 Only the four `tire_wear_bar_*` readings and four `tire_skid_depth_*` readings
 are required; all other measurements and the week/year code are optional.
 The two averages are computed from their four readings and validated on the
 server. The QC manager chooses the final pass/fail result explicitly. Exact
-decimal precision and allowed ranges for the millimetre fields remain open.
+Allowed measurement ranges for the millimetre fields remain open.
 
 ## Tire QC checklist supplied by the owner
 
 These are requested measurement field names and worker-facing Thai labels.
-Millimetre precision and measurement ranges still need confirmation. The two
+Millimetre measurements allow at most two decimal places; their allowed ranges
+still need confirmation. The two
 averages are derived from their four source readings and must be recomputed
 and validated on the server when QC is saved.
 
@@ -349,7 +351,7 @@ to Sheets. Table headings repeat if the customer paper spans A4 pages.
   mapping, any stricter SN validation details, and behavior for a product
   without a code. The VMI Lot barcode is seven digits and SNs are unique across
   non-VOID WH VMI items.
-- QC millimetre precision, measurement ranges, wheel measurements, and any
+- QC measurement ranges, wheel measurements, and any
   later inspection-attempt history. Active-item
   departure readiness requires explicit `PASSED` on every replacement or
   original item; failed VOID items remain available for audit.

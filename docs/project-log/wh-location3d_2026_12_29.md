@@ -1,5 +1,17 @@
 # Project log — 2026-12-29
 
+## Publication price precision diagnosis
+
+- Completed: Changed numeric source precision validation to tolerate only
+  floating-point noise within `1e-9` of a valid decimal value. A real extra
+  decimal is still rejected, and the error now shows the source value.
+- Decision: The stopped ABR with zero attempts can be retried by an authorized
+  admin after deploying this correction; it has no frozen payload yet.
+- Changed files: `backend/consignment-publication.js` and this log.
+- Verification: `node --check` and `git diff --check` passed locally.
+- Known risk: If the source price genuinely has more than two decimals, the
+  rejection is intentional and the QT value needs correction.
+
 ## Apps Script publication load fix
 
 - Completed: Removed the publication module's top-level dependency on the QC

@@ -36,8 +36,16 @@ function vmiPubCopy(table, row, fields) {
 function vmiPubPrecision(table, row, name, decimals) {
   const value = vmiPubValue(table, row, name);
   if (value === null) return;
-  if (!new RegExp(`^-?\\d+(?:\\.\\d{1,${decimals}})?$`).test(String(value)))
-    throw new Error(`ข้อมูล ${name} มีทศนิยมเกิน ${decimals} ตำแหน่ง`);
+  // Sheets stores numeric cells as binary floating point. Accept only tiny
+  // representation noise around a valid decimal; a real extra digit still fails.
+  if (typeof value === 'number') {
+    const factor = 10 ** decimals;
+    const rounded = Math.round(value * factor) / factor;
+    if (Number.isFinite(value) && Math.abs(value - rounded) <= 1e-9) return;
+  } else if (new RegExp(`^-?\\d+(?:\\.\\d{1,${decimals}})?$`).test(String(value))) {
+    return;
+  }
+  throw new Error(`ข้อมูล ${name} มีทศนิยมเกิน ${decimals} ตำแหน่ง: ${String(value).slice(0, 40)}`);
 }
 function vmiPubHash(bytes) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)

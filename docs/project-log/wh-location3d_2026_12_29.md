@@ -1,5 +1,20 @@
 # Project log — 2026-12-29
 
+## Preserve raw quotation numbers in publication
+
+- Completed: Removed the two-decimal publication rejection for quotation
+  commercial values and applied the follow-up Supabase migration that changes
+  those destination columns to unconstrained `numeric`.
+- Decision: Keep source quotation numeric values in storage; customer UI may
+  round prices for display. Tire QC precision remains two decimals.
+- Changed files: `backend/consignment-publication.js`,
+  `docs/VMI_SUPABASE_RAW_PRICES.sql`,
+  `docs/VMI_SUPABASE_PUBLICATION_HANDOFF.md`, and this log.
+- Verification: Supabase migration succeeded; schema and local syntax checks
+  follow. No live warehouse publication was run in this session.
+- Next: Push Apps Script, update the existing web-app deployment, and retry the
+  existing zero-attempt outbox job.
+
 ## Publication price precision diagnosis
 
 - Completed: Changed numeric source precision validation to tolerate only

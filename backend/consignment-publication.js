@@ -47,6 +47,15 @@ function vmiPubPrecision(table, row, name, decimals) {
   }
   throw new Error(`ข้อมูล ${name} มีทศนิยมเกิน ${decimals} ตำแหน่ง: ${String(value).slice(0, 40)}`);
 }
+function vmiPubCommercialNumber(table, row, name) {
+  const value = vmiPubValue(table, row, name);
+  if (value === null) return;
+  // Preserve the QT number exactly as received. Display rounding belongs in
+  // the customer UI, while the database keeps its full numeric precision.
+  if (typeof value === 'number' ? Number.isFinite(value)
+    : typeof value === 'string' && /^-?\d+(?:\.\d+)?$/.test(value)) return;
+  throw new Error(`ข้อมูล ${name} ไม่ใช่ตัวเลข: ${String(value).slice(0, 40)}`);
+}
 function vmiPubHash(bytes) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)
     .map(byte => (byte & 255).toString(16).padStart(2, '0')).join('');
@@ -92,18 +101,17 @@ function vmiPubBatch(ss, job, jobs) {
     return matches[0];
   });
   if (!source || !abr) throw new Error('ไม่พบข้อมูลเอกสารต้นทาง');
-  // Reject excessive source precision before PostgreSQL numeric casts can
-  // round a frozen commercial price or QC measurement silently.
+  // Commercial values are stored without a fixed decimal scale. QC remains
+  // limited to the approved two decimal places.
   selectedLines.forEach(line => {
     VMI_PUB_LINE_FIELDS.filter(name => /^(price_entered|unit_price_|line_subtotal_|line_discount_amount_|line_total_|vat_amount)/.test(name))
-      .forEach(name => vmiPubPrecision(lines, line, name, 2));
-    vmiPubPrecision(lines, line, 'vat_rate', 4);
-    vmiPubPrecision(lines, line, 'line_discount_input_value',
-      vmiText(lines, line, 'line_discount_type').toUpperCase().includes('PERCENT') ? 4 : 2);
+      .forEach(name => vmiPubCommercialNumber(lines, line, name));
+    vmiPubCommercialNumber(lines, line, 'vat_rate');
+    vmiPubCommercialNumber(lines, line, 'line_discount_input_value');
   });
   selectedQc.forEach(row => VMI_PUB_MEASUREMENT_FIELDS.filter(name => name !== 'tire_treads_num')
     .forEach(name => vmiPubPrecision(qc, row, name, 2)));
-  vmiPubPrecision(base, source, 'source_quotation_discount_amount_before_vat', 2);
+  vmiPubCommercialNumber(base, source, 'source_quotation_discount_amount_before_vat');
   if (!source || !abr || !selectedLines.length || !selectedItems.length
     || selectedLines.some(line => selectedItems.filter(item =>
       vmiText(scans, item, 'vmi_base_item_id') ===

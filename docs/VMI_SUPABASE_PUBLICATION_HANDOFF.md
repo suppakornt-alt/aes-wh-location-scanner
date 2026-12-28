@@ -169,11 +169,10 @@ types, endpoint, and retry schedule still need review before coding.
     `vmi_item_qc.consignment_item_id` → `vmi_items.consignment_item_id`.
     Supabase stores the warehouse-generated UUID values as-is; do not add
     database defaults that generate replacement IDs.
-14. The owner approved at most **two decimal places** for quotation unit
-    prices and monetary amounts. Use exact PostgreSQL `numeric(18,2)` for
-    these price/amount columns. Validate the frozen source before publication
-    and reject unexpected higher precision rather than silently rounding it.
-    Percentage/rate precision is a separate SQL decision.
+14. Updated owner decision: preserve quotation commercial numbers at their
+    source precision in PostgreSQL `numeric` columns. Do not reject a price
+    for extra decimal places or round it during publication. The customer UI
+    may format prices to two decimals for display without changing storage.
 14a. Event timestamps use PostgreSQL `timestamptz` (including departure,
      shipment, receiving, QC checked, row created/updated, and publication
      times). `quotation_date_snapshot` and `delivery_document_date` use
@@ -194,26 +193,18 @@ types, endpoint, and retry schedule still need review before coding.
      `text`, including names, addresses, notes, codes, Lots, serials, emails,
      labels, tokens, reasons, and snapshot values. Keep leading zeroes in
      product codes, customer IDs, Lots, and SNs.
-14f. `line_discount_input_value` uses PostgreSQL `numeric(18,4)` because its
-     source may be a percent or a money amount. Validate at most four decimal
-     places for percentage inputs and at most two for amount inputs, based on
-     `line_discount_type`; preserve the source value and scale without
-     rescaling.
+14f. `line_discount_input_value` uses PostgreSQL unconstrained `numeric` and
+     preserves the original QT amount or percentage value without rescaling.
 14g. Every measured tire QC value and computed wear/skid average uses
      PostgreSQL `numeric(10,2)`. This includes diameter, section width, weight,
      and all depth values. `tire_treads_num` remains `integer`.
 14h. Quotation money fields (`price_entered`, unit prices, line subtotal,
      discount amount, line totals, `vat_amount`, and the source document
-     discount) use `numeric(18,2)`. `vat_rate` uses `numeric(9,4)` and retains
-     its source scale. `line_discount_input_value` keeps its separately
-     approved `numeric(18,4)` type with precision validated by discount type.
-15. VAT rates and percentage discount inputs may use up to four decimal
-    places: use exact `numeric(9,4)` for `vat_rate`. The QT field
-    `line_discount_input_value` can represent a percentage or an amount
-    depending on `line_discount_type`; its destination type must accommodate
-    four decimal places while validation applies the correct two- or
-    four-decimal rule for that particular row. Preserve the QT rate convention
-    (for example, 7 versus 0.07) exactly; do not rescale it during import.
+     discount) use unconstrained `numeric`. `vat_rate` and
+     `line_discount_input_value` also use unconstrained `numeric`.
+15. Preserve the QT rate convention (for example, 7 versus 0.07) exactly;
+    do not rescale rates or discounts during import. Presentation rounding
+    must not overwrite these stored commercial values.
 16. Tire QC measurements use at most **two decimal places** in both the
     warehouse form/backend and Supabase. `tire_treads_num` is an integer;
     `manufacturing_week_year` remains four-character `WWYY` text. The two

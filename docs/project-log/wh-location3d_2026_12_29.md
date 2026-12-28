@@ -1,5 +1,15 @@
 # Project log — 2026-12-29
 
+## Apps Script publication load fix
+
+- Completed: Removed the publication module's top-level dependency on the QC
+  module's measurement constant. Apps Script can now initialize the new file
+  regardless of source-file load order.
+- Changed files: `backend/consignment-publication.js` and this log.
+- Verification: `node --check` and `git diff --check` passed locally.
+- Blocker: Push the corrected backend, run `setupVmiPublication` in the editor,
+  and update the existing web-app deployment to a new version.
+
 ## VMI publication center
 
 - Completed: Replaced the last VMI placeholder with an outbox status list and

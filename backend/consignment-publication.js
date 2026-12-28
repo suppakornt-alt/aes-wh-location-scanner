@@ -12,8 +12,15 @@ const VMI_PUB_LINE_FIELDS = ['vmi_base_item_id', 'vmi_base_id', 'source_line_rec
   'line_discount_input_value', 'line_discount_amount_before_vat',
   'line_total_after_line_discount_before_vat', 'vat_rate', 'vat_amount',
   'line_total_after_vat'];
+// Apps Script may initialize source files in a different order. Keep this
+// publication schema local so loading this file cannot fail before QC loads.
+const VMI_PUB_MEASUREMENT_FIELDS = ['tire_overall_diameter', 'tire_section_width',
+  'tire_treads_num', 'tire_weight', 'tire_wear_bar_1', 'tire_wear_bar_2',
+  'tire_wear_bar_3', 'tire_wear_bar_4', 'tire_wear_bar_average',
+  'tire_skid_depth_1', 'tire_skid_depth_2', 'tire_skid_depth_3',
+  'tire_skid_depth_4', 'tire_skid_depth_average'];
 const VMI_PUB_QC_FIELDS = ['qc_record_id', 'consignment_item_id', 'qc_type',
-  'result', 'qc_note', 'manufacturing_week_year', ...VMI_QC_FIELDS,
+  'result', 'qc_note', 'manufacturing_week_year', ...VMI_PUB_MEASUREMENT_FIELDS,
   'checked_at', 'checked_by'];
 
 function vmiPubValue(table, row, name) {
@@ -86,7 +93,7 @@ function vmiPubBatch(ss, job, jobs) {
     vmiPubPrecision(lines, line, 'line_discount_input_value',
       vmiText(lines, line, 'line_discount_type').toUpperCase().includes('PERCENT') ? 4 : 2);
   });
-  selectedQc.forEach(row => VMI_QC_FIELDS.filter(name => name !== 'tire_treads_num')
+  selectedQc.forEach(row => VMI_PUB_MEASUREMENT_FIELDS.filter(name => name !== 'tire_treads_num')
     .forEach(name => vmiPubPrecision(qc, row, name, 2)));
   vmiPubPrecision(base, source, 'source_quotation_discount_amount_before_vat', 2);
   if (!source || !abr || !selectedLines.length || !selectedItems.length

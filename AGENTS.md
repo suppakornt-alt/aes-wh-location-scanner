@@ -223,6 +223,10 @@ read the relevant project documents when present:
 - `docs/NEXT_MIGRATION.md`: future work that is not approved for coding yet.
 - `docs/VMI.md`: current warehouse consignment flow, confirmed staging headers,
   tire QC checklist, and open decisions. Read it before VMI work.
+- `docs/VMI_CUSTOMER_APP_HANDOFF.md`: current live Supabase boundary and
+  customer-app handoff; use it when moving the VMI mockup to the new app.
+- `docs/sql/vmi/`: ordered Supabase migrations. They are already applied to
+  the current project and must not be replayed there.
 - `VMI_HANDOFF_PLAN.md`: upstream quotation handoff and later Supabase boundary;
   use `docs/VMI.md` for current warehouse details when older notes differ.
 - `docs/AGENT_BLUEPRINT.md`: documentation checklist for future sessions.

@@ -52,8 +52,9 @@ creates warehouse ABRs and opens a separate A4 picking-paper preview. Item
 registration now handles picking-list barcode lookup, ABR/SKU selection,
 wired Lot and SN scans, per-tire
 photos, and one-tire saves. Tire QC supports SN lookup, measurements,
-pass/fail, and failed-item replacement. Departure and publication remain
-placeholders. The module reuses the same internal
+pass/fail, and failed-item replacement. Departure confirms the shipment and
+publishes an immutable batch to Supabase through the Apps Script backend;
+the last section shows publication status and authorized retry. The module reuses the same internal
 sign-in session. See `docs/VMI.md` for the current implementation boundary.
 
 For VMI photo uploads, set `VMI_PHOTO_FOLDER_ID` in this Apps Script project's
@@ -76,7 +77,10 @@ deploying this QC backend. Wheel QC awaits its checklist.
 The VMI delivery section now prints an A4 delivery note after complete tire
 QC, then separately confirms departure. Add the four delivery columns listed
 in `docs/VMI.md` to the ABR tab before deploying. Confirmation queues a
-PENDING publication row; Supabase transfer is a later implementation.
+PENDING publication row and starts the Supabase transfer. The warehouse
+backend freezes its payload in Drive and retries transient failures from the
+outbox. See `docs/VMI_CUSTOMER_APP_HANDOFF.md` for the live four-table
+boundary and the next customer-app phase.
 The same print page also offers a read-only tire QC confirmation paper. It
 requires live passed scan/QC evidence and can continue over multiple A4 pages;
 its print action is separate from the delivery note two-copy reminder.
@@ -241,7 +245,9 @@ After deploying the Lot-reconciliation enhancement, run
 - `docs/OFFICE_WAREHOUSE.md`: ORD location allocation requirements and behavior.
 - `docs/VMI.md`: warehouse consignment flow, staging headers, QC checklist, and open decisions.
 - `docs/PRINT_DOCUMENT_HANDOFF.md`: current delivery/QC paper style and code map for later document design.
-- `docs/VMI_SUPABASE_PUBLICATION_HANDOFF.md`: confirmed warehouse publication scope, five-table source mapping, and open design decisions.
+- `docs/VMI_SUPABASE_PUBLICATION_HANDOFF.md`: warehouse publication history and contract.
+- `docs/VMI_CUSTOMER_APP_HANDOFF.md`: current Supabase schema and customer-app handoff.
+- `docs/sql/vmi/`: ordered SQL migrations already applied to the VMI project.
 - `VMI_HANDOFF_PLAN.md`: quotation-to-warehouse handoff and later publication boundary.
 - `docs/BUSINESS_RULES.md`: validation, lifecycle, quantity, and authorization rules.
 - `docs/UI_DESIGN.md`: current screens, labels, devices, and interaction rules.

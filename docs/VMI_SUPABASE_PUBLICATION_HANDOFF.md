@@ -1,5 +1,9 @@
 # VMI warehouse-to-Supabase publication handoff
 
+Historical design record. For the customer-app implementation and current
+live schema, use `docs/VMI_CUSTOMER_APP_HANDOFF.md`. The old proposals below
+are retained as project history and must not override the implemented path.
+
 ## Implemented publication path
 
 The warehouse backend now calls the Supabase `publish_vmi_batch` RPC directly
@@ -157,8 +161,8 @@ types, endpoint, and retry schedule still need review before coding.
     | `vmi_items` | One physical tire/SN |
     | `vmi_item_qc` | One warehouse QC row per published item |
 13. Source-owned UUID identifiers and their matching foreign keys use
-    PostgreSQL `uuid`: ABR, VMI base, frozen product line, physical item, QC,
-    and photo IDs. Human/business identifiers such as `abr_num`, `customer_id`,
+    PostgreSQL `uuid`: ABR, VMI base, physical item, QC, and photo IDs.
+    The frozen product line ID is compound text. Human/business identifiers such as `abr_num`, `customer_id`,
     `product_code`, `lot_num`, and `serial_num` stay `text`. Historical mockup
     IDs such as `TEST-001` are not UUIDs and need a separate migration plan;
     do not silently cast or discard them.
@@ -169,6 +173,10 @@ types, endpoint, and retry schedule still need review before coding.
     `vmi_item_qc.consignment_item_id` → `vmi_items.consignment_item_id`.
     Supabase stores the warehouse-generated UUID values as-is; do not add
     database defaults that generate replacement IDs.
+    The QT source code constructs `vmi_base_item_id` as
+    `baseId + ':' + line_record_id`. This is a compound text primary key, and
+    `vmi_items.vmi_base_item_id` is a matching text foreign key. The upstream
+    `source_line_record_id` is also text. Preserve all three values unchanged.
 14. Updated owner decision: preserve quotation commercial numbers at their
     source precision in PostgreSQL `numeric` columns. Do not reject a price
     for extra decimal places or round it during publication. The customer UI
@@ -249,7 +257,7 @@ types, endpoint, and retry schedule still need review before coding.
 21. The warehouse Apps Script calls a service-role-only Supabase RPC directly.
     The four tables and atomic RPC were installed in the owner's connected
     Supabase project. The service role key stays in warehouse Script Properties.
-    `docs/VMI_SUPABASE_SCHEMA.sql` is the matching database migration source.
+    The ordered migration sources are in `docs/sql/vmi/`.
 21. **Do not publish VOID rows to the customer inventory.** The frozen
     publication batch contains only the active accepted tires, their active
     `PASSED` QC rows. Historical VOID scans, QC, and photos remain in the WH

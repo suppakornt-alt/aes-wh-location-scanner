@@ -1,5 +1,50 @@
 # Project log — 2026-12-29
 
+## Customer app handoff and SQL organization
+
+- Completed: Wrote a copy-ready customer-app handoff for moving the VMI
+  mockup to the real app and organized the four applied SQL migrations under
+  `docs/sql/vmi/` in execution order. Updated the README, agent guidance,
+  and the older publication handoff to point to the current document.
+- Decisions: The warehouse app retains publication ownership. The new app
+  owns customer identity, access control, per-SN receiving, later withdrawal,
+  and UI polish. SQL files are history and must not be replayed on the live DB.
+- Changed files: `README.md`, `AGENTS.md`,
+  `docs/VMI_CUSTOMER_APP_HANDOFF.md`,
+  `docs/VMI_SUPABASE_PUBLICATION_HANDOFF.md`, `docs/sql/vmi/`, and this log.
+- Verification: Live Supabase has one shipment, one line, two items, two QC
+  rows, and no customer RLS policies; local link and diff checks follow.
+- Blockers: Customer identity mapping and withdrawal business rules belong
+  to the new app. The owner will attach the mockup files to that chat.
+- Next: Build the real customer app against the live four-table schema.
+
+## Correct VMI product line key types
+
+- Completed: Read the QT source generator and found that `vmi_base_item_id`
+  is built as `baseId + ':' + line_record_id`. Migrated both the Supabase line
+  primary key and item foreign key columns to `text`, then restored the FK.
+- Decision: Preserve the compound ID unchanged. `source_line_record_id` is the
+  upstream line ID and also remains text; ABR and physical-item IDs remain UUID.
+- Changed files: `docs/VMI_SUPABASE_COMPOUND_ITEM_ID.sql`, corrected comments
+  in `docs/VMI_SUPABASE_SOURCE_LINE_ID.sql`, the publication handoff, and log.
+- Verification: Atomic RPC accepted a synthetic compound-key batch inside a
+  rolled-back transaction. Both key columns are `text`, the four destination
+  tables remain empty, and `git diff --check` passed.
+- Next: Retry the same frozen outbox job; the WH backend needs no redeployment.
+
+## Compound QT source line IDs
+
+- Completed: Changed Supabase `vmi_abr_lines.source_line_record_id` from
+  `uuid` to `text` after a real publication rejected the QT value containing
+  a UUID plus `:r_...` suffix. The source ID is preserved unchanged.
+- Decision: `vmi_base_item_id` remains the UUID primary key; the external QT
+  line reference is text. The failed transaction left all four tables empty.
+- Changed files: `docs/VMI_SUPABASE_SOURCE_LINE_ID.sql`,
+  `docs/VMI_SUPABASE_PUBLICATION_HANDOFF.md`, and this log.
+- Verification: Applied migration successfully, verified the column is `text`,
+  confirmed all four destination tables remain empty, and ran `git diff --check`.
+- Next: Retry the same frozen outbox job from the publication center.
+
 ## Preserve raw quotation numbers in publication
 
 - Completed: Removed the two-decimal publication rejection for quotation
